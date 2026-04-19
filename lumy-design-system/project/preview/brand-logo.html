@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#FAF7F5;padding:20px;font-family:'Inter',system-ui,sans-serif}
+  .label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#667085;margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .swatch{padding:18px 22px;border:1px solid rgba(231,225,220,.7);border-radius:14px;background:#fff;display:inline-flex;align-items:center;gap:14px}
+  .swatch.dark{background:#1F2937;border-color:transparent}
+  .swatch.plum{background:#6F2D5C;border-color:transparent}
+  .mark-text{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:28px;letter-spacing:-.015em;color:#1F2937;line-height:1;font-optical-sizing:auto}
+  .mark-text.on-dark{color:#FAF7F5}
+  .mark-text.on-plum{color:#FAF7F5}
+  .divider{height:1px;background:rgba(231,225,220,.7);margin:22px 0}
+  .caption{font-size:11px;color:#667085;line-height:1.55}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .size-cell{background:#fff;border:1px solid rgba(231,225,220,.7);border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .size-cell small{font-size:10px;color:#667085;font-family:ui-monospace,Menlo,monospace}
+</style>
+</head><body>
+
+<div class="label">Primary lockup</div>
+<div class="row">
+  <div class="swatch">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#6F2D5C"/>
+      <circle cx="19" cy="20" r="10" fill="#FAF7F5"/>
+      <circle cx="23" cy="19" r="8.5" fill="#6F2D5C"/>
+      <path d="M30.5 10.5 L31.3 12.4 L33.2 13.2 L31.3 14 L30.5 15.9 L29.7 14 L27.8 13.2 L29.7 12.4 Z" fill="#FAF7F5"/>
+    </svg>
+    <span class="mark-text">lumy</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="label">On dark · on brand</div>
+<div class="row">
+  <div class="swatch dark">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#6F2D5C"/>
+      <circle cx="19" cy="20" r="10" fill="#FAF7F5"/>
+      <circle cx="23" cy="19" r="8.5" fill="#6F2D5C"/>
+      <path d="M30.5 10.5 L31.3 12.4 L33.2 13.2 L31.3 14 L30.5 15.9 L29.7 14 L27.8 13.2 L29.7 12.4 Z" fill="#FAF7F5"/>
+    </svg>
+    <span class="mark-text on-dark">lumy</span>
+  </div>
+  <div class="swatch plum">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#FAF7F5"/>
+      <circle cx="19" cy="20" r="10" fill="#6F2D5C"/>
+      <circle cx="23" cy="19" r="8.5" fill="#FAF7F5"/>
+      <path d="M30.5 10.5 L31.3 12.4 L33.2 13.2 L31.3 14 L30.5 15.9 L29.7 14 L27.8 13.2 L29.7 12.4 Z" fill="#6F2D5C"/>
+    </svg>
+    <span class="mark-text on-plum">lumy</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="label">Mark sizes</div>
+<div class="grid">
+  <div class="size-cell">
+    <svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#6F2D5C"/>
+      <circle cx="19" cy="20" r="10" fill="#FAF7F5"/>
+      <circle cx="23" cy="19" r="8.5" fill="#6F2D5C"/>
+      <path d="M30.5 10.5 L31.3 12.4 L33.2 13.2 L31.3 14 L30.5 15.9 L29.7 14 L27.8 13.2 L29.7 12.4 Z" fill="#FAF7F5"/>
+    </svg>
+    <small>56 · app</small>
+  </div>
+  <div class="size-cell">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#6F2D5C"/>
+      <circle cx="19" cy="20" r="10" fill="#FAF7F5"/>
+      <circle cx="23" cy="19" r="8.5" fill="#6F2D5C"/>
+      <path d="M30.5 10.5 L31.3 12.4 L33.2 13.2 L31.3 14 L30.5 15.9 L29.7 14 L27.8 13.2 L29.7 12.4 Z" fill="#FAF7F5"/>
+    </svg>
+    <small>40 · lockup</small>
+  </div>
+  <div class="size-cell">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#6F2D5C"/>
+      <circle cx="15" cy="16" r="8" fill="#FAF7F5"/>
+      <circle cx="18.2" cy="15.2" r="6.8" fill="#6F2D5C"/>
+      <path d="M24.4 8.4 L25 10 L26.6 10.6 L25 11.2 L24.4 12.8 L23.8 11.2 L22.2 10.6 L23.8 10 Z" fill="#FAF7F5"/>
+    </svg>
+    <small>24 · favicon</small>
+  </div>
+</div>
+
+<p class="caption" style="margin-top:18px">
+  Crescent mark — a waning moon reads as both a soft <b>luminous glow</b> and a subtle stylised <b>L</b>, tied to the Lumy name.
+  The star accent echoes the Sparkles iconography already used throughout the product.
+  Wordmark set in Fraunces Medium, lowercase, slightly tightened — editorial and beauty-leaning, intentionally distinct from the Inter UI text.
+</p>
+
+</body></html>

@@ -1,0 +1,94 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+import { signIn } from "../actions/sign-in";
+import { LoginSchema, type LoginInput } from "../schemas/login.schema";
+import { errorMessages } from "../types";
+
+export function LoginForm() {
+  const form = useForm<LoginInput>({
+    resolver: zodResolver(LoginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    form.clearErrors("root");
+
+    try {
+      const result = await signIn(values);
+
+      if (result?.success === false) {
+        form.setError("root", {
+          type: "server",
+          message: errorMessages[result.error],
+        });
+      }
+    } catch {
+      form.setError("root", {
+        type: "server",
+        message: errorMessages.SERVER_ERROR,
+      });
+    }
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="w-full space-y-6" noValidate>
+      <div className="space-y-2.5">
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
+          E-mail
+        </label>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder="voce@exemplo.com"
+          aria-invalid={Boolean(form.formState.errors.email)}
+          {...form.register("email")}
+        />
+        {form.formState.errors.email?.message ? (
+          <p className="text-[13px] text-destructive">{form.formState.errors.email.message}</p>
+        ) : null}
+      </div>
+
+      <div className="space-y-2.5">
+        <label htmlFor="password" className="text-sm font-medium text-foreground">
+          Senha
+        </label>
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Sua senha"
+          aria-invalid={Boolean(form.formState.errors.password)}
+          {...form.register("password")}
+        />
+        {form.formState.errors.password?.message ? (
+          <p className="text-[13px] text-destructive">
+            {form.formState.errors.password.message}
+          </p>
+        ) : null}
+      </div>
+
+      {form.formState.errors.root?.message ? (
+        <p
+          role="alert"
+          className="rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {form.formState.errors.root.message}
+        </p>
+      ) : null}
+
+      <Button type="submit" className="h-11 w-full" disabled={form.formState.isSubmitting}>
+        {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
+      </Button>
+    </form>
+  );
+}

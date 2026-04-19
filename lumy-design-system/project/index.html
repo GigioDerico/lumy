@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumy Design System</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    /* ── Reset & Tokens ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --plum:           #6F2D5C;
+      --plum-hover:     #5A234A;
+      --plum-50:        #F7EFF3;
+      --plum-10:        rgba(111,45,92,.10);
+      --plum-20:        rgba(111,45,92,.20);
+      --rose:           #E96A8D;
+      --champagne:      #D8B26E;
+      --cream:          #FAF7F5;
+      --white:          #FFFFFF;
+      --ink:            #1F2937;
+      --slate:          #667085;
+      --border:         #E7E1DC;
+      --border-60:      rgba(231,225,220,.6);
+      --border-50:      rgba(231,225,220,.5);
+      --success:        #16A34A;
+      --warning:        #F59E0B;
+      --danger:         #DC2626;
+      --info:           #3B82F6;
+      --shadow-xs:      0 1px 2px 0 rgba(31,41,55,.04);
+      --shadow-sm:      0 1px 3px 0 rgba(31,41,55,.06), 0 1px 2px -1px rgba(31,41,55,.04);
+      --shadow-md:      0 4px 12px -2px rgba(31,41,55,.08), 0 2px 6px -2px rgba(31,41,55,.04);
+      --shadow-lg:      0 12px 28px -8px rgba(31,41,55,.12), 0 4px 10px -4px rgba(31,41,55,.06);
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      -webkit-font-smoothing: antialiased;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────── */
+    .ds-layout { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ── Sidebar ─────────────────────────────────────────────────── */
+    .ds-sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .ds-brand {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .ds-logo-sq {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--plum);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; letter-spacing: -.02em;
+    }
+    .ds-wordmark { font-size: 17px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+    .ds-wordmark span { color: var(--slate); font-weight: 400; font-size: 12px; display: block; margin-top: -2px; }
+    .ds-nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .ds-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px; font-weight: 500; color: var(--ink);
+      background: transparent; border: none; cursor: pointer;
+      transition: background .15s, color .15s;
+      text-align: left; width: 100%; font-family: inherit;
+    }
+    .ds-nav-item:hover { background: rgba(0,0,0,.03); }
+    .ds-nav-item.active { background: var(--plum-10); color: var(--plum); }
+    .ds-nav-item .nav-icon { color: var(--slate); flex-shrink: 0; transition: color .15s; }
+    .ds-nav-item.active .nav-icon { color: var(--plum); }
+    .ds-nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+    /* ── Main ────────────────────────────────────────────────────── */
+    .ds-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .ds-topbar {
+      height: 56px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+    }
+    .ds-topbar-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+    .ds-topbar-badge {
+      display: inline-flex; align-items: center; padding: 3px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--plum-10); color: var(--plum); border: 1px solid var(--plum-20);
+    }
+    .ds-content { flex: 1; overflow-y: auto; padding: 40px 48px; }
+
+    /* ── Section ─────────────────────────────────────────────────── */
+    .ds-section { display: none; }
+    .ds-section.active { display: block; }
+    .ds-section-title {
+      font-size: 22px; font-weight: 700; letter-spacing: -.02em;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .ds-section-desc { font-size: 14px; color: var(--slate); margin-bottom: 32px; }
+    .ds-group { margin-bottom: 40px; }
+    .ds-group-label {
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--slate);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .ds-group-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Card base ───────────────────────────────────────────────── */
+    .ds-card {
+      background: var(--white);
+      border: 1px solid var(--border-60);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ds-card-inner { padding: 24px; }
+
+    /* ── Color swatches ──────────────────────────────────────────── */
+    .swatch-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .swatch {
+      border-radius: 14px;
+      min-height: 88px;
+      flex: 1; min-width: 120px;
+      border: 1px solid var(--border-60);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 14px 16px;
+    }
+    .swatch-name { font-size: 12px; font-weight: 600; }
+    .swatch-hex {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px; opacity: .8; margin-top: 4px;
+    }
+    .swatch-var { font-size: 10px; opacity: .65; font-family: ui-monospace, Menlo, monospace; }
+
+    /* ── Type scale ──────────────────────────────────────────────── */
+    .type-row {
+      display: flex; align-items: baseline; gap: 20px;
+      padding: 14px 0; border-bottom: 1px solid var(--border-50);
+    }
+    .type-row:last-child { border-bottom: none; }
+    .type-meta { width: 120px; flex-shrink: 0; }
+    .type-name { font-size: 11px; font-weight: 600; color: var(--slate); }
+    .type-val { font-size: 10px; font-family: ui-monospace, Menlo, monospace; color: var(--slate); margin-top: 2px; }
+    .type-preview { flex: 1; color: var(--ink); }
+
+    /* ── Spacing scale ───────────────────────────────────────────── */
+    .spacing-row {
+      display: flex; align-items: center; gap: 16px;
+      padding: 10px 0; border-bottom: 1px solid var(--border-50);
+    }
+    .spacing-row:last-child { border-bottom: none; }
+    .spacing-token { width: 80px; flex-shrink: 0; font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: var(--slate); }
+    .spacing-bar { height: 20px; background: var(--plum-10); border: 1px solid var(--plum-20); border-radius: 4px; flex-shrink: 0; }
+    .spacing-val { font-size: 12px; color: var(--slate); }
+
+    /* ── Radius scale ────────────────────────────────────────────── */
+    .radius-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .radius-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .radius-box {
+      width: 72px; height: 72px;
+      background: var(--plum-10);
+      border: 1.5px solid var(--plum-20);
+    }
+    .radius-label { font-size: 11px; font-weight: 600; color: var(--slate); text-align: center; }
+    .radius-val { font-size: 10px; font-family: ui-monospace, Menlo, monospace; color: var(--slate); }
+
+    /* ── Shadow scale ────────────────────────────────────────────── */
+    .shadow-row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .shadow-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .shadow-box {
+      width: 120px; height: 80px;
+      background: var(--white);
+      border-radius: 14px;
+      border: 1px solid var(--border-60);
+    }
+    .shadow-label { font-size: 11px; font-weight: 600; color: var(--slate); }
+
+    /* ── Buttons ─────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border-radius: 999px; font-family: inherit; font-weight: 600;
+      cursor: pointer; transition: all .15s; white-space: nowrap;
+      border: 1px solid transparent; outline: none;
+    }
+    .btn-md  { padding: 10px 20px; height: 40px; font-size: 14px; }
+    .btn-sm  { padding: 7px 14px;  height: 32px; font-size: 12px; font-weight: 500; }
+    .btn-lg  { padding: 12px 24px; height: 48px; font-size: 15px; }
+    .btn-primary { background: var(--plum); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover { background: var(--plum-hover); box-shadow: var(--shadow-md); }
+    .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: rgba(0,0,0,.03); }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: transparent; }
+    .btn-ghost:hover { background: rgba(0,0,0,.04); }
+    .btn-danger { background: var(--danger); color: #fff; box-shadow: var(--shadow-sm); }
+    .component-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    /* ── Badges ──────────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-solid    { background: var(--plum);                  color: #fff; }
+    .badge-primary  { background: var(--plum-10);               color: var(--plum);    border-color: var(--plum-20); }
+    .badge-success  { background: rgba(22,163,74,.10);           color: var(--success); border-color: rgba(22,163,74,.20); }
+    .badge-warning  { background: rgba(245,158,11,.10);          color: var(--warning); border-color: rgba(245,158,11,.20); }
+    .badge-danger   { background: rgba(220,38,38,.10);           color: var(--danger);  border-color: rgba(220,38,38,.20); }
+    .badge-info     { background: rgba(59,130,246,.10);          color: var(--info);    border-color: rgba(59,130,246,.20); }
+    .chip-mono {
+      display: inline-flex; padding: 2px 10px; border-radius: 999px;
+      background: rgba(0,0,0,.04); color: var(--slate);
+      font-family: ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Inputs ──────────────────────────────────────────────────── */
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-label { font-size: 13px; font-weight: 500; color: var(--ink); }
+    .input-hint  { font-size: 12px; color: var(--slate); }
+    .input, .select {
+      height: 40px; width: 100%;
+      padding: 0 14px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--white);
+      font-family: inherit; font-size: 14px; color: var(--ink);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus { border-color: var(--plum); box-shadow: 0 0 0 3px var(--plum-10); }
+    .input::placeholder { color: var(--slate); }
+    .input-search {
+      position: relative; display: flex; align-items: center;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--cream); padding: 0 14px; gap: 8px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input-search:focus-within { border-color: var(--plum); box-shadow: 0 0 0 3px var(--plum-10); }
+    .input-search input {
+      height: 38px; border: none; background: transparent;
+      font-family: inherit; font-size: 14px; color: var(--ink);
+      outline: none; flex: 1;
+    }
+    .input-search input::placeholder { color: var(--slate); }
+    .input-wrap { max-width: 320px; }
+    .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    /* ── KPI ─────────────────────────────────────────────────────── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+    .kpi {
+      padding: 22px; background: var(--white);
+      border: 1px solid var(--border-60);
+      border-radius: 20px; box-shadow: var(--shadow-sm);
+      transition: box-shadow .15s;
+    }
+    .kpi:hover { box-shadow: var(--shadow-md); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-title { font-size: 13px; font-weight: 500; color: var(--slate); }
+    .kpi-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(0,0,0,.04);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kpi-value { margin-top: 14px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .kpi-trend { margin-top: 6px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+    .pos { color: var(--success); font-weight: 600; }
+    .neg { color: var(--danger);  font-weight: 600; }
+    .muted { color: var(--slate); }
+
+    /* ── Card component ──────────────────────────────────────────── */
+    .demo-card {
+      background: var(--white);
+      border: 1px solid var(--border-60);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow .15s;
+    }
+    .demo-card:hover { box-shadow: var(--shadow-md); }
+    .demo-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-60);
+    }
+    .demo-card-head h3 { font-size: 16px; font-weight: 600; }
+    .demo-card-body { padding: 24px; }
+
+    /* ── Navigation component ─────────────────────────────────────── */
+    .demo-nav {
+      background: var(--white);
+      border: 1px solid var(--border-60);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      width: 220px;
+    }
+    .demo-nav-brand {
+      height: 56px; display: flex; align-items: center; gap: 10px;
+      padding: 0 16px; border-bottom: 1px solid var(--border);
+    }
+    .demo-nav-items { padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .demo-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; color: var(--ink);
+      cursor: pointer; transition: background .15s;
+    }
+    .demo-nav-item:hover { background: rgba(0,0,0,.03); }
+    .demo-nav-item.active { background: var(--plum-10); color: var(--plum); }
+    .demo-nav-item .nav-icon-sm { color: var(--slate); }
+    .demo-nav-item.active .nav-icon-sm { color: var(--plum); }
+    .demo-nav-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--slate); padding: 4px 10px 2px; }
+
+    /* ── Table component ─────────────────────────────────────────── */
+    .demo-table { width: 100%; border-collapse: collapse; }
+    .demo-table thead { background: rgba(250,247,245,.6); }
+    .demo-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--slate); padding: 12px 20px; border-bottom: 1px solid var(--border-60); }
+    .demo-table td { padding: 14px 20px; border-bottom: 1px solid var(--border-60); font-size: 14px; vertical-align: middle; }
+    .demo-table tbody tr:last-child td { border-bottom: none; }
+    .amt { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+
+    /* ── Comanda card ─────────────────────────────────────────────── */
+    .comanda-card {
+      background: var(--white);
+      border: 1px solid var(--border-60);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      cursor: pointer;
+      transition: all .15s;
+      max-width: 320px;
+    }
+    .comanda-card:hover { box-shadow: var(--shadow-md); border-color: rgba(111,45,92,.4); }
+    .comanda-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .comanda-name { margin-top: 10px; font-size: 17px; font-weight: 600; }
+    .comanda-meta { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--slate); }
+    .comanda-meta > div { display: flex; align-items: center; gap: 8px; }
+    .comanda-meta b { color: var(--ink); font-weight: 500; }
+    .comanda-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-50); }
+    .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--slate); }
+    .total-price { font-weight: 700; color: var(--plum); font-size: 15px; }
+
+    /* ── Avatar ──────────────────────────────────────────────────── */
+    .avatar {
+      border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; color: #fff; flex-shrink: 0;
+    }
+    .avatar-gradient { background: linear-gradient(135deg, var(--rose), var(--plum)); }
+    .avatar-plum { background: var(--plum); }
+    .avatar-lg { width: 48px; height: 48px; font-size: 18px; }
+    .avatar-md { width: 36px; height: 36px; font-size: 14px; }
+    .avatar-sm { width: 28px; height: 28px; font-size: 11px; }
+    .avatar-group { display: flex; }
+    .avatar-group .avatar { border: 2px solid var(--white); }
+    .avatar-group .avatar + .avatar { margin-left: -10px; }
+
+    /* ── Divider ─────────────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+    /* ── Token table ─────────────────────────────────────────────── */
+    .token-table { width: 100%; border-collapse: collapse; }
+    .token-table th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--slate); padding: 8px 14px; border-bottom: 1px solid var(--border); }
+    .token-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-50); font-size: 13px; }
+    .token-table tbody tr:last-child td { border-bottom: none; }
+    .token-table .token-name { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--plum); }
+    .token-table .token-val  { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--slate); }
+    .token-preview { width: 40px; height: 20px; border-radius: 4px; display: inline-block; border: 1px solid var(--border-60); }
+
+    /* ── Logo showcase ─────────────────────────────────────────────── */
+    .logo-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+    .logo-box {
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 40px; flex: 1; min-width: 200px;
+      border: 1px solid var(--border-60);
+    }
+    .logo-box img { max-height: 48px; }
+
+    /* ── Misc helpers ─────────────────────────────────────────────── */
+    a { color: inherit; text-decoration: none; }
+    .flex { display: flex; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-6 { gap: 24px; }
+    .items-center { align-items: center; }
+    .flex-wrap { flex-wrap: wrap; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+<div class="ds-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="ds-sidebar">
+    <div class="ds-brand">
+      <div class="ds-logo-sq">L</div>
+      <div class="ds-wordmark">Lumy <span>Design System</span></div>
+    </div>
+    <nav class="ds-nav">
+      <button class="ds-nav-item active" data-section="colors">
+        <i data-lucide="palette" class="nav-icon" width="16" height="16"></i> Cores
+      </button>
+      <button class="ds-nav-item" data-section="typography">
+        <i data-lucide="type" class="nav-icon" width="16" height="16"></i> Tipografia
+      </button>
+      <button class="ds-nav-item" data-section="spacing">
+        <i data-lucide="ruler" class="nav-icon" width="16" height="16"></i> Espaçamento
+      </button>
+      <button class="ds-nav-item" data-section="radius-shadows">
+        <i data-lucide="layers" class="nav-icon" width="16" height="16"></i> Raios & Sombras
+      </button>
+      <div class="ds-nav-divider"></div>
+      <button class="ds-nav-item" data-section="buttons">
+        <i data-lucide="mouse-pointer-click" class="nav-icon" width="16" height="16"></i> Botões
+      </button>
+      <button class="ds-nav-item" data-section="badges">
+        <i data-lucide="tag" class="nav-icon" width="16" height="16"></i> Badges
+      </button>
+      <button class="ds-nav-item" data-section="inputs">
+        <i data-lucide="text-cursor-input" class="nav-icon" width="16" height="16"></i> Inputs
+      </button>
+      <button class="ds-nav-item" data-section="cards">
+        <i data-lucide="layout-dashboard" class="nav-icon" width="16" height="16"></i> Cards & KPI
+      </button>
+      <button class="ds-nav-item" data-section="navigation">
+        <i data-lucide="sidebar" class="nav-icon" width="16" height="16"></i> Navegação
+      </button>
+      <button class="ds-nav-item" data-section="data">
+        <i data-lucide="table-2" class="nav-icon" width="16" height="16"></i> Tabelas
+      </button>
+      <button class="ds-nav-item" data-section="comanda">
+        <i data-lucide="clipboard-list" class="nav-icon" width="16" height="16"></i> Comanda
+      </button>
+      <button class="ds-nav-item" data-section="avatars">
+        <i data-lucide="users" class="nav-icon" width="16" height="16"></i> Avatares
+      </button>
+      <div class="ds-nav-divider"></div>
+      <button class="ds-nav-item" data-section="brand">
+        <i data-lucide="sparkles" class="nav-icon" width="16" height="16"></i> Marca & Logo
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────────── -->
+  <main class="ds-main">
+    <div class="ds-topbar">
+      <span class="ds-topbar-title" id="topbar-title">Cores</span>
+      <span class="ds-topbar-badge">v1.0</span>
+    </div>
+    <div class="ds-content">
+
+      <!-- ════════════════════════════════════════════════════════
+           CORES
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section active" id="section-colors">
+        <div class="ds-section-title">Paleta de cores</div>
+        <div class="ds-section-desc">Tokens de cor do sistema Lumy. Plum é o herói; Rose e Champagne adicionam o toque de beleza.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Marca</div>
+          <div class="swatch-row">
+            <div class="swatch" style="background:#6F2D5C;color:#fff">
+              <div><div class="swatch-name">Plum 600</div><div class="swatch-hex">#6F2D5C</div></div>
+              <div class="swatch-var">--lumy-plum-600 · primary</div>
+            </div>
+            <div class="swatch" style="background:#5A234A;color:#fff">
+              <div><div class="swatch-name">Plum 700</div><div class="swatch-hex">#5A234A</div></div>
+              <div class="swatch-var">--lumy-plum-700 · hover</div>
+            </div>
+            <div class="swatch" style="background:#F7EFF3;color:#6F2D5C">
+              <div><div class="swatch-name">Plum 50</div><div class="swatch-hex">#F7EFF3</div></div>
+              <div class="swatch-var">--lumy-plum-50 · wash</div>
+            </div>
+            <div class="swatch" style="background:#E96A8D;color:#fff">
+              <div><div class="swatch-name">Rose</div><div class="swatch-hex">#E96A8D</div></div>
+              <div class="swatch-var">--lumy-rose · accent</div>
+            </div>
+            <div class="swatch" style="background:#D8B26E;color:#fff">
+              <div><div class="swatch-name">Champagne</div><div class="swatch-hex">#D8B26E</div></div>
+              <div class="swatch-var">--lumy-champagne · luxo</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Neutros (warm, cream-tinted)</div>
+          <div class="swatch-row">
+            <div class="swatch" style="background:#FAF7F5;color:#1F2937">
+              <div><div class="swatch-name">Cream</div><div class="swatch-hex">#FAF7F5</div></div>
+              <div class="swatch-var">--lumy-cream · background</div>
+            </div>
+            <div class="swatch" style="background:#FFFFFF;color:#1F2937;box-shadow:var(--shadow-sm)">
+              <div><div class="swatch-name">White</div><div class="swatch-hex">#FFFFFF</div></div>
+              <div class="swatch-var">--lumy-white · card</div>
+            </div>
+            <div class="swatch" style="background:#1F2937;color:#fff">
+              <div><div class="swatch-name">Ink</div><div class="swatch-hex">#1F2937</div></div>
+              <div class="swatch-var">--lumy-ink · foreground</div>
+            </div>
+            <div class="swatch" style="background:#667085;color:#fff">
+              <div><div class="swatch-name">Slate</div><div class="swatch-hex">#667085</div></div>
+              <div class="swatch-var">--lumy-slate · muted</div>
+            </div>
+            <div class="swatch" style="background:#E7E1DC;color:#1F2937">
+              <div><div class="swatch-name">Border</div><div class="swatch-hex">#E7E1DC</div></div>
+              <div class="swatch-var">--lumy-border</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Semânticas</div>
+          <div class="swatch-row">
+            <div class="swatch" style="background:#16A34A;color:#fff">
+              <div><div class="swatch-name">Success</div><div class="swatch-hex">#16A34A</div></div>
+              <div class="swatch-var">--lumy-success · pago</div>
+            </div>
+            <div class="swatch" style="background:#F59E0B;color:#fff">
+              <div><div class="swatch-name">Warning</div><div class="swatch-hex">#F59E0B</div></div>
+              <div class="swatch-var">--lumy-warning · em atendimento</div>
+            </div>
+            <div class="swatch" style="background:#DC2626;color:#fff">
+              <div><div class="swatch-name">Danger</div><div class="swatch-hex">#DC2626</div></div>
+              <div class="swatch-var">--lumy-danger · cancelado</div>
+            </div>
+            <div class="swatch" style="background:#3B82F6;color:#fff">
+              <div><div class="swatch-name">Info</div><div class="swatch-hex">#3B82F6</div></div>
+              <div class="swatch-var">--lumy-info · neutro</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Tokens de referência (shadcn-style)</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <table class="token-table">
+                <thead><tr><th>Token</th><th>Valor</th><th>Preview</th></tr></thead>
+                <tbody>
+                  <tr><td class="token-name">--background</td><td class="token-val">var(--lumy-cream)</td><td><span class="token-preview" style="background:#FAF7F5"></span></td></tr>
+                  <tr><td class="token-name">--foreground</td><td class="token-val">var(--lumy-ink)</td><td><span class="token-preview" style="background:#1F2937"></span></td></tr>
+                  <tr><td class="token-name">--card</td><td class="token-val">var(--lumy-white)</td><td><span class="token-preview" style="background:#FFFFFF"></span></td></tr>
+                  <tr><td class="token-name">--primary</td><td class="token-val">var(--lumy-plum-600)</td><td><span class="token-preview" style="background:#6F2D5C"></span></td></tr>
+                  <tr><td class="token-name">--accent</td><td class="token-val">var(--lumy-rose)</td><td><span class="token-preview" style="background:#E96A8D"></span></td></tr>
+                  <tr><td class="token-name">--muted-foreground</td><td class="token-val">var(--lumy-slate)</td><td><span class="token-preview" style="background:#667085"></span></td></tr>
+                  <tr><td class="token-name">--destructive</td><td class="token-val">var(--lumy-danger)</td><td><span class="token-preview" style="background:#DC2626"></span></td></tr>
+                  <tr><td class="token-name">--border</td><td class="token-val">var(--lumy-border)</td><td><span class="token-preview" style="background:#E7E1DC"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           TIPOGRAFIA
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-typography">
+        <div class="ds-section-title">Tipografia</div>
+        <div class="ds-section-desc">Inter em 4 pesos (400/500/600/700). Grade de 4 tamanhos base 16px.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Escala de tamanhos</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-xs</div><div class="type-val">12px / --text-xs</div></div>
+                <div class="type-preview" style="font-size:12px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-sm</div><div class="type-val">14px / --text-sm</div></div>
+                <div class="type-preview" style="font-size:14px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-base</div><div class="type-val">16px / --text-base</div></div>
+                <div class="type-preview" style="font-size:16px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-lg</div><div class="type-val">18px / --text-lg</div></div>
+                <div class="type-preview" style="font-size:18px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-xl</div><div class="type-val">20px / --text-xl</div></div>
+                <div class="type-preview" style="font-size:20px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-2xl</div><div class="type-val">24px / --text-2xl</div></div>
+                <div class="type-preview" style="font-size:24px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-3xl</div><div class="type-val">30px / --text-3xl</div></div>
+                <div class="type-preview" style="font-size:30px">Lumy Beauty Platform</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">text-4xl</div><div class="type-val">36px / --text-4xl</div></div>
+                <div class="type-preview" style="font-size:36px">Lumy Beauty</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Pesos</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">regular</div><div class="type-val">400 / --fw-regular</div></div>
+                <div class="type-preview" style="font-weight:400;font-size:18px">Gerenciamento de beleza</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">medium</div><div class="type-val">500 / --fw-medium</div></div>
+                <div class="type-preview" style="font-weight:500;font-size:18px">Gerenciamento de beleza</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">semibold</div><div class="type-val">600 / --fw-semibold</div></div>
+                <div class="type-preview" style="font-weight:600;font-size:18px">Gerenciamento de beleza</div>
+              </div>
+              <div class="type-row">
+                <div class="type-meta"><div class="type-name">bold</div><div class="type-val">700 / --fw-bold</div></div>
+                <div class="type-preview" style="font-weight:700;font-size:18px">Gerenciamento de beleza</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Estilos de texto</div>
+          <div class="ds-card">
+            <div class="ds-card-inner" style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:6px">Caption / Eyebrow</div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#667085">ABERTAS • 5 COMANDAS</div>
+              </div>
+              <div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:6px">Label</div>
+                <div style="font-size:14px;font-weight:500">Nome do cliente</div>
+              </div>
+              <div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:6px">Body</div>
+                <div style="font-size:16px;font-weight:400;color:#1F2937">O Lumy centraliza a gestão do seu salão: agendamentos, comandas, financeiro e equipe.</div>
+              </div>
+              <div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:6px">Body sm / Muted</div>
+                <div style="font-size:14px;font-weight:400;color:#667085">Última sincronização há 2 minutos</div>
+              </div>
+              <div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:6px">Metric / KPI</div>
+                <div style="font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:#6F2D5C">R$ 24.380</div>
+              </div>
+              <div>
+                <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:6px">Mono / Code</div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#667085">#CMD-0042</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           ESPAÇAMENTO
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-spacing">
+        <div class="ds-section-title">Espaçamento</div>
+        <div class="ds-section-desc">Grade de 4px. Todos os tokens derivam de múltiplos de 4.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Tokens</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="spacing-row">
+                <div class="spacing-token">--space-1</div>
+                <div class="spacing-bar" style="width:4px"></div>
+                <div class="spacing-val">4px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-2</div>
+                <div class="spacing-bar" style="width:8px"></div>
+                <div class="spacing-val">8px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-3</div>
+                <div class="spacing-bar" style="width:12px"></div>
+                <div class="spacing-val">12px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-4</div>
+                <div class="spacing-bar" style="width:16px"></div>
+                <div class="spacing-val">16px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-5</div>
+                <div class="spacing-bar" style="width:20px"></div>
+                <div class="spacing-val">20px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-6</div>
+                <div class="spacing-bar" style="width:24px"></div>
+                <div class="spacing-val">24px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-8</div>
+                <div class="spacing-bar" style="width:32px"></div>
+                <div class="spacing-val">32px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-10</div>
+                <div class="spacing-bar" style="width:40px"></div>
+                <div class="spacing-val">40px</div>
+              </div>
+              <div class="spacing-row">
+                <div class="spacing-token">--space-12</div>
+                <div class="spacing-bar" style="width:48px"></div>
+                <div class="spacing-val">48px</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           RAIOS & SOMBRAS
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-radius-shadows">
+        <div class="ds-section-title">Raios & Sombras</div>
+        <div class="ds-section-desc">Formas arredondadas — o DNA visual de luxo-suave do Lumy. Sombras sempre sutis e quentes.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Border radius</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="radius-row">
+                <div class="radius-item">
+                  <div class="radius-box" style="border-radius:8px"></div>
+                  <div class="radius-label">sm</div>
+                  <div class="radius-val">8px / --radius-sm</div>
+                  <div class="radius-val" style="color:var(--slate)">nav links</div>
+                </div>
+                <div class="radius-item">
+                  <div class="radius-box" style="border-radius:12px"></div>
+                  <div class="radius-label">md</div>
+                  <div class="radius-val">12px / --radius-md</div>
+                  <div class="radius-val" style="color:var(--slate)">default</div>
+                </div>
+                <div class="radius-item">
+                  <div class="radius-box" style="border-radius:16px"></div>
+                  <div class="radius-label">lg</div>
+                  <div class="radius-val">16px / --radius-lg</div>
+                  <div class="radius-val" style="color:var(--slate)">comanda cards</div>
+                </div>
+                <div class="radius-item">
+                  <div class="radius-box" style="border-radius:20px"></div>
+                  <div class="radius-label">xl</div>
+                  <div class="radius-val">20px / --radius-xl</div>
+                  <div class="radius-val" style="color:var(--slate)">cards, painéis</div>
+                </div>
+                <div class="radius-item">
+                  <div class="radius-box" style="border-radius:24px"></div>
+                  <div class="radius-label">2xl</div>
+                  <div class="radius-val">24px / --radius-2xl</div>
+                  <div class="radius-val" style="color:var(--slate)">modais</div>
+                </div>
+                <div class="radius-item">
+                  <div class="radius-box" style="border-radius:999px"></div>
+                  <div class="radius-label">full</div>
+                  <div class="radius-val">999px / --radius-full</div>
+                  <div class="radius-val" style="color:var(--slate)">botões, badges</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Sombras</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="shadow-row">
+                <div class="shadow-item">
+                  <div class="shadow-box" style="box-shadow:0 1px 2px 0 rgba(31,41,55,.04)"></div>
+                  <div class="shadow-label">xs</div>
+                  <div style="font-size:11px;color:var(--slate);font-family:monospace;max-width:160px;text-align:center">--shadow-xs</div>
+                </div>
+                <div class="shadow-item">
+                  <div class="shadow-box" style="box-shadow:0 1px 3px 0 rgba(31,41,55,.06),0 1px 2px -1px rgba(31,41,55,.04)"></div>
+                  <div class="shadow-label">sm</div>
+                  <div style="font-size:11px;color:var(--slate);font-family:monospace;max-width:160px;text-align:center">--shadow-sm · cards</div>
+                </div>
+                <div class="shadow-item">
+                  <div class="shadow-box" style="box-shadow:0 4px 12px -2px rgba(31,41,55,.08),0 2px 6px -2px rgba(31,41,55,.04)"></div>
+                  <div class="shadow-label">md</div>
+                  <div style="font-size:11px;color:var(--slate);font-family:monospace;max-width:160px;text-align:center">--shadow-md · hover</div>
+                </div>
+                <div class="shadow-item">
+                  <div class="shadow-box" style="box-shadow:0 12px 28px -8px rgba(31,41,55,.12),0 4px 10px -4px rgba(31,41,55,.06)"></div>
+                  <div class="shadow-label">lg</div>
+                  <div style="font-size:11px;color:var(--slate);font-family:monospace;max-width:160px;text-align:center">--shadow-lg · drawer</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           BOTÕES
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-buttons">
+        <div class="ds-section-title">Botões</div>
+        <div class="ds-section-desc">Sempre rounded-full. Três variantes: primary, outline e ghost. Três tamanhos: sm, md, lg.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Variantes</div>
+          <div class="ds-card">
+            <div class="ds-card-inner" style="display:flex;flex-direction:column;gap:24px">
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:12px">Primary</div>
+                <div class="component-row">
+                  <button class="btn btn-primary btn-sm"><i data-lucide="plus" width="14" height="14"></i> Nova comanda</button>
+                  <button class="btn btn-primary btn-md"><i data-lucide="plus" width="16" height="16"></i> Nova comanda</button>
+                  <button class="btn btn-primary btn-lg"><i data-lucide="plus" width="18" height="18"></i> Nova comanda</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:12px">Outline</div>
+                <div class="component-row">
+                  <button class="btn btn-outline btn-sm">Filtrar</button>
+                  <button class="btn btn-outline btn-md"><i data-lucide="sliders-horizontal" width="16" height="16"></i> Filtrar</button>
+                  <button class="btn btn-outline btn-lg"><i data-lucide="download" width="18" height="18"></i> Exportar</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:12px">Ghost</div>
+                <div class="component-row">
+                  <button class="btn btn-ghost btn-sm">Cancelar</button>
+                  <button class="btn btn-ghost btn-md">Ver todos</button>
+                  <button class="btn btn-ghost btn-lg">Ver mais</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:12px">Danger</div>
+                <div class="component-row">
+                  <button class="btn btn-danger btn-sm"><i data-lucide="trash-2" width="14" height="14"></i> Excluir</button>
+                  <button class="btn btn-danger btn-md"><i data-lucide="trash-2" width="16" height="16"></i> Excluir comanda</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Icon buttons</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="component-row">
+                <button style="width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--plum);color:#fff;border:none;cursor:pointer;box-shadow:var(--shadow-sm)">
+                  <i data-lucide="plus" width="18" height="18"></i>
+                </button>
+                <button style="width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--slate);border:1px solid var(--border);cursor:pointer">
+                  <i data-lucide="bell" width="18" height="18"></i>
+                </button>
+                <button style="width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--slate);border:none;cursor:pointer">
+                  <i data-lucide="more-horizontal" width="18" height="18"></i>
+                </button>
+                <button style="width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--slate);border:none;cursor:pointer">
+                  <i data-lucide="x" width="16" height="16"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           BADGES
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-badges">
+        <div class="ds-section-title">Badges & Chips</div>
+        <div class="ds-section-desc">Pills de status. Receita: 10% alpha background + texto full + 20% alpha border.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Status badges</div>
+          <div class="ds-card">
+            <div class="ds-card-inner" style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:10px">Tonalidades</div>
+                <div class="component-row">
+                  <span class="badge badge-solid">Padrão</span>
+                  <span class="badge badge-primary">Em aberto</span>
+                  <span class="badge badge-success">Pago</span>
+                  <span class="badge badge-warning">Em atendimento</span>
+                  <span class="badge badge-danger">Cancelado</span>
+                  <span class="badge badge-info">Informação</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:10px">Chip mono (IDs)</div>
+                <div class="component-row">
+                  <span class="chip-mono">#CMD-0042</span>
+                  <span class="chip-mono">#AGD-0187</span>
+                  <span class="chip-mono">#CLI-0009</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:10px">Com ícone</div>
+                <div class="component-row">
+                  <span class="badge badge-success" style="display:inline-flex;align-items:center;gap:5px">
+                    <i data-lucide="check-circle" width="12" height="12"></i> Pago
+                  </span>
+                  <span class="badge badge-warning" style="display:inline-flex;align-items:center;gap:5px">
+                    <i data-lucide="clock" width="12" height="12"></i> Aguardando
+                  </span>
+                  <span class="badge badge-danger" style="display:inline-flex;align-items:center;gap:5px">
+                    <i data-lucide="x-circle" width="12" height="12"></i> Cancelado
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           INPUTS
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-inputs">
+        <div class="ds-section-title">Inputs</div>
+        <div class="ds-section-desc">Sempre rounded-full. Foco com ring plum. Background cream para campos de busca, white para entrada de dados.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Campos de texto</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="inputs-grid">
+                <div class="input-group">
+                  <label class="input-label">Nome do cliente</label>
+                  <input class="input" type="text" placeholder="Ex: Ana Paula">
+                  <span class="input-hint">Busque por nome ou telefone</span>
+                </div>
+                <div class="input-group">
+                  <label class="input-label">Valor</label>
+                  <input class="input" type="text" placeholder="R$ 0,00">
+                </div>
+                <div class="input-group">
+                  <label class="input-label">Profissional</label>
+                  <select class="select">
+                    <option>Selecione...</option>
+                    <option>Camila Santos</option>
+                    <option>Fernanda Lima</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label class="input-label">Busca</label>
+                  <div class="input-search">
+                    <i data-lucide="search" width="16" height="16" style="color:var(--slate);flex-shrink:0"></i>
+                    <input type="text" placeholder="Buscar comandas, clientes...">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           CARDS & KPI
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-cards">
+        <div class="ds-section-title">Cards & KPI</div>
+        <div class="ds-section-desc">Rounded-2xl com border warm em /60 de opacidade. Hover aprofunda a sombra.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">KPI grid</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-top">
+                <div class="kpi-title">Faturamento do mês</div>
+                <div class="kpi-icon"><i data-lucide="trending-up" width="16" height="16" style="color:var(--plum)"></i></div>
+              </div>
+              <div class="kpi-value">R$ 24.380</div>
+              <div class="kpi-trend"><span class="pos"><i data-lucide="arrow-up" width="12" height="12"></i> +12%</span><span class="muted"> vs mês anterior</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top">
+                <div class="kpi-title">Atendimentos</div>
+                <div class="kpi-icon"><i data-lucide="scissors" width="16" height="16" style="color:var(--rose)"></i></div>
+              </div>
+              <div class="kpi-value">184</div>
+              <div class="kpi-trend"><span class="pos"><i data-lucide="arrow-up" width="12" height="12"></i> +8%</span><span class="muted"> vs mês anterior</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top">
+                <div class="kpi-title">Ticket médio</div>
+                <div class="kpi-icon"><i data-lucide="receipt" width="16" height="16" style="color:var(--champagne)"></i></div>
+              </div>
+              <div class="kpi-value">R$ 132</div>
+              <div class="kpi-trend"><span class="neg"><i data-lucide="arrow-down" width="12" height="12"></i> −3%</span><span class="muted"> vs mês anterior</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top">
+                <div class="kpi-title">Clientes novos</div>
+                <div class="kpi-icon"><i data-lucide="user-plus" width="16" height="16" style="color:var(--info)"></i></div>
+              </div>
+              <div class="kpi-value">27</div>
+              <div class="kpi-trend"><span class="muted">Nenhuma variação</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Card com cabeçalho</div>
+          <div class="demo-card">
+            <div class="demo-card-head">
+              <h3 style="display:flex;align-items:center;gap:8px">
+                <i data-lucide="bar-chart-2" width="18" height="18" style="color:var(--plum)"></i>
+                Resumo financeiro
+              </h3>
+              <button class="btn btn-ghost btn-sm" style="color:var(--plum)">Ver relatório</button>
+            </div>
+            <div class="demo-card-body">
+              <p style="color:var(--slate);font-size:14px">Conteúdo do card vai aqui. Background branco, border-radius 20px, sombra sm no repouso e md no hover.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           NAVEGAÇÃO
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-navigation">
+        <div class="ds-section-title">Navegação</div>
+        <div class="ds-section-desc">Sidebar com 5 grupos. Nav items com estado ativo em plum-10. Largura: 256px.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Sidebar preview</div>
+          <div class="ds-card">
+            <div class="ds-card-inner" style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+              <div class="demo-nav">
+                <div class="demo-nav-brand">
+                  <div style="width:28px;height:28px;border-radius:8px;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">L</div>
+                  <span style="font-size:16px;font-weight:700;letter-spacing:-.02em">Lumy</span>
+                </div>
+                <div class="demo-nav-items">
+                  <div class="demo-nav-label">Operação</div>
+                  <div class="demo-nav-item active">
+                    <i data-lucide="layout-grid" class="nav-icon-sm" width="15" height="15"></i> Painel
+                  </div>
+                  <div class="demo-nav-item">
+                    <i data-lucide="clipboard-list" class="nav-icon-sm" width="15" height="15" style="color:var(--slate)"></i> Comandas
+                  </div>
+                  <div class="demo-nav-item">
+                    <i data-lucide="calendar" class="nav-icon-sm" width="15" height="15" style="color:var(--slate)"></i> Agenda
+                  </div>
+                  <div class="demo-nav-label" style="margin-top:8px">Financeiro</div>
+                  <div class="demo-nav-item">
+                    <i data-lucide="bar-chart-2" class="nav-icon-sm" width="15" height="15" style="color:var(--slate)"></i> Relatórios
+                  </div>
+                  <div class="demo-nav-item">
+                    <i data-lucide="wallet" class="nav-icon-sm" width="15" height="15" style="color:var(--slate)"></i> Caixa
+                  </div>
+                </div>
+              </div>
+
+              <div style="flex:1;min-width:200px">
+                <div style="margin-bottom:16px">
+                  <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:10px">Estados dos nav items</div>
+                  <div style="display:flex;flex-direction:column;gap:4px;max-width:240px">
+                    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;background:var(--plum-10);color:var(--plum)">
+                      <i data-lucide="layout-grid" width="15" height="15" style="color:var(--plum)"></i> Ativo
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink);background:rgba(0,0,0,.03)">
+                      <i data-lucide="clipboard-list" width="15" height="15" style="color:var(--slate)"></i> Hover
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink)">
+                      <i data-lucide="calendar" width="15" height="15" style="color:var(--slate)"></i> Default
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           TABELAS
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-data">
+        <div class="ds-section-title">Tabelas</div>
+        <div class="ds-section-desc">Header com background cream-50. Linhas separadas por border-60. Badges de status inline.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Extrato financeiro</div>
+          <div class="demo-card">
+            <div class="demo-card-head">
+              <h3 style="display:flex;align-items:center;gap:8px"><i data-lucide="receipt" width="18" height="18" style="color:var(--plum)"></i> Lançamentos</h3>
+              <button class="btn btn-outline btn-sm"><i data-lucide="download" width="14" height="14"></i> Exportar</button>
+            </div>
+            <table class="demo-table">
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Data</th>
+                  <th>Profissional</th>
+                  <th>Status</th>
+                  <th style="text-align:right">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500">Corte + Coloração</td>
+                  <td style="color:var(--slate)">18/04/2026</td>
+                  <td style="color:var(--slate)">Camila Santos</td>
+                  <td><span class="badge badge-success">Pago</span></td>
+                  <td style="text-align:right"><span class="amt pos"><i data-lucide="arrow-up-right" width="14" height="14"></i> R$ 280,00</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500">Manicure + Pedicure</td>
+                  <td style="color:var(--slate)">18/04/2026</td>
+                  <td style="color:var(--slate)">Fernanda Lima</td>
+                  <td><span class="badge badge-warning">Em atendimento</span></td>
+                  <td style="text-align:right"><span class="amt" style="color:var(--slate)"><i data-lucide="clock" width="14" height="14"></i> R$ 95,00</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500">Hidratação capilar</td>
+                  <td style="color:var(--slate)">17/04/2026</td>
+                  <td style="color:var(--slate)">Beatriz Rocha</td>
+                  <td><span class="badge badge-danger">Cancelado</span></td>
+                  <td style="text-align:right"><span class="amt neg"><i data-lucide="arrow-down-right" width="14" height="14"></i> R$ 120,00</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500">Sobrancelha design</td>
+                  <td style="color:var(--slate)">17/04/2026</td>
+                  <td style="color:var(--slate)">Camila Santos</td>
+                  <td><span class="badge badge-success">Pago</span></td>
+                  <td style="text-align:right"><span class="amt pos"><i data-lucide="arrow-up-right" width="14" height="14"></i> R$ 60,00</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           COMANDA
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-comanda">
+        <div class="ds-section-title">Comanda</div>
+        <div class="ds-section-desc">Card de comanda para kanban. Hover deepens shadow + tinge border plum. Rounded-xl (16px).</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Comanda card</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <div class="comanda-card">
+              <div class="comanda-top">
+                <span class="chip-mono">#CMD-0042</span>
+                <span class="badge badge-warning">Em atendimento</span>
+              </div>
+              <div class="comanda-name">Ana Paula Ferreira</div>
+              <div class="comanda-meta">
+                <div><i data-lucide="clock" width="14" height="14" style="color:rgba(111,45,92,.7)"></i> <b>Entrada:</b> 14:30 • 45 min</div>
+                <div><i data-lucide="scissors" width="14" height="14" style="color:rgba(111,45,92,.7)"></i> <b>Serviços:</b> Corte + Hidratação</div>
+                <div><i data-lucide="user" width="14" height="14" style="color:rgba(111,45,92,.7)"></i> <b>Profissional:</b> Camila Santos</div>
+              </div>
+              <div class="comanda-foot">
+                <div>
+                  <div class="eyebrow">Total estimado</div>
+                </div>
+                <div class="total-price">R$ 230,00</div>
+              </div>
+            </div>
+
+            <div class="comanda-card">
+              <div class="comanda-top">
+                <span class="chip-mono">#CMD-0043</span>
+                <span class="badge badge-primary">Aberta</span>
+              </div>
+              <div class="comanda-name">Juliana Mendes</div>
+              <div class="comanda-meta">
+                <div><i data-lucide="clock" width="14" height="14" style="color:rgba(111,45,92,.7)"></i> <b>Entrada:</b> 15:00 • aguardando</div>
+                <div><i data-lucide="sparkles" width="14" height="14" style="color:rgba(111,45,92,.7)"></i> <b>Serviços:</b> Manicure + Pedicure</div>
+                <div><i data-lucide="user" width="14" height="14" style="color:rgba(111,45,92,.7)"></i> <b>Profissional:</b> Fernanda Lima</div>
+              </div>
+              <div class="comanda-foot">
+                <div>
+                  <div class="eyebrow">Total estimado</div>
+                </div>
+                <div class="total-price">R$ 95,00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           AVATARES
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-avatars">
+        <div class="ds-section-title">Avatares</div>
+        <div class="ds-section-desc">Rounded-full. Gradiente Rose→Plum para usuário principal. Plum sólido para alternativo.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Tamanhos</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="component-row items-center">
+                <div class="avatar avatar-gradient" style="width:56px;height:56px;font-size:20px">AP</div>
+                <div class="avatar avatar-gradient avatar-lg">JM</div>
+                <div class="avatar avatar-gradient avatar-md">CS</div>
+                <div class="avatar avatar-gradient avatar-sm">FL</div>
+                <div class="avatar avatar-plum avatar-md">BR</div>
+                <div class="avatar" style="width:36px;height:36px;border-radius:999px;background:rgba(22,163,74,.15);color:var(--success);font-size:14px;font-weight:700">+5</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Avatar group</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="avatar-group">
+                <div class="avatar avatar-gradient avatar-md" style="z-index:4">AP</div>
+                <div class="avatar avatar-plum avatar-md" style="z-index:3">CS</div>
+                <div class="avatar avatar-gradient avatar-md" style="z-index:2">JM</div>
+                <div class="avatar avatar-md" style="z-index:1;background:rgba(0,0,0,.08);color:var(--slate)">+3</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">User profile (header)</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="avatar avatar-gradient avatar-md">GD</div>
+                <div>
+                  <div style="font-size:13px;font-weight:500">Giorgio Derico</div>
+                  <div style="font-size:11px;color:var(--slate)">Administrador</div>
+                </div>
+                <i data-lucide="chevron-down" width="16" height="16" style="color:var(--slate);margin-left:4px"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════
+           MARCA & LOGO
+           ════════════════════════════════════════════════════════ -->
+      <section class="ds-section" id="section-brand">
+        <div class="ds-section-title">Marca & Logo</div>
+        <div class="ds-section-desc">Ativos da marca Lumy. Logo lockup, logomark e favicon.</div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Logo em fundo claro</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="logo-row">
+                <div class="logo-box" style="background:var(--white)">
+                  <img src="assets/logo-lockup.svg" alt="Lumy logo lockup" onerror="this.replaceWith(document.createTextNode('logo-lockup.svg'))">
+                </div>
+                <div class="logo-box" style="background:var(--white)">
+                  <img src="assets/logo-mark.svg" alt="Lumy logomark" onerror="this.replaceWith(document.createTextNode('logo-mark.svg'))">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Logo em fundo escuro</div>
+          <div class="ds-card">
+            <div class="ds-card-inner">
+              <div class="logo-row">
+                <div class="logo-box" style="background:var(--plum);border-color:transparent">
+                  <img src="assets/logo-lockup.svg" alt="Lumy logo lockup" style="filter:brightness(0) invert(1)" onerror="this.replaceWith(document.createTextNode('logo-lockup.svg'))">
+                </div>
+                <div class="logo-box" style="background:var(--ink);border-color:transparent">
+                  <img src="assets/logo-mark.svg" alt="Lumy logomark" style="filter:brightness(0) invert(1)" onerror="this.replaceWith(document.createTextNode('logo-mark.svg'))">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-group">
+          <div class="ds-group-label">Wordmark programático</div>
+          <div class="ds-card">
+            <div class="ds-card-inner" style="display:flex;gap:32px;align-items:center;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:8px;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">L</div>
+                <span style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink)">Lumy</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:28px;height:28px;border-radius:8px;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">L</div>
+                <span style="font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink)">Lumy</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:22px;height:22px;border-radius:6px;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">L</div>
+                <span style="font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink)">Lumy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const sectionTitles = {
+    colors: 'Cores',
+    typography: 'Tipografia',
+    spacing: 'Espaçamento',
+    'radius-shadows': 'Raios & Sombras',
+    buttons: 'Botões',
+    badges: 'Badges & Chips',
+    inputs: 'Inputs',
+    cards: 'Cards & KPI',
+    navigation: 'Navegação',
+    data: 'Tabelas',
+    comanda: 'Comanda',
+    avatars: 'Avatares',
+    brand: 'Marca & Logo',
+  };
+
+  document.querySelectorAll('.ds-nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.section;
+      document.querySelectorAll('.ds-nav-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.ds-section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('section-' + id).classList.add('active');
+      document.getElementById('topbar-title').textContent = sectionTitles[id] || id;
+      lucide.createIcons();
+    });
+  });
+</script>
+</body>
+</html>

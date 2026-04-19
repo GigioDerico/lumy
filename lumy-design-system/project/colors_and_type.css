@@ -1,0 +1,192 @@
+/* ============================================================
+   Lumy Design System · Colors & Type
+   Premium clean with beauty/salon warmth
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* --------------------------------------------------------
+     COLOR · Brand palette
+     Plum is the hero; Rose and Champagne add the beauty accent.
+     -------------------------------------------------------- */
+  --lumy-plum-600:     #6F2D5C;   /* primary */
+  --lumy-plum-700:     #5A234A;   /* primary hover / dark */
+  --lumy-plum-50:      #F7EFF3;   /* subtle primary wash */
+  --lumy-rose:         #E96A8D;   /* accent */
+  --lumy-champagne:    #D8B26E;   /* tertiary / luxury accent */
+
+  /* COLOR · Neutrals (warm, cream-tinted) */
+  --lumy-cream:        #FAF7F5;   /* app background / muted surface */
+  --lumy-white:        #FFFFFF;   /* card / popover */
+  --lumy-ink:          #1F2937;   /* foreground */
+  --lumy-slate:        #667085;   /* muted foreground */
+  --lumy-border:       #E7E1DC;   /* warm border */
+  --lumy-border-soft:  #EFEAE4;   /* softer border / divider */
+
+  /* COLOR · Semantic */
+  --lumy-success:      #16A34A;   /* emerald — pago, receitas */
+  --lumy-warning:      #F59E0B;   /* amber  — em atendimento */
+  --lumy-danger:       #DC2626;   /* red    — cancelado, saídas */
+  --lumy-info:         #3B82F6;   /* blue   — neutros info */
+
+  /* COLOR · Semantic aliases (shadcn-style, direct from theme.css) */
+  --background:          var(--lumy-cream);
+  --foreground:          var(--lumy-ink);
+  --card:                var(--lumy-white);
+  --card-foreground:     var(--lumy-ink);
+  --popover:             var(--lumy-white);
+  --popover-foreground:  var(--lumy-ink);
+  --primary:             var(--lumy-plum-600);
+  --primary-foreground:  var(--lumy-white);
+  --secondary:           #F3F3F5;
+  --secondary-foreground:var(--lumy-ink);
+  --muted:               var(--lumy-cream);
+  --muted-foreground:    var(--lumy-slate);
+  --accent:              var(--lumy-rose);
+  --accent-foreground:   var(--lumy-white);
+  --destructive:         var(--lumy-danger);
+  --destructive-foreground: var(--lumy-white);
+  --border:              var(--lumy-border);
+  --input-background:    var(--lumy-white);
+  --ring:                var(--lumy-plum-600);
+
+  /* Chart palette (dashboards) */
+  --chart-1: var(--lumy-plum-600);
+  --chart-2: var(--lumy-rose);
+  --chart-3: var(--lumy-champagne);
+  --chart-4: var(--lumy-success);
+  --chart-5: var(--lumy-warning);
+
+  /* --------------------------------------------------------
+     TYPE · Inter, the one and only
+     -------------------------------------------------------- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+               Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+               'Liberation Mono', monospace;
+
+  /* weights */
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  /* scale — from the Lumy codebase */
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-lg:   18px;
+  --text-xl:   20px;
+  --text-2xl:  24px;
+  --text-3xl:  30px;
+  --text-4xl:  36px;
+  --leading-tight: 1.25;
+  --leading-snug:  1.375;
+  --leading-normal:1.5;
+
+  /* --------------------------------------------------------
+     SPACING · 4px grid
+     -------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* --------------------------------------------------------
+     RADII · generous, beauty-soft
+     -------------------------------------------------------- */
+  --radius-sm: 8px;
+  --radius-md: 12px;   /* default radius token */
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* --------------------------------------------------------
+     SHADOWS · subtle, warm
+     -------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px 0 rgba(31,41,55,0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(31,41,55,0.06), 0 1px 2px -1px rgba(31,41,55,0.04);
+  --shadow-md: 0 4px 12px -2px rgba(31,41,55,0.08), 0 2px 6px -2px rgba(31,41,55,0.04);
+  --shadow-lg: 0 12px 28px -8px rgba(31,41,55,0.12), 0 4px 10px -4px rgba(31,41,55,0.06);
+  --shadow-top: 0 -4px 10px -4px rgba(0,0,0,0.05);
+}
+
+/* =============================================================
+   SEMANTIC ELEMENT DEFAULTS
+   ============================================================= */
+html { font-size: 16px; }
+body {
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, .h1 {
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--leading-normal);
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+h2, .h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--leading-normal);
+  color: var(--foreground);
+}
+h3, .h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--leading-normal);
+  color: var(--foreground);
+}
+h4, .h4 {
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  line-height: var(--leading-normal);
+}
+p, .body {
+  font-size: var(--text-base);
+  font-weight: var(--fw-regular);
+  line-height: var(--leading-normal);
+}
+.body-sm {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--leading-normal);
+  color: var(--muted-foreground);
+}
+label, .label {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--leading-normal);
+}
+.caption {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+}
+
+/* Currency / metric display */
+.metric {
+  font-size: var(--text-3xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}

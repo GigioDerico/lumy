@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Inter',system-ui,sans-serif;color:#1F2937;background:#FFFFFF;-webkit-font-smoothing:antialiased}
+body{padding:20px}
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.swatch{border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;min-height:96px;border:1px solid #E7E1DC}
+.swatch .n{font-size:13px;font-weight:600}
+.swatch .hex{font-family:ui-monospace,Menlo,monospace;font-size:11px;opacity:.8}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#667085;margin-bottom:8px}
+.card{background:#FFFFFF;border:1px solid #E7E1DC;border-radius:16px;box-shadow:0 1px 3px 0 rgba(31,41,55,.06),0 1px 2px -1px rgba(31,41,55,.04);padding:16px}
