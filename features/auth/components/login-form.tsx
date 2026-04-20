@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -89,6 +90,13 @@ export function LoginForm() {
       <Button type="submit" className="h-11 w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
       </Button>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Ainda não tem conta?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline">
+          Criar conta
+        </Link>
+      </p>
     </form>
   );
 }

@@ -1,5 +1,15 @@
 create extension if not exists pgcrypto;
 
+-- Compatibilidade para ambientes novos: profiles depende de salons.
+create table if not exists public.salons (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists salons_name_idx on public.salons (name);
+
 create table if not exists public.profiles (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references auth.users (id) on delete cascade,
