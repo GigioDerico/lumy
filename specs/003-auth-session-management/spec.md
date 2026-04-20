@@ -17,7 +17,8 @@ Um usuário não autenticado que tenta acessar uma rota protegida é redireciona
 
 **Acceptance Scenarios**:
 
-1. **Given** um visitante sem sessão ativa, **When** ele tenta acessar qualquer rota protegida (`/dashboard`, `/agenda`, `/recepcao`), **Then** é redirecionado para `/login` com a URL original preservada como parâmetro de retorno.
+1. **Given** um visitante sem sessão ativa, **When** ele tenta acessar qualquer rota protegida (`/dashboard`, `/agenda`, `/recepcao`), **Then** é redirecionado para `/login` com a URL original preservada como parâmetro de retorno (`?redirectTo=<url>`).
+5. **Given** um usuário que fez login a partir de um redirect com `?redirectTo`, **When** o login é bem-sucedido, **Then** é redirecionado para a URL em `redirectTo`; na ausência do parâmetro, o redirect por papel é o fallback.
 2. **Given** um usuário com sessão válida, **When** ele navega pelas rotas protegidas, **Then** o acesso é concedido sem redirecionamentos.
 3. **Given** um usuário com sessão expirada, **When** ele tenta acessar uma rota protegida, **Then** é redirecionado para `/login` e a sessão expirada é limpa.
 4. **Given** um usuário autenticado, **When** ele acessa `/login` ou `/register`, **Then** é redirecionado para sua rota de destino por papel (admin → `/dashboard`, etc.).
@@ -62,7 +63,7 @@ Um usuário autenticado encerra sua sessão de forma segura, garantindo que nenh
 
 - O que acontece se o serviço de e-mail estiver indisponível durante a solicitação de recuperação?
 - O que acontece se o usuário solicitar múltiplos links de recuperação em sequência?
-- O que acontece com o token de recuperação se a conta for desativada enquanto o link ainda é válido?
+- Se a conta for desativada enquanto um link de recuperação ainda é válido, o reset é bloqueado ao tentar usar o link — a conta inativa não pode redefinir senha; usuário recebe mensagem de conta inativa.
 - O que acontece com sessões de outros dispositivos quando o usuário redefine a senha?
 
 ## Requirements *(mandatory)*
@@ -74,6 +75,7 @@ Um usuário autenticado encerra sua sessão de forma segura, garantindo que nenh
 - **FR-001**: O sistema DEVE bloquear acesso a rotas protegidas para usuários sem sessão ativa, redirecionando para `/login`.
 - **FR-002**: O sistema DEVE preservar a URL de destino original como parâmetro de retorno no redirecionamento para login.
 - **FR-003**: O sistema DEVE redirecionar usuários já autenticados que acessam `/login` ou `/register` para a rota correta por papel.
+- **FR-003a**: Após login bem-sucedido, o sistema DEVE redirecionar para a URL em `?redirectTo` quando presente; na ausência do parâmetro, o redirect por papel é o fallback. A ação de sign-in (feature 001) DEVE ser atualizada para ler este parâmetro.
 - **FR-004**: O sistema DEVE renovar automaticamente sessões válidas sem interromper a navegação do usuário.
 
 **Recuperação de Senha (US2)**
@@ -82,6 +84,7 @@ Um usuário autenticado encerra sua sessão de forma segura, garantindo que nenh
 - **FR-006**: O sistema DEVE responder de forma idêntica para e-mails cadastrados e não cadastrados na solicitação de recuperação (prevenção de enumeração).
 - **FR-007**: O sistema DEVE validar a força da nova senha nos mesmos requisitos do cadastro (8+ chars, maiúscula, minúscula, número, especial).
 - **FR-008**: O sistema DEVE invalidar o link de recuperação após o uso — cada link funciona uma única vez.
+- **FR-008a**: O sistema DEVE bloquear a redefinição de senha para contas inativas (`is_active = false`) mesmo que o link seja válido, exibindo mensagem de conta inativa.
 - **FR-009**: O sistema DEVE exibir mensagem clara quando um link de recuperação estiver expirado, com opção de solicitar novo link.
 
 **Logout (US3)**
@@ -105,6 +108,13 @@ Um usuário autenticado encerra sua sessão de forma segura, garantindo que nenh
 - **SC-004**: 100% dos links de recuperação são invalidados após uso — o mesmo link não pode ser usado duas vezes.
 - **SC-005**: Após logout, 100% das tentativas de reutilizar a sessão são bloqueadas.
 - **SC-006**: Usuários autenticados acessando `/login` ou `/register` são redirecionados em menos de 1 segundo.
+
+## Clarifications
+
+### Session 2026-04-19
+
+- Q: Após login com `?redirectTo`, o sistema honra o destino original ou redireciona por papel? → A: Honrar `redirectTo` quando presente; redirect por papel como fallback
+- Q: Conta desativada com link de recuperação válido — o reset funciona? → A: Bloquear — conta inativa não redefine senha; exibir mensagem de conta inativa
 
 ## Assumptions
 

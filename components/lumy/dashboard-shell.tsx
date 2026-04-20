@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { LogoutButton } from "@/features/auth/components/logout-button";
 import { cn } from "@/lib/utils";
 
 type DashboardShellProps = {
@@ -95,7 +96,7 @@ export function DashboardShell({
               <Bell className="size-4" />
             </button>
 
-            <div className="hidden items-center gap-2 border-l border-border pl-3 sm:flex">
+            <div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex">
               <span className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                 {userName.slice(0, 2).toUpperCase()}
               </span>
@@ -103,6 +104,7 @@ export function DashboardShell({
                 <p className="text-sm font-medium">{userName}</p>
                 <p className="text-xs text-muted-foreground">{userRole}</p>
               </div>
+              <LogoutButton />
             </div>
           </div>
         </header>

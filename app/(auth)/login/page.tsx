@@ -7,7 +7,15 @@ export const metadata: Metadata = {
   description: "Acesse sua conta do Lumy.",
 };
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{
+    redirectTo?: string;
+  }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { redirectTo } = await searchParams;
+
   return (
     <section className="w-full max-w-md space-y-7">
       <header className="space-y-2">
@@ -20,7 +28,7 @@ export default function LoginPage() {
         </p>
       </header>
 
-      <LoginForm />
+      <LoginForm redirectTo={redirectTo} />
     </section>
   );
 }
