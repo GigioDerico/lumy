@@ -16,6 +16,30 @@ const roleRedirectMap: Record<UserRole, string> = {
   receptionist: "/recepcao",
 };
 
+const getSafeRedirectTo = (redirectTo?: string | null): string | null => {
+  if (!redirectTo) {
+    return null;
+  }
+
+  if (!redirectTo.startsWith("/") || redirectTo.startsWith("//")) {
+    return null;
+  }
+
+  try {
+    const parsedUrl = new URL(redirectTo, "http://localhost");
+    const pathnameAndSearch = `${parsedUrl.pathname}${parsedUrl.search}`;
+    const disallowedTargets = new Set(["/login", "/register", "/forgot-password"]);
+
+    if (disallowedTargets.has(parsedUrl.pathname)) {
+      return null;
+    }
+
+    return pathnameAndSearch;
+  } catch {
+    return null;
+  }
+};
+
 const getClientIp = (requestHeaders: Headers): string => {
   const forwardedFor = requestHeaders.get("x-forwarded-for");
   if (forwardedFor) {
@@ -68,7 +92,7 @@ const getSafeEmail = (input: LoginInput | Record<string, unknown>): string => {
   return input.email.trim().toLowerCase();
 };
 
-export async function signIn(input: LoginInput): Promise<LoginResult> {
+export async function signIn(input: LoginInput, redirectTo?: string): Promise<LoginResult> {
   const requestHeaders = await headers();
   const ipAddress = getClientIp(requestHeaders);
   const emailForLogs = getSafeEmail(input);
@@ -166,6 +190,11 @@ export async function signIn(input: LoginInput): Promise<LoginResult> {
     email,
     ipAddress,
   });
+
+  const safeRedirectTo = getSafeRedirectTo(redirectTo);
+  if (safeRedirectTo) {
+    redirect(safeRedirectTo);
+  }
 
   redirect(roleRedirectMap[profile.role] ?? "/dashboard");
 }

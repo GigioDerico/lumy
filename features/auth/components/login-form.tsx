@@ -11,7 +11,11 @@ import { signIn } from "../actions/sign-in";
 import { LoginSchema, type LoginInput } from "../schemas/login.schema";
 import { errorMessages } from "../types";
 
-export function LoginForm() {
+type LoginFormProps = {
+  redirectTo?: string;
+};
+
+export function LoginForm({ redirectTo }: LoginFormProps) {
   const form = useForm<LoginInput>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
@@ -24,7 +28,7 @@ export function LoginForm() {
     form.clearErrors("root");
 
     try {
-      const result = await signIn(values);
+      const result = await signIn(values, redirectTo);
 
       if (result?.success === false) {
         form.setError("root", {
@@ -76,6 +80,11 @@ export function LoginForm() {
             {form.formState.errors.password.message}
           </p>
         ) : null}
+        <p className="text-right text-xs">
+          <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+            Esqueci minha senha
+          </Link>
+        </p>
       </div>
 
       {form.formState.errors.root?.message ? (
