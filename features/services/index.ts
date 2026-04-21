@@ -3,6 +3,8 @@ export { useServices } from "./hooks/use-services";
 export type {
   Category,
   CategoriesResponse,
+  CreateServicePayload,
+  CreatedService,
   ServiceCategorySummary,
   ServiceItem,
   ServicesFilters,

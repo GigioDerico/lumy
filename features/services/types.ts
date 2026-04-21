@@ -40,3 +40,25 @@ export interface ServicesFilters {
   limit?: number;
   search?: string;
 }
+
+export interface CreateServicePayload {
+  name: string;
+  description?: string | null;
+  price: number;
+  duration_minutes: number;
+  commission_rate: number;
+  category_id?: number;
+  active?: boolean;
+}
+
+export interface CreatedService {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  duration_minutes: number;
+  commission_rate: number;
+  category_id: number | null;
+  active: boolean;
+  created_at: string;
+}
