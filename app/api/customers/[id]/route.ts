@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import type { UpdatedCustomer } from "@/features/customers/types";
+import type { CustomerDetailResponse, UpdatedCustomer } from "@/features/customers/types";
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
@@ -23,6 +23,66 @@ const UpdateCustomerSchema = z.object({
     })
     .nullable(),
 });
+
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const parsedParams = ParamsSchema.safeParse(await params);
+  if (!parsedParams.success) {
+    return NextResponse.json({ error: "validation_error" }, { status: 400 });
+  }
+
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+    error: sessionError,
+  } = await supabase.auth.getUser();
+
+  if (sessionError || !user) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const adminClient = createServiceRoleClient();
+
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles")
+    .select("role, salon_id")
+    .eq("user_id", user.id)
+    .maybeSingle<{ role: string; salon_id: string }>();
+
+  if (profileError || !profile) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const { data, error } = await adminClient.rpc("get_customer_detail", {
+    p_customer_id: parsedParams.data.id,
+    p_salon_id: profile.salon_id,
+  });
+
+  if (error) {
+    return NextResponse.json({ error: "fetch_error" }, { status: 500 });
+  }
+
+  if (!data) {
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
+
+  const result = data as unknown as CustomerDetailResponse;
+
+  return NextResponse.json({
+    ...result,
+    total_spent: result.total_spent / 100,
+    service_history: result.service_history.map((entry) => ({
+      ...entry,
+      price: entry.price / 100,
+    })),
+  });
+}
 
 export async function PUT(
   request: NextRequest,

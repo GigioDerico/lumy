@@ -60,3 +60,25 @@ export interface UpdateCustomerPayload {
   phone: string | null;
   preferences: CustomerPreferences | null;
 }
+
+export interface ServiceHistoryEntry {
+  id: string;
+  service_name: string | null;
+  employee_name: string | null;
+  date: string;
+  price: number;
+  status: "Finalizado";
+}
+
+export interface CustomerDetailResponse {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  preferences: CustomerPreferences | null;
+  created_at: string;
+  total_appointments: number;
+  total_spent: number;
+  last_appointment: string | null;
+  service_history: ServiceHistoryEntry[];
+}

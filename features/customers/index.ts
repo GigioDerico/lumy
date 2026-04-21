@@ -1,6 +1,8 @@
+export { CustomerDetail } from "./components/customer-detail";
 export { CustomersList } from "./components/customers-list";
 export { EditCustomerDialog } from "./components/edit-customer-dialog";
 export { NewCustomerDialog } from "./components/new-customer-dialog";
+export { useCustomerDetail } from "./hooks/use-customer-detail";
 export { useCustomers } from "./hooks/use-customers";
 export { useCreateCustomer } from "./hooks/use-create-customer";
 export { useUpdateCustomer } from "./hooks/use-update-customer";
@@ -9,9 +11,11 @@ export type {
   CreateCustomerPayload,
   CreatedCustomer,
   Customer,
+  CustomerDetailResponse,
   CustomerPreferences,
   CustomersFilters,
   CustomersResponse,
+  ServiceHistoryEntry,
   UpdateCustomerPayload,
   UpdatedCustomer,
 } from "./types";

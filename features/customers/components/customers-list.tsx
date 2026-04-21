@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, CircleDollarSign, Search, Users } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -44,7 +45,9 @@ function CustomerRow({ customer }: { customer: Customer }) {
       </span>
 
       <div className="min-w-[160px] flex-1">
-        <p className="text-sm font-semibold">{customer.name}</p>
+        <Link href={`/clientes/${customer.id}`} className="text-sm font-semibold hover:underline">
+          {customer.name}
+        </Link>
         <p className="text-xs text-muted-foreground">
           {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contato"}
         </p>
