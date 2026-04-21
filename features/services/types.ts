@@ -8,3 +8,35 @@ export interface Category {
 export interface CategoriesResponse {
   categories: Category[];
 }
+
+export interface ServiceCategorySummary {
+  id: number;
+  name: string;
+}
+
+export interface ServiceItem {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  duration_minutes: number;
+  commission_rate: number;
+  category: ServiceCategorySummary | null;
+  active: boolean;
+  created_at: string;
+}
+
+export interface ServicesResponse {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+  services: ServiceItem[];
+}
+
+export interface ServicesFilters {
+  category_id?: number;
+  page?: number;
+  limit?: number;
+  search?: string;
+}
