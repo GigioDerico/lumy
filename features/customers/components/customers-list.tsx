@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useDebounce } from "../hooks/use-debounce";
 import { useCustomers } from "../hooks/use-customers";
+import { EditCustomerDialog } from "./edit-customer-dialog";
 import { NewCustomerDialog } from "./new-customer-dialog";
 import type { Customer } from "../types";
 
@@ -64,6 +65,10 @@ function CustomerRow({ customer }: { customer: Customer }) {
           Último: {formatDate(customer.last_appointment)}
         </p>
       )}
+
+      <div className="ml-auto">
+        <EditCustomerDialog customer={customer} />
+      </div>
     </li>
   );
 }

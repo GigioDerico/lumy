@@ -44,3 +44,19 @@ export interface CreateCustomerPayload {
   phone?: string;
   preferences?: CustomerPreferences | null;
 }
+
+export interface UpdatedCustomer {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  preferences: CustomerPreferences | null;
+  updated_at: string;
+}
+
+export interface UpdateCustomerPayload {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  preferences: CustomerPreferences | null;
+}
