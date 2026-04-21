@@ -1,0 +1,46 @@
+export interface CustomerPreferences {
+  favorite_services?: number[];
+  notes?: string | null;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  preferences: CustomerPreferences | null;
+  created_at: string;
+  total_appointments: number;
+  total_spent: number;
+  last_appointment: string | null;
+}
+
+export interface CustomersResponse {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+  customers: Customer[];
+}
+
+export interface CustomersFilters {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
+export interface CreatedCustomer {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  preferences: CustomerPreferences | null;
+  created_at: string;
+}
+
+export interface CreateCustomerPayload {
+  name: string;
+  email?: string;
+  phone?: string;
+  preferences?: CustomerPreferences | null;
+}

@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Search,
   Sparkles,
+  Users,
 } from "lucide-react";
 
 import { LogoutButton } from "@/features/auth/components/logout-button";
@@ -24,6 +25,7 @@ const navItems = [
   { href: "/dashboard", label: "Visão geral", icon: ClipboardList },
   { href: "/agenda", label: "Agenda", icon: Calendar },
   { href: "/recepcao", label: "Recepção", icon: Sparkles },
+  { href: "/clientes", label: "Clientes", icon: Users },
 ];
 
 export function DashboardShell({
