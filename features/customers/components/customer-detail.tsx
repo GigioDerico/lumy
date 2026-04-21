@@ -1,11 +1,24 @@
 "use client";
 
-import { ArrowLeft, Calendar, CircleDollarSign, Clock, User } from "lucide-react";
+import { ArrowLeft, Calendar, CircleDollarSign, Clock, Trash2, User } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { EditCustomerDialog } from "./edit-customer-dialog";
+import { useDeleteCustomer } from "../hooks/use-delete-customer";
 import { useCustomerDetail } from "../hooks/use-customer-detail";
 import type { ServiceHistoryEntry } from "../types";
 
@@ -63,10 +76,13 @@ function HistoryRow({ entry }: { entry: ServiceHistoryEntry }) {
 
 interface CustomerDetailProps {
   customerId: string;
+  isAdmin: boolean;
 }
 
-export function CustomerDetail({ customerId }: CustomerDetailProps) {
+export function CustomerDetail({ customerId, isAdmin }: CustomerDetailProps) {
+  const router = useRouter();
   const { data, isLoading, isError } = useCustomerDetail(customerId);
+  const { mutate: deleteCustomer, isPending: isDeleting } = useDeleteCustomer();
 
   if (isLoading) {
     return (
@@ -121,7 +137,42 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
               </p>
             )}
           </div>
-          <EditCustomerDialog customer={{ ...data, created_at: data.created_at, total_appointments: data.total_appointments, total_spent: data.total_spent, last_appointment: data.last_appointment }} />
+          <div className="flex items-center gap-2">
+            <EditCustomerDialog customer={{ ...data, created_at: data.created_at, total_appointments: data.total_appointments, total_spent: data.total_spent, last_appointment: data.last_appointment }} />
+            {isAdmin && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5 focus:outline-none focus:ring-2 focus:ring-destructive/30 disabled:pointer-events-none disabled:opacity-50"
+                    disabled={isDeleting}
+                  >
+                    <Trash2 className="size-4" />
+                    Excluir cliente
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação não pode ser desfeita. O cliente será removido da listagem permanentemente.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() =>
+                        deleteCustomer(customerId, {
+                          onSuccess: () => router.push("/clientes"),
+                        })
+                      }
+                    >
+                      Excluir
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
         </div>
         <p className="border-t border-border/60 px-6 py-3 text-xs text-muted-foreground">
           Cliente desde {formatDate(data.created_at)}

@@ -6,6 +6,7 @@ export { useCustomerDetail } from "./hooks/use-customer-detail";
 export { useCustomers } from "./hooks/use-customers";
 export { useCreateCustomer } from "./hooks/use-create-customer";
 export { useUpdateCustomer } from "./hooks/use-update-customer";
+export { useDeleteCustomer } from "./hooks/use-delete-customer";
 export { useDebounce } from "./hooks/use-debounce";
 export type {
   CreateCustomerPayload,
