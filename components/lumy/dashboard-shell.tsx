@@ -7,6 +7,7 @@ import {
   Calendar,
   ChevronDown,
   ClipboardList,
+  Scissors,
   Search,
   Sparkles,
   Users,
@@ -26,6 +27,7 @@ const navItems = [
   { href: "/agenda", label: "Agenda", icon: Calendar },
   { href: "/recepcao", label: "Recepção", icon: Sparkles },
   { href: "/clientes", label: "Clientes", icon: Users },
+  { href: "/services", label: "Serviços", icon: Scissors },
 ];
 
 export function DashboardShell({
