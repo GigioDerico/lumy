@@ -21,3 +21,18 @@ export interface EmployeesFilters {
   limit?: number;
   search?: string;
 }
+
+export interface CreateEmployeePayload {
+  name: string;
+  email?: string;
+  phone?: string;
+  user_id?: number;
+}
+
+export interface CreatedEmployee {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+}

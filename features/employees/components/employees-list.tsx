@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/features/customers";
 
+import { NewEmployeeDialog } from "./new-employee-dialog";
 import { useEmployees } from "../hooks/use-employees";
 import type { Employee } from "../types";
 
@@ -93,14 +94,18 @@ export function EmployeesList() {
           )}
         </div>
 
-        <div className="relative w-full max-w-xs">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por nome, e-mail ou telefone..."
-            className="pl-9"
-            value={search}
-            onChange={(event) => handleSearchChange(event.target.value)}
-          />
+        <div className="flex w-full items-center gap-3 sm:w-auto">
+          <NewEmployeeDialog />
+
+          <div className="relative w-full max-w-xs">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nome, e-mail ou telefone..."
+              className="pl-9"
+              value={search}
+              onChange={(event) => handleSearchChange(event.target.value)}
+            />
+          </div>
         </div>
       </div>
 
