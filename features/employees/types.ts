@@ -36,3 +36,28 @@ export interface CreatedEmployee {
   phone: string | null;
   created_at: string;
 }
+
+export interface UpdateEmployeePayload {
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface UpdatedEmployee {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  updated_at: string;
+}
+
+export interface EmployeeDetail {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  user_id: number | null;
+  total_services: number;
+  total_commissions: number;
+  created_at: string;
+}
