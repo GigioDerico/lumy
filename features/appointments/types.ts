@@ -69,3 +69,20 @@ export interface AppointmentsListFilters {
   customer_id?: string;
   status?: AppointmentStatus;
 }
+
+export interface UpdateAppointmentPayload {
+  start_time?: string;
+  employee_id?: string;
+  status?: AppointmentStatus;
+  notes?: string | null;
+}
+
+export interface UpdatedAppointment {
+  id: string;
+  start_time: string;
+  end_time: string;
+  employee_id: string;
+  status: AppointmentStatus;
+  notes: string | null;
+  updated_at: string;
+}
