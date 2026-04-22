@@ -37,3 +37,35 @@ export interface TodayAppointmentsFilters {
   employee_id?: string;
   status?: AppointmentStatus;
 }
+
+export interface AppointmentListEmployee {
+  id: number;
+  name: string;
+}
+
+export interface AppointmentListItem {
+  id: string;
+  customer: AppointmentCustomer;
+  service: AppointmentService;
+  employee: AppointmentListEmployee;
+  start_time: string;
+  end_time: string;
+  status: AppointmentStatus;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface AppointmentsListResponse {
+  page: number;
+  limit: number;
+  total: number;
+  appointments: AppointmentListItem[];
+}
+
+export interface AppointmentsListFilters {
+  page?: number;
+  date?: string;
+  employee_id?: string;
+  customer_id?: string;
+  status?: AppointmentStatus;
+}

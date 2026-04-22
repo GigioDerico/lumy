@@ -1,4 +1,4 @@
-import { AppointmentsList } from "@/features/appointments";
+import { AppointmentsFullList } from "@/features/appointments";
 
 export default function AgendaPage() {
   return (
@@ -9,7 +9,7 @@ export default function AgendaPage() {
           Planejamento dos próximos atendimentos.
         </p>
       </header>
-      <AppointmentsList />
+      <AppointmentsFullList />
     </section>
   );
 }

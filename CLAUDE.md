@@ -3,5 +3,5 @@
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/021-get-employee-by-id/plan.md
+at specs/022-list-appointments/plan.md
 <!-- SPECKIT END -->
