@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/features/customers";
 
+import { EditEmployeeDialog } from "./edit-employee-dialog";
 import { NewEmployeeDialog } from "./new-employee-dialog";
 import { useEmployees } from "../hooks/use-employees";
 import type { Employee } from "../types";
@@ -60,7 +61,17 @@ function EmployeeRow({ employee }: { employee: Employee }) {
         {formatCurrency(employee.total_commissions)}
       </p>
 
-      <p className="ml-auto text-xs text-muted-foreground">Desde {formatDate(employee.created_at)}</p>
+      <div className="ml-auto flex items-center gap-2">
+        <p className="text-xs text-muted-foreground">Desde {formatDate(employee.created_at)}</p>
+        <EditEmployeeDialog
+          employee={{
+            id: employee.id,
+            name: employee.name,
+            email: employee.email,
+            phone: employee.phone,
+          }}
+        />
+      </div>
     </li>
   );
 }
