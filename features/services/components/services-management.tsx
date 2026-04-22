@@ -11,7 +11,13 @@ import { useCategories } from "../hooks/use-categories";
 import { useCreateCategory } from "../hooks/use-create-category";
 import { useCreateService } from "../hooks/use-create-service";
 import { useServices } from "../hooks/use-services";
-import type { CreateServicePayload, ServiceItem, ServicesFilters } from "../types";
+import { useUpdateService } from "../hooks/use-update-service";
+import type {
+  CreateServicePayload,
+  ServiceItem,
+  ServicesFilters,
+  UpdateServicePayload,
+} from "../types";
 
 const PAGE_LIMIT = 20;
 
@@ -58,35 +64,161 @@ function getServiceErrorMessage(errorCode?: string) {
   }
 }
 
-function ServiceRow({ service }: { service: ServiceItem }) {
+function getUpdateServiceErrorMessage(errorCode?: string) {
+  switch (errorCode) {
+    case "validation_error":
+      return "Campos inválidos. Revise preço, comissão e status.";
+    case "forbidden":
+      return "Apenas administradores podem editar serviços.";
+    case "unauthorized":
+      return "Faça login novamente para editar serviços.";
+    case "not_found":
+      return "Serviço não encontrado.";
+    default:
+      return "Não foi possível atualizar o serviço.";
+  }
+}
+
+type ServiceRowProps = {
+  service: ServiceItem;
+  isEditing: boolean;
+  editPrice: string;
+  editCommission: string;
+  editActive: boolean;
+  editFeedback: string | null;
+  isSaving: boolean;
+  onStartEdit: (service: ServiceItem) => void;
+  onCancelEdit: () => void;
+  onSaveEdit: (serviceId: number) => void;
+  onEditPriceChange: (value: string) => void;
+  onEditCommissionChange: (value: string) => void;
+  onEditActiveChange: (value: boolean) => void;
+};
+
+function ServiceRow({
+  service,
+  isEditing,
+  editPrice,
+  editCommission,
+  editActive,
+  editFeedback,
+  isSaving,
+  onStartEdit,
+  onCancelEdit,
+  onSaveEdit,
+  onEditPriceChange,
+  onEditCommissionChange,
+  onEditActiveChange,
+}: ServiceRowProps) {
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b border-border/60 px-5 py-4 last:border-b-0">
-      <div className="min-w-[180px] flex-1">
-        <p className="text-sm font-semibold">{service.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {service.description || "Sem descrição"}
-        </p>
+    <li
+      className={`border-b border-border/60 px-5 py-4 last:border-b-0 ${
+        service.active ? "" : "bg-destructive/5"
+      }`}
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-[180px] flex-1">
+          <p className="text-sm font-semibold">{service.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {service.description || "Sem descrição"}
+          </p>
+        </div>
+
+        <p className="text-sm font-semibold tabular-nums">{formatCurrency(service.price)}</p>
+        <p className="text-xs text-muted-foreground">{service.duration_minutes} min</p>
+        <p className="text-xs text-muted-foreground">{service.commission_rate}% comissão</p>
+
+        <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+          {service.category?.name ?? "Sem categoria"}
+        </span>
+
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+            service.active
+              ? "bg-primary/10 text-primary"
+              : "bg-destructive/10 text-destructive"
+          }`}
+        >
+          {service.active ? "Ativo" : "Inativo"}
+        </span>
+
+        <p className="text-xs text-muted-foreground">{formatDate(service.created_at)}</p>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="ml-auto"
+          onClick={() => onStartEdit(service)}
+          disabled={isSaving}
+        >
+          Editar
+        </Button>
       </div>
 
-      <p className="text-sm font-semibold tabular-nums">{formatCurrency(service.price)}</p>
-      <p className="text-xs text-muted-foreground">{service.duration_minutes} min</p>
-      <p className="text-xs text-muted-foreground">{service.commission_rate}% comissão</p>
+      {isEditing && (
+        <div className="mt-4 rounded-xl border border-border/60 bg-muted/30 p-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor={`edit-price-${service.id}`}>Preço *</Label>
+              <Input
+                id={`edit-price-${service.id}`}
+                type="number"
+                min={0.01}
+                step={0.01}
+                inputMode="decimal"
+                value={editPrice}
+                onChange={(event) => onEditPriceChange(event.target.value)}
+                placeholder="150.00"
+              />
+            </div>
 
-      <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-        {service.category?.name ?? "Sem categoria"}
-      </span>
+            <div className="space-y-1.5">
+              <Label htmlFor={`edit-commission-${service.id}`}>Comissão (%) *</Label>
+              <Input
+                id={`edit-commission-${service.id}`}
+                type="number"
+                min={0}
+                max={100}
+                step={0.01}
+                inputMode="decimal"
+                value={editCommission}
+                onChange={(event) => onEditCommissionChange(event.target.value)}
+                placeholder="30.00"
+              />
+            </div>
 
-      <span
-        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-          service.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-        }`}
-      >
-        {service.active ? "Ativo" : "Inativo"}
-      </span>
+            <label
+              htmlFor={`edit-active-${service.id}`}
+              className="flex h-11 items-center gap-2 rounded-xl border border-border/60 px-3 text-sm sm:mt-7"
+            >
+              <input
+                id={`edit-active-${service.id}`}
+                type="checkbox"
+                checked={editActive}
+                onChange={(event) => onEditActiveChange(event.target.checked)}
+                className="mt-0.5 size-4 rounded border-border"
+              />
+              Serviço ativo
+            </label>
+          </div>
 
-      <p className="ml-auto text-xs text-muted-foreground">
-        {formatDate(service.created_at)}
-      </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => onSaveEdit(service.id)}
+              disabled={isSaving}
+            >
+              {isSaving ? "Salvando..." : "Salvar"}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={onCancelEdit}>
+              Cancelar
+            </Button>
+            {editFeedback && <p className="text-xs text-muted-foreground">{editFeedback}</p>}
+          </div>
+        </div>
+      )}
     </li>
   );
 }
@@ -103,6 +235,11 @@ export function ServicesManagement() {
   const [serviceCategoryId, setServiceCategoryId] = useState("");
   const [serviceActive, setServiceActive] = useState(true);
   const [serviceFeedback, setServiceFeedback] = useState<string | null>(null);
+  const [editingServiceId, setEditingServiceId] = useState<number | null>(null);
+  const [editPrice, setEditPrice] = useState("");
+  const [editCommission, setEditCommission] = useState("");
+  const [editActive, setEditActive] = useState(true);
+  const [editFeedback, setEditFeedback] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
   const [filterCategoryId, setFilterCategoryId] = useState("");
@@ -111,6 +248,7 @@ export function ServicesManagement() {
   const categoriesQuery = useCategories();
   const createCategory = useCreateCategory();
   const createService = useCreateService();
+  const updateService = useUpdateService();
 
   const serviceFilters = useMemo<ServicesFilters>(
     () => ({
@@ -216,6 +354,60 @@ export function ServicesManagement() {
         );
       },
     });
+  }
+
+  function handleStartEdit(service: ServiceItem) {
+    setEditingServiceId(service.id);
+    setEditPrice(String(service.price));
+    setEditCommission(String(service.commission_rate));
+    setEditActive(service.active);
+    setEditFeedback(null);
+  }
+
+  function handleCancelEdit() {
+    setEditingServiceId(null);
+    setEditPrice("");
+    setEditCommission("");
+    setEditActive(true);
+    setEditFeedback(null);
+  }
+
+  function handleSaveEdit(serviceId: number) {
+    setEditFeedback(null);
+
+    const priceValue = Number(editPrice.replace(",", "."));
+    const commissionValue = Number(editCommission.replace(",", "."));
+
+    if (!Number.isFinite(priceValue) || priceValue <= 0) {
+      setEditFeedback("Preço inválido. Use um valor maior que zero.");
+      return;
+    }
+
+    if (!Number.isFinite(commissionValue) || commissionValue < 0 || commissionValue > 100) {
+      setEditFeedback("Comissão inválida. Use um valor entre 0 e 100.");
+      return;
+    }
+
+    const payload: UpdateServicePayload = {
+      price: priceValue,
+      commission_rate: commissionValue,
+      active: editActive,
+    };
+
+    updateService.mutate(
+      { id: serviceId, payload },
+      {
+        onSuccess: () => {
+          setEditFeedback("Serviço atualizado com sucesso.");
+          setEditingServiceId(null);
+        },
+        onError: (error) => {
+          setEditFeedback(
+            getUpdateServiceErrorMessage(error instanceof Error ? error.message : undefined)
+          );
+        },
+      }
+    );
   }
 
   return (
@@ -451,7 +643,22 @@ export function ServicesManagement() {
           <>
             <ul>
               {servicesQuery.data.services.map((service) => (
-                <ServiceRow key={service.id} service={service} />
+                <ServiceRow
+                  key={service.id}
+                  service={service}
+                  isEditing={editingServiceId === service.id}
+                  editPrice={editPrice}
+                  editCommission={editCommission}
+                  editActive={editActive}
+                  editFeedback={editFeedback}
+                  isSaving={updateService.isPending && editingServiceId === service.id}
+                  onStartEdit={handleStartEdit}
+                  onCancelEdit={handleCancelEdit}
+                  onSaveEdit={handleSaveEdit}
+                  onEditPriceChange={setEditPrice}
+                  onEditCommissionChange={setEditCommission}
+                  onEditActiveChange={setEditActive}
+                />
               ))}
             </ul>
 

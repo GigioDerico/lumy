@@ -162,3 +162,60 @@ export async function PUT(
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const parsedParams = ParamsSchema.safeParse(await params);
+  if (!parsedParams.success) {
+    return NextResponse.json(
+      { error: "validation_error", details: parsedParams.error.issues[0]?.message },
+      { status: 400 }
+    );
+  }
+
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+    error: sessionError,
+  } = await supabase.auth.getUser();
+
+  if (sessionError || !user) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const adminClient = createServiceRoleClient();
+
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles")
+    .select("salon_id, is_active, role")
+    .eq("user_id", user.id)
+    .maybeSingle<ProfileRow>();
+
+  if (profileError || !profile || !profile.is_active) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  if (profile.role !== "admin") {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const { data: deletedRows, error: deleteError } = await adminClient
+    .from("services")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("public_id", parsedParams.data.id)
+    .eq("salon_id", profile.salon_id)
+    .is("deleted_at", null)
+    .select("id");
+
+  if (deleteError) {
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
+
+  if (!deletedRows || deletedRows.length === 0) {
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ message: "Serviço deletado com sucesso" }, { status: 200 });
+}
