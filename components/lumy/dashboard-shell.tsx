@@ -10,6 +10,7 @@ import {
   Scissors,
   Search,
   Sparkles,
+  User,
   Users,
 } from "lucide-react";
 
@@ -27,6 +28,7 @@ const navItems = [
   { href: "/agenda", label: "Agenda", icon: Calendar },
   { href: "/recepcao", label: "Recepção", icon: Sparkles },
   { href: "/clientes", label: "Clientes", icon: Users },
+  { href: "/funcionarios", label: "Funcionários", icon: User },
   { href: "/services", label: "Serviços", icon: Scissors },
 ];
 
