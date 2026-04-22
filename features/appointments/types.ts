@@ -92,3 +92,9 @@ export interface ConfirmAppointmentResponse {
   status: AppointmentStatus;
   updated_at: string;
 }
+
+export interface CancelAppointmentResponse {
+  id: number;
+  status: AppointmentStatus;
+  updated_at: string;
+}
