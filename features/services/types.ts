@@ -9,6 +9,16 @@ export interface CategoriesResponse {
   categories: Category[];
 }
 
+export interface CreateCategoryPayload {
+  name: string;
+}
+
+export interface CreatedCategory {
+  id: number;
+  name: string;
+  created_at: string;
+}
+
 export interface ServiceCategorySummary {
   id: number;
   name: string;
@@ -61,4 +71,19 @@ export interface CreatedService {
   category_id: number | null;
   active: boolean;
   created_at: string;
+}
+
+export interface UpdateServicePayload {
+  price?: number;
+  commission_rate?: number;
+  active?: boolean;
+}
+
+export interface UpdatedService {
+  id: number;
+  name: string;
+  price: number;
+  commission_rate: number;
+  active: boolean;
+  updated_at: string;
 }
