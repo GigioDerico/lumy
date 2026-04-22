@@ -11,6 +11,8 @@ export type {
   AppointmentListItem,
   AppointmentsListFilters,
   AppointmentsListResponse,
+  CancelAppointmentResponse,
+  ConfirmAppointmentResponse,
   AppointmentService,
   AppointmentStatus,
   TodayAppointmentsFilters,
