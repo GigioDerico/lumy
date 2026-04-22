@@ -86,3 +86,9 @@ export interface UpdatedAppointment {
   notes: string | null;
   updated_at: string;
 }
+
+export interface ConfirmAppointmentResponse {
+  id: number;
+  status: AppointmentStatus;
+  updated_at: string;
+}
