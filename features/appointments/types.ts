@@ -70,6 +70,28 @@ export interface AppointmentsListFilters {
   status?: AppointmentStatus;
 }
 
+export type CalendarViewMode = "list" | "calendar";
+
+export type CalendarGranularity = "month" | "week" | "day";
+
+export interface CalendarRange {
+  range_start: string;
+  range_end: string;
+}
+
+export type CalendarAppointmentItem = AppointmentListItem;
+
+export interface CalendarAppointmentsResponse extends CalendarRange {
+  total: number;
+  appointments: CalendarAppointmentItem[];
+}
+
+export interface CalendarAppointmentsFilters extends CalendarRange {
+  status?: AppointmentStatus;
+  employee_id?: string;
+  customer_id?: string;
+}
+
 export interface UpdateAppointmentPayload {
   start_time?: string;
   employee_id?: number;
