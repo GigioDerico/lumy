@@ -3,6 +3,7 @@ export { AppointmentsFullList } from "./components/appointments-full-list";
 export { useTodayAppointments } from "./hooks/use-today-appointments";
 export { useAppointments } from "./hooks/use-appointments";
 export { useUpdateAppointment } from "./hooks/use-update-appointment";
+export { useAvailability } from "./hooks/use-availability";
 export type {
   Appointment,
   AppointmentCustomer,
@@ -19,4 +20,7 @@ export type {
   TodayAppointmentsResponse,
   UpdateAppointmentPayload,
   UpdatedAppointment,
+  AvailabilitySlot,
+  AvailabilityResponse,
+  AvailabilityFilters,
 } from "./types";
