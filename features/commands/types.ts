@@ -16,3 +16,55 @@ export interface OpenCommandsResponse {
   count: number;
   open_commands: OpenCommand[];
 }
+
+export interface OpenCommandPayload {
+  customer_id: string;
+}
+
+export interface OpenCommandResponse {
+  id: string;
+  customer_id: string;
+  open_time: string; // ISO 8601 UTC
+  total_amount: number; // em reais
+}
+
+export interface AddServicePayload {
+  customer_id: string;
+  service_id?: string; // uuid do serviço
+  service_public_id?: number; // public_id do serviço
+  price?: number; // em reais
+}
+
+export interface ComandaUpdated {
+  id: string;
+  total_amount: number; // em reais
+  items_count: number;
+}
+
+export interface AddServiceResponse {
+  id: string;
+  comanda_id: string;
+  service_id: string;
+  employee_id: string | null;
+  price: number; // em reais
+  created_at: string; // ISO 8601 UTC
+  comanda_updated: ComandaUpdated;
+}
+
+export interface StaffServiceItem {
+  id: string;
+  comanda_id: string;
+  service_name: string;
+  customer_name: string;
+  price: number; // em reais
+  created_at: string; // ISO 8601 UTC
+}
+
+export interface StaffServicesTodayResponse {
+  employee_id: number; // public_id
+  employee_name: string;
+  date: string; // YYYY-MM-DD (fuso SP)
+  services: StaffServiceItem[];
+  total_services: number;
+  total_value: number; // em reais
+}
