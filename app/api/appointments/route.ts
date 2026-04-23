@@ -57,7 +57,7 @@ type RawAppointmentRow = {
   notes: string | null;
   created_at: string;
   customers: { id: string; name: string; phone: string | null };
-  services: { id: string; name: string; duration_minutes: number; price: number };
+  services: { public_id: number; name: string; duration_minutes: number; price: number };
   employees: { public_id: number; name: string };
 };
 
@@ -311,7 +311,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * LIMIT;
     const { data, error: queryError } = await applyFilters(
       adminClient.from("appointments").select(
-        "id, status, start_time, end_time, notes, created_at, customers(id, name, phone), services(id, name, duration_minutes, price), employees(public_id, name)"
+        "id, status, start_time, end_time, notes, created_at, customers(id, name, phone), services(public_id, name, duration_minutes, price), employees(public_id, name)"
       )
     )
       .order("start_time", { ascending: false })
@@ -327,7 +327,12 @@ export async function GET(request: NextRequest) {
       notes: row.notes,
       created_at: row.created_at,
       customer: row.customers,
-      service: row.services,
+      service: {
+        id: row.services.public_id,
+        name: row.services.name,
+        duration_minutes: row.services.duration_minutes,
+        price: row.services.price / 100,
+      },
       employee: { id: row.employees.public_id, name: row.employees.name },
     }));
 

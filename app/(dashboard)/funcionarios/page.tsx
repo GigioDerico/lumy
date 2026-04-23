@@ -1,6 +1,9 @@
 import { EmployeesList } from "@/features/employees";
+import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 
-export default function FuncionariosPage() {
+export default async function FuncionariosPage() {
+  const viewerRole = await getViewerRole();
+
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header>
@@ -10,7 +13,7 @@ export default function FuncionariosPage() {
         </p>
       </header>
 
-      <EmployeesList />
+      <EmployeesList viewerRole={viewerRole} />
     </section>
   );
 }

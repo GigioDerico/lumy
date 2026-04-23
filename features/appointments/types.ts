@@ -7,14 +7,14 @@ export interface AppointmentCustomer {
 }
 
 export interface AppointmentService {
-  id: string;
+  id: number;
   name: string;
   duration_minutes: number;
   price: number; // em reais
 }
 
 export interface AppointmentEmployee {
-  id: string;
+  id: number;
   name: string;
 }
 
@@ -72,7 +72,8 @@ export interface AppointmentsListFilters {
 
 export interface UpdateAppointmentPayload {
   start_time?: string;
-  employee_id?: string;
+  employee_id?: number;
+  service_id?: number;
   status?: AppointmentStatus;
   notes?: string | null;
 }
@@ -97,6 +98,10 @@ export interface CancelAppointmentResponse {
   id: number;
   status: AppointmentStatus;
   updated_at: string;
+}
+
+export interface DeleteAppointmentResponse {
+  message: "Agendamento deletado com sucesso";
 }
 
 export interface CreateAppointmentPayload {

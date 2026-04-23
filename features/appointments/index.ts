@@ -1,5 +1,6 @@
 export { AppointmentsList } from "./components/appointments-list";
 export { AppointmentsFullList } from "./components/appointments-full-list";
+export { AppointmentDetailsContent } from "./components/appointment-details-content";
 export { useTodayAppointments } from "./hooks/use-today-appointments";
 export { useAppointments } from "./hooks/use-appointments";
 export { useCreateAppointment } from "./hooks/use-create-appointment";
@@ -16,6 +17,7 @@ export type {
   AppointmentsListResponse,
   CancelAppointmentResponse,
   ConfirmAppointmentResponse,
+  DeleteAppointmentResponse,
   CreateAppointmentPayload,
   CreatedAppointment,
   AppointmentService,

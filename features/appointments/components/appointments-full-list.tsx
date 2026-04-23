@@ -3,13 +3,25 @@
 import { Calendar, ChevronLeft, ChevronRight, Clock, Scissors, UserCircle } from "lucide-react";
 import { useState } from "react";
 
+import { DiscardChangesAlert } from "@/components/shared/discard-changes-alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAppointments } from "../hooks/use-appointments";
 import { NewAppointmentDialog } from "./new-appointment-dialog";
+import { AppointmentDetailsContent } from "./appointment-details-content";
 import type { AppointmentListItem, AppointmentStatus } from "../types";
 
 const LIMIT = 20;
+
+type DashboardRole = "admin" | "professional" | "receptionist" | null;
 
 const statusBadgeClass: Record<AppointmentStatus, string> = {
   Confirmado: "bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-semibold",
@@ -39,53 +51,121 @@ function formatDate(isoString: string): string {
   });
 }
 
-function AppointmentRow({ appointment }: { appointment: AppointmentListItem }) {
+function AppointmentRow({
+  appointment,
+  canEdit,
+}: {
+  appointment: AppointmentListItem;
+  canEdit: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isDiscardAlertOpen, setIsDiscardAlertOpen] = useState(false);
+
+  function handleDialogOpenChange(nextOpen: boolean) {
+    if (!nextOpen && hasUnsavedChanges) {
+      setIsDiscardAlertOpen(true);
+      return;
+    }
+    setIsOpen(nextOpen);
+  }
+
+  function handleCloseDialog() {
+    handleDialogOpenChange(false);
+  }
+
+  function confirmDiscardChanges() {
+    setHasUnsavedChanges(false);
+    setIsDiscardAlertOpen(false);
+    setIsOpen(false);
+  }
+
   return (
-    <li className="flex flex-wrap items-start gap-4 px-6 py-4 hover:bg-muted/50">
-      <div className="flex min-w-[90px] flex-col">
-        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-          <Clock className="size-3.5" />
-          {formatTime(appointment.start_time)}
-        </p>
-        <p className="text-xs text-muted-foreground">{formatDate(appointment.start_time)}</p>
-      </div>
+    <li>
+      <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="flex w-full flex-wrap items-start gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            aria-label={`Abrir detalhes do agendamento de ${appointment.customer.name}`}
+          >
+            <div className="flex min-w-[90px] flex-col">
+              <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                <Clock className="size-3.5" />
+                {formatTime(appointment.start_time)}
+              </p>
+              <p className="text-xs text-muted-foreground">{formatDate(appointment.start_time)}</p>
+            </div>
 
-      <div className="min-w-[150px] flex-1">
-        <p className="text-sm font-semibold">{appointment.customer.name}</p>
-        {appointment.customer.phone && (
-          <p className="text-xs text-muted-foreground">{appointment.customer.phone}</p>
-        )}
-      </div>
+            <div className="min-w-[150px] flex-1">
+              <p className="text-sm font-semibold">{appointment.customer.name}</p>
+              {appointment.customer.phone && (
+                <p className="text-xs text-muted-foreground">{appointment.customer.phone}</p>
+              )}
+            </div>
 
-      <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-        <Scissors className="size-4 shrink-0" />
-        <span>
-          {appointment.service.name}
-          <span className="ml-1 text-xs">({appointment.service.duration_minutes} min)</span>
-        </span>
-      </p>
+            <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Scissors className="size-4 shrink-0" />
+              <span>
+                {appointment.service.name}
+                <span className="ml-1 text-xs">({appointment.service.duration_minutes} min)</span>
+              </span>
+            </p>
 
-      <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-        <UserCircle className="size-4 shrink-0" />
-        {appointment.employee.name}
-      </p>
+            <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <UserCircle className="size-4 shrink-0" />
+              {appointment.employee.name}
+            </p>
 
-      <span className={statusBadgeClass[appointment.status]}>{appointment.status}</span>
+            <div className="ml-auto flex min-w-[130px] flex-col items-end gap-2">
+              <span className={statusBadgeClass[appointment.status]}>{appointment.status}</span>
+            </div>
 
-      {appointment.notes && (
-        <p className="w-full text-xs text-muted-foreground italic">
-          {appointment.notes.length > 80 ? `${appointment.notes.slice(0, 80)}…` : appointment.notes}
-        </p>
-      )}
+            {appointment.notes && (
+              <p className="w-full text-xs text-muted-foreground italic">
+                {appointment.notes.length > 80 ? `${appointment.notes.slice(0, 80)}...` : appointment.notes}
+              </p>
+            )}
+          </button>
+        </DialogTrigger>
+
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Detalhes do agendamento</DialogTitle>
+            <DialogDescription>
+              {appointment.customer.name} • {formatDate(appointment.start_time)} as{" "}
+              {formatTime(appointment.start_time)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <AppointmentDetailsContent
+            appointment={appointment}
+            canEdit={canEdit}
+            onDirtyChange={setHasUnsavedChanges}
+            onClose={handleCloseDialog}
+            onSaved={() => {
+              setHasUnsavedChanges(false);
+              setIsOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DiscardChangesAlert
+        open={isDiscardAlertOpen}
+        onOpenChange={setIsDiscardAlertOpen}
+        onConfirm={confirmDiscardChanges}
+      />
     </li>
   );
 }
 
-interface AppointmentsFullListProps {
+type AppointmentsFullListProps = {
   initialDate?: string;
-}
+  viewerRole: DashboardRole;
+};
 
-export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps) {
+export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFullListProps) {
   const [page, setPage] = useState(1);
   const [date, setDate] = useState(initialDate ?? getTodayDateString());
   const [status, setStatus] = useState<AppointmentStatus | "">("");
@@ -97,6 +177,8 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
   });
 
   const totalPages = data ? Math.ceil(data.total / LIMIT) : 1;
+  const canEditAppointments =
+    viewerRole === "admin" || viewerRole === "receptionist" || viewerRole === "professional";
 
   function handleDateChange(value: string) {
     setDate(value);
@@ -126,13 +208,13 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
           <input
             type="date"
             value={date}
-            onChange={(e) => handleDateChange(e.target.value)}
+            onChange={(event) => handleDateChange(event.target.value)}
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
 
           <select
             value={status}
-            onChange={(e) => handleStatusChange(e.target.value)}
+            onChange={(event) => handleStatusChange(event.target.value)}
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
           >
             <option value="">Todos os status</option>
@@ -146,8 +228,8 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
 
       {isLoading ? (
         <ul className="divide-y divide-border/60 px-6">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="py-4">
+          {[0, 1, 2].map((item) => (
+            <li key={item} className="py-4">
               <Skeleton className="h-16 rounded-xl" />
             </li>
           ))}
@@ -174,7 +256,11 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
         <>
           <ul className="divide-y divide-border/60">
             {data.appointments.map((appointment) => (
-              <AppointmentRow key={appointment.id} appointment={appointment} />
+              <AppointmentRow
+                key={appointment.id}
+                appointment={appointment}
+                canEdit={canEditAppointments}
+              />
             ))}
           </ul>
 
@@ -183,7 +269,7 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
               <button
                 type="button"
                 disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
+                onClick={() => setPage((value) => value - 1)}
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="size-4" />
@@ -197,7 +283,7 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
               <button
                 type="button"
                 disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => setPage((value) => value + 1)}
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Próximo

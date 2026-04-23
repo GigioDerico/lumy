@@ -1,25 +1,35 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, CircleDollarSign, Search, Users } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 
+import { DiscardChangesAlert } from "@/components/shared/discard-changes-alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useDebounce } from "../hooks/use-debounce";
 import { useCustomers } from "../hooks/use-customers";
-import { EditCustomerDialog } from "./edit-customer-dialog";
 import { NewCustomerDialog } from "./new-customer-dialog";
+import { CustomerDetailsContent } from "./customer-details-content";
 import type { Customer } from "../types";
 
 const LIMIT = 20;
+
+type DashboardRole = "admin" | "professional" | "receptionist" | null;
 
 function getInitials(name: string): string {
   return name
     .split(" ")
     .slice(0, 2)
-    .map((n) => n[0])
+    .map((namePart) => namePart[0])
     .join("")
     .toUpperCase();
 }
@@ -31,62 +41,124 @@ function formatCurrency(value: number): string {
 function formatDate(isoString: string): string {
   return new Date(isoString).toLocaleDateString("pt-BR", {
     timeZone: "America/Sao_Paulo",
-    day:   "2-digit",
+    day: "2-digit",
     month: "2-digit",
-    year:  "numeric",
+    year: "numeric",
   });
 }
 
-function CustomerRow({ customer }: { customer: Customer }) {
+function CustomerRow({
+  customer,
+  canEdit,
+}: {
+  customer: Customer;
+  canEdit: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isDiscardAlertOpen, setIsDiscardAlertOpen] = useState(false);
+
+  function handleDialogOpenChange(nextOpen: boolean) {
+    if (!nextOpen && hasUnsavedChanges) {
+      setIsDiscardAlertOpen(true);
+      return;
+    }
+    setIsOpen(nextOpen);
+  }
+
+  function handleCloseDialog() {
+    handleDialogOpenChange(false);
+  }
+
+  function confirmDiscardChanges() {
+    setHasUnsavedChanges(false);
+    setIsDiscardAlertOpen(false);
+    setIsOpen(false);
+  }
+
   return (
-    <li className="flex flex-wrap items-center gap-4 px-6 py-4 hover:bg-muted/50">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-        {getInitials(customer.name)}
-      </span>
+    <li>
+      <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+              {getInitials(customer.name)}
+            </span>
 
-      <div className="min-w-[160px] flex-1">
-        <Link href={`/clientes/${customer.id}`} className="text-sm font-semibold hover:underline">
-          {customer.name}
-        </Link>
-        <p className="text-xs text-muted-foreground">
-          {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contato"}
-        </p>
-      </div>
+            <div className="min-w-[160px] flex-1">
+              <p className="text-sm font-semibold">{customer.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contato"}
+              </p>
+            </div>
 
-      <p className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
-        <CircleDollarSign className="size-4 text-muted-foreground" />
-        {formatCurrency(customer.total_spent)}
-      </p>
+            <p className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+              <CircleDollarSign className="size-4 text-muted-foreground" />
+              {formatCurrency(customer.total_spent)}
+            </p>
 
-      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-        {customer.total_appointments}{" "}
-        {customer.total_appointments === 1 ? "atendimento" : "atendimentos"}
-      </span>
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+              {customer.total_appointments}{" "}
+              {customer.total_appointments === 1 ? "atendimento" : "atendimentos"}
+            </span>
 
-      {customer.last_appointment && (
-        <p className="text-xs text-muted-foreground">
-          Último: {formatDate(customer.last_appointment)}
-        </p>
-      )}
+            {customer.last_appointment && (
+              <p className="text-xs text-muted-foreground">
+                Último: {formatDate(customer.last_appointment)}
+              </p>
+            )}
+          </button>
+        </DialogTrigger>
 
-      <div className="ml-auto">
-        <EditCustomerDialog customer={customer} />
-      </div>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Detalhes do cliente</DialogTitle>
+            <DialogDescription>
+              Consulte os dados e, se permitido, edite no mesmo popup.
+            </DialogDescription>
+          </DialogHeader>
+
+          <CustomerDetailsContent
+            customer={customer}
+            canEdit={canEdit}
+            onDirtyChange={setHasUnsavedChanges}
+            onClose={handleCloseDialog}
+            onSaved={() => {
+              setHasUnsavedChanges(false);
+              setIsOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DiscardChangesAlert
+        open={isDiscardAlertOpen}
+        onOpenChange={setIsDiscardAlertOpen}
+        onConfirm={confirmDiscardChanges}
+      />
     </li>
   );
 }
 
-export function CustomersList() {
+type CustomersListProps = {
+  viewerRole: DashboardRole;
+};
+
+export function CustomersList({ viewerRole }: CustomersListProps) {
   const [search, setSearch] = useState("");
-  const [page, setPage]     = useState(1);
+  const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(search, 300);
-
   const { data, isLoading, isError, refetch } = useCustomers({
     page,
     limit: LIMIT,
     search: debouncedSearch,
   });
+
+  const canEditCustomers = viewerRole === "admin" || viewerRole === "receptionist";
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -112,7 +184,7 @@ export function CustomersList() {
               placeholder="Buscar por nome, e-mail ou telefone..."
               className="pl-9"
               value={search}
-              onChange={(e) => handleSearchChange(e.target.value)}
+              onChange={(event) => handleSearchChange(event.target.value)}
             />
           </div>
         </div>
@@ -120,8 +192,8 @@ export function CustomersList() {
 
       {isLoading ? (
         <ul className="divide-y divide-border/60 px-6">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="py-4">
+          {[0, 1, 2].map((item) => (
+            <li key={item} className="py-4">
               <Skeleton className="h-16 rounded-xl" />
             </li>
           ))}
@@ -150,7 +222,7 @@ export function CustomersList() {
         <>
           <ul className="divide-y divide-border/60">
             {data.customers.map((customer) => (
-              <CustomerRow key={customer.id} customer={customer} />
+              <CustomerRow key={customer.id} customer={customer} canEdit={canEditCustomers} />
             ))}
           </ul>
 
@@ -159,7 +231,7 @@ export function CustomersList() {
               <button
                 type="button"
                 disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
+                onClick={() => setPage((value) => value - 1)}
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="size-4" />
@@ -171,7 +243,7 @@ export function CustomersList() {
               <button
                 type="button"
                 disabled={page >= data.pages}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => setPage((value) => value + 1)}
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Próximo
