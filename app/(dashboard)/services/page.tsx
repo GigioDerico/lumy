@@ -1,6 +1,9 @@
 import { ServicesManagement } from "@/features/services";
+import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const viewerRole = await getViewerRole();
+
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header>
@@ -10,7 +13,7 @@ export default function ServicesPage() {
         </p>
       </header>
 
-      <ServicesManagement />
+      <ServicesManagement viewerRole={viewerRole} />
     </section>
   );
 }

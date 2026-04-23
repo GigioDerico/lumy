@@ -7,14 +7,14 @@ export interface AppointmentCustomer {
 }
 
 export interface AppointmentService {
-  id: string;
+  id: number;
   name: string;
   duration_minutes: number;
   price: number; // em reais
 }
 
 export interface AppointmentEmployee {
-  id: string;
+  id: number;
   name: string;
 }
 
@@ -70,9 +70,32 @@ export interface AppointmentsListFilters {
   status?: AppointmentStatus;
 }
 
+export type CalendarViewMode = "list" | "calendar";
+
+export type CalendarGranularity = "month" | "week" | "day";
+
+export interface CalendarRange {
+  range_start: string;
+  range_end: string;
+}
+
+export type CalendarAppointmentItem = AppointmentListItem;
+
+export interface CalendarAppointmentsResponse extends CalendarRange {
+  total: number;
+  appointments: CalendarAppointmentItem[];
+}
+
+export interface CalendarAppointmentsFilters extends CalendarRange {
+  status?: AppointmentStatus;
+  employee_id?: string;
+  customer_id?: string;
+}
+
 export interface UpdateAppointmentPayload {
   start_time?: string;
-  employee_id?: string;
+  employee_id?: number;
+  service_id?: number;
   status?: AppointmentStatus;
   notes?: string | null;
 }
@@ -97,6 +120,10 @@ export interface CancelAppointmentResponse {
   id: number;
   status: AppointmentStatus;
   updated_at: string;
+}
+
+export interface DeleteAppointmentResponse {
+  message: "Agendamento deletado com sucesso";
 }
 
 export interface CreateAppointmentPayload {

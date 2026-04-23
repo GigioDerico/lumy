@@ -1,6 +1,9 @@
 import { AppointmentsFullList } from "@/features/appointments";
+import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 
-export default function AgendaPage() {
+export default async function AgendaPage() {
+  const viewerRole = await getViewerRole();
+
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header>
@@ -9,7 +12,7 @@ export default function AgendaPage() {
           Planejamento dos próximos atendimentos.
         </p>
       </header>
-      <AppointmentsFullList />
+      <AppointmentsFullList viewerRole={viewerRole} />
     </section>
   );
 }

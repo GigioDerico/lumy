@@ -1,6 +1,9 @@
 import { CustomersList } from "@/features/customers";
+import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 
-export default function ClientesPage() {
+export default async function ClientesPage() {
+  const viewerRole = await getViewerRole();
+
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header>
@@ -10,7 +13,7 @@ export default function ClientesPage() {
         </p>
       </header>
 
-      <CustomersList />
+      <CustomersList viewerRole={viewerRole} />
     </section>
   );
 }

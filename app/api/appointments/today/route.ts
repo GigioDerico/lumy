@@ -5,7 +5,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 import type { Appointment, TodayAppointmentsResponse } from "@/features/appointments/types";
 
 const QuerySchema = z.object({
-  employee_id: z.string().uuid().optional(),
+  employee_id: z.coerce.number().int().min(1).optional(),
   status: z.enum(["Confirmado", "Pendente", "Finalizado", "Cancelado"]).optional(),
 });
 
@@ -26,8 +26,8 @@ type RawRow = {
   start_time: string;
   end_time: string;
   customers: { id: string; name: string; phone: string | null };
-  services: { id: string; name: string; duration_minutes: number; price: number };
-  employees: { id: string; name: string };
+  services: { public_id: number; name: string; duration_minutes: number; price: number };
+  employees: { public_id: number; name: string };
 };
 
 export async function GET(request: NextRequest) {
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
     const field = String(parsed.error.issues[0]?.path[0]);
     if (field === "employee_id") {
       return NextResponse.json(
-        { error: "invalid_employee_id", message: "employee_id deve ser um UUID válido" },
+        { error: "invalid_employee_id", message: "employee_id deve ser um número válido" },
         { status: 400 }
       );
     }
@@ -85,6 +85,24 @@ export async function GET(request: NextRequest) {
 
   try {
     const { gte, lt } = getSpDayBoundsUTC();
+    let effectiveEmployeeId: string | undefined;
+
+    if (employeeId !== undefined) {
+      const { data: employee } = await adminClient
+        .from("employees")
+        .select("id")
+        .eq("public_id", employeeId)
+        .eq("salon_id", profile.salon_id)
+        .is("deleted_at", null)
+        .maybeSingle<{ id: string }>();
+
+      if (!employee) {
+        const response: TodayAppointmentsResponse = { count: 0, appointments: [] };
+        return NextResponse.json(response);
+      }
+
+      effectiveEmployeeId = employee.id;
+    }
 
     let query = adminClient
       .from("appointments")
@@ -95,8 +113,8 @@ export async function GET(request: NextRequest) {
         start_time,
         end_time,
         customers ( id, name, phone ),
-        services ( id, name, duration_minutes, price ),
-        employees ( id, name )
+        services ( public_id, name, duration_minutes, price ),
+        employees ( public_id, name )
       `
       )
       .eq("salon_id", profile.salon_id)
@@ -105,7 +123,7 @@ export async function GET(request: NextRequest) {
       .lt("start_time", lt)
       .order("start_time", { ascending: true });
 
-    if (employeeId) query = query.eq("employee_id", employeeId);
+    if (effectiveEmployeeId) query = query.eq("employee_id", effectiveEmployeeId);
     if (status) query = query.eq("status", status);
 
     const { data, error: queryError } = await query;
@@ -119,10 +137,12 @@ export async function GET(request: NextRequest) {
       end_time: row.end_time,
       customer: row.customers,
       service: {
-        ...row.services,
+        id: row.services.public_id,
+        name: row.services.name,
+        duration_minutes: row.services.duration_minutes,
         price: row.services.price / 100,
       },
-      employee: row.employees,
+      employee: { id: row.employees.public_id, name: row.employees.name },
     }));
 
     const response: TodayAppointmentsResponse = {

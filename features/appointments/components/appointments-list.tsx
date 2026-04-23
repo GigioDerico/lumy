@@ -1,10 +1,21 @@
 "use client";
 
 import { Calendar, Clock, Scissors, UserCircle } from "lucide-react";
+import { useState } from "react";
 
+import { DiscardChangesAlert } from "@/components/shared/discard-changes-alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useTodayAppointments } from "../hooks/use-today-appointments";
+import { AppointmentDetailsContent } from "./appointment-details-content";
 import type { Appointment, AppointmentStatus, TodayAppointmentsFilters } from "../types";
 
 const statusBadgeClass: Record<AppointmentStatus, string> = {
@@ -14,6 +25,8 @@ const statusBadgeClass: Record<AppointmentStatus, string> = {
   Cancelado: "bg-destructive/10 text-destructive rounded-full px-2 py-0.5 text-xs font-semibold",
 };
 
+type DashboardRole = "admin" | "professional" | "receptionist" | null;
+
 function formatTime(isoString: string): string {
   return new Date(isoString).toLocaleTimeString("pt-BR", {
     hour: "2-digit",
@@ -22,38 +35,107 @@ function formatTime(isoString: string): string {
   });
 }
 
-function AppointmentRow({ appointment }: { appointment: Appointment }) {
+function AppointmentRow({
+  appointment,
+  canEdit,
+}: {
+  appointment: Appointment;
+  canEdit: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isDiscardAlertOpen, setIsDiscardAlertOpen] = useState(false);
+
+  function handleDialogOpenChange(nextOpen: boolean) {
+    if (!nextOpen && hasUnsavedChanges) {
+      setIsDiscardAlertOpen(true);
+      return;
+    }
+    setIsOpen(nextOpen);
+  }
+
+  function handleCloseDialog() {
+    handleDialogOpenChange(false);
+  }
+
+  function confirmDiscardChanges() {
+    setHasUnsavedChanges(false);
+    setIsDiscardAlertOpen(false);
+    setIsOpen(false);
+  }
+
   return (
-    <li className="flex flex-wrap items-center gap-4 px-6 py-4 hover:bg-muted/50">
-      <p className="inline-flex min-w-[72px] items-center gap-2 text-sm font-semibold text-primary">
-        <Clock className="size-4" />
-        {formatTime(appointment.start_time)}
-      </p>
-      <div className="min-w-[160px]">
-        <p className="text-sm font-semibold">{appointment.customer.name}</p>
-        {appointment.customer.phone && (
-          <p className="text-xs text-muted-foreground">{appointment.customer.phone}</p>
-        )}
-      </div>
-      <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <Scissors className="size-4 text-muted-foreground" />
-        {appointment.service.name}
-      </p>
-      <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <UserCircle className="size-4 text-muted-foreground" />
-        {appointment.employee.name}
-      </p>
-      <span className={statusBadgeClass[appointment.status]}>{appointment.status}</span>
+    <li>
+      <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            aria-label={`Abrir detalhes do agendamento de ${appointment.customer.name}`}
+          >
+            <p className="inline-flex min-w-[72px] items-center gap-2 text-sm font-semibold text-primary">
+              <Clock className="size-4" />
+              {formatTime(appointment.start_time)}
+            </p>
+            <div className="min-w-[160px]">
+              <p className="text-sm font-semibold">{appointment.customer.name}</p>
+              {appointment.customer.phone && (
+                <p className="text-xs text-muted-foreground">{appointment.customer.phone}</p>
+              )}
+            </div>
+            <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <Scissors className="size-4 text-muted-foreground" />
+              {appointment.service.name}
+            </p>
+            <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <UserCircle className="size-4 text-muted-foreground" />
+              {appointment.employee.name}
+            </p>
+            <div className="ml-auto flex min-w-[130px] flex-col items-end gap-2">
+              <span className={statusBadgeClass[appointment.status]}>{appointment.status}</span>
+            </div>
+          </button>
+        </DialogTrigger>
+
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Detalhes do agendamento</DialogTitle>
+            <DialogDescription>
+              {appointment.customer.name} às {formatTime(appointment.start_time)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <AppointmentDetailsContent
+            appointment={appointment}
+            canEdit={canEdit}
+            onDirtyChange={setHasUnsavedChanges}
+            onClose={handleCloseDialog}
+            onSaved={() => {
+              setHasUnsavedChanges(false);
+              setIsOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DiscardChangesAlert
+        open={isDiscardAlertOpen}
+        onOpenChange={setIsDiscardAlertOpen}
+        onConfirm={confirmDiscardChanges}
+      />
     </li>
   );
 }
 
-interface AppointmentsListProps {
+type AppointmentsListProps = {
   filters?: TodayAppointmentsFilters;
-}
+  viewerRole: DashboardRole;
+};
 
-export function AppointmentsList({ filters }: AppointmentsListProps) {
+export function AppointmentsList({ filters, viewerRole }: AppointmentsListProps) {
   const { data, isLoading, isError, refetch } = useTodayAppointments(filters);
+  const canEditAppointments =
+    viewerRole === "admin" || viewerRole === "receptionist" || viewerRole === "professional";
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
@@ -69,8 +151,8 @@ export function AppointmentsList({ filters }: AppointmentsListProps) {
 
       {isLoading ? (
         <ul className="divide-y divide-border/60 px-6">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="py-4">
+          {[0, 1, 2].map((item) => (
+            <li key={item} className="py-4">
               <Skeleton className="h-16 rounded-xl" />
             </li>
           ))}
@@ -96,7 +178,7 @@ export function AppointmentsList({ filters }: AppointmentsListProps) {
       ) : (
         <ul className="divide-y divide-border/60">
           {data.appointments.map((appointment) => (
-            <AppointmentRow key={appointment.id} appointment={appointment} />
+            <AppointmentRow key={appointment.id} appointment={appointment} canEdit={canEditAppointments} />
           ))}
         </ul>
       )}

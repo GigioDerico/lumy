@@ -3,16 +3,27 @@
 import { ChevronLeft, ChevronRight, CircleDollarSign, Search, Users } from "lucide-react";
 import { useState } from "react";
 
+import { DiscardChangesAlert } from "@/components/shared/discard-changes-alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/features/customers";
 
-import { EditEmployeeDialog } from "./edit-employee-dialog";
 import { NewEmployeeDialog } from "./new-employee-dialog";
+import { EmployeeDetailsContent } from "./employee-details-content";
 import { useEmployees } from "../hooks/use-employees";
 import type { Employee } from "../types";
 
 const LIMIT = 20;
+
+type DashboardRole = "admin" | "professional" | "receptionist" | null;
 
 function getInitials(name: string): string {
   return name
@@ -37,46 +48,97 @@ function formatDate(isoString: string): string {
   });
 }
 
-function EmployeeRow({ employee }: { employee: Employee }) {
+function EmployeeRow({ employee, canEdit }: { employee: Employee; canEdit: boolean }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isDiscardAlertOpen, setIsDiscardAlertOpen] = useState(false);
+
+  function handleDialogOpenChange(nextOpen: boolean) {
+    if (!nextOpen && hasUnsavedChanges) {
+      setIsDiscardAlertOpen(true);
+      return;
+    }
+    setIsOpen(nextOpen);
+  }
+
+  function handleCloseDialog() {
+    handleDialogOpenChange(false);
+  }
+
+  function confirmDiscardChanges() {
+    setHasUnsavedChanges(false);
+    setIsDiscardAlertOpen(false);
+    setIsOpen(false);
+  }
+
   return (
-    <li className="flex flex-wrap items-center gap-4 px-6 py-4 hover:bg-muted/50">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-        {getInitials(employee.name)}
-      </span>
+    <li>
+      <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+              {getInitials(employee.name)}
+            </span>
 
-      <div className="min-w-[170px] flex-1">
-        <p className="text-sm font-semibold">{employee.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {[employee.email, employee.phone].filter(Boolean).join(" · ") || "Sem contato"}
-        </p>
-      </div>
+            <div className="min-w-[170px] flex-1">
+              <p className="text-sm font-semibold">{employee.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {[employee.email, employee.phone].filter(Boolean).join(" · ") || "Sem contato"}
+              </p>
+            </div>
 
-      <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
-        <Users className="size-4 text-muted-foreground" />
-        {employee.total_services} {employee.total_services === 1 ? "serviço" : "serviços"}
-      </span>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+              <Users className="size-4 text-muted-foreground" />
+              {employee.total_services} {employee.total_services === 1 ? "serviço" : "serviços"}
+            </span>
 
-      <p className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
-        <CircleDollarSign className="size-4 text-muted-foreground" />
-        {formatCurrency(employee.total_commissions)}
-      </p>
+            <p className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+              <CircleDollarSign className="size-4 text-muted-foreground" />
+              {formatCurrency(employee.total_commissions)}
+            </p>
 
-      <div className="ml-auto flex items-center gap-2">
-        <p className="text-xs text-muted-foreground">Desde {formatDate(employee.created_at)}</p>
-        <EditEmployeeDialog
-          employee={{
-            id: employee.id,
-            name: employee.name,
-            email: employee.email,
-            phone: employee.phone,
-          }}
-        />
-      </div>
+            <p className="ml-auto text-xs text-muted-foreground">Desde {formatDate(employee.created_at)}</p>
+          </button>
+        </DialogTrigger>
+
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Detalhes do funcionário</DialogTitle>
+            <DialogDescription>
+              Consulte os dados e, se permitido, edite no mesmo popup.
+            </DialogDescription>
+          </DialogHeader>
+
+          <EmployeeDetailsContent
+            employee={employee}
+            canEdit={canEdit}
+            onDirtyChange={setHasUnsavedChanges}
+            onClose={handleCloseDialog}
+            onSaved={() => {
+              setHasUnsavedChanges(false);
+              setIsOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DiscardChangesAlert
+        open={isDiscardAlertOpen}
+        onOpenChange={setIsDiscardAlertOpen}
+        onConfirm={confirmDiscardChanges}
+      />
     </li>
   );
 }
 
-export function EmployeesList() {
+type EmployeesListProps = {
+  viewerRole: DashboardRole;
+};
+
+export function EmployeesList({ viewerRole }: EmployeesListProps) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -87,6 +149,8 @@ export function EmployeesList() {
     limit: LIMIT,
     search: debouncedSearch,
   });
+
+  const canEditEmployees = viewerRole === "admin";
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -107,7 +171,6 @@ export function EmployeesList() {
 
         <div className="flex w-full items-center gap-3 sm:w-auto">
           <NewEmployeeDialog />
-
           <div className="relative w-full max-w-xs">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -152,7 +215,7 @@ export function EmployeesList() {
         <>
           <ul className="divide-y divide-border/60">
             {data.employees.map((employee) => (
-              <EmployeeRow key={employee.id} employee={employee} />
+              <EmployeeRow key={employee.id} employee={employee} canEdit={canEditEmployees} />
             ))}
           </ul>
 

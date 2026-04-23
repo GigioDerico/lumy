@@ -2,9 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 
 import type { AppointmentsListFilters, AppointmentsListResponse } from "../types";
 
-export function useAppointments(filters?: AppointmentsListFilters) {
+type UseAppointmentsOptions = {
+  enabled?: boolean;
+};
+
+export function useAppointments(
+  filters?: AppointmentsListFilters,
+  options?: UseAppointmentsOptions
+) {
   return useQuery({
     queryKey: ["appointments", "list", filters ?? {}],
+    enabled: options?.enabled ?? true,
     staleTime: 30_000,
     queryFn: async () => {
       const params = new URLSearchParams();

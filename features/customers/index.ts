@@ -1,5 +1,6 @@
 export { CustomerDetail } from "./components/customer-detail";
 export { CustomersList } from "./components/customers-list";
+export { CustomerDetailsContent } from "./components/customer-details-content";
 export { EditCustomerDialog } from "./components/edit-customer-dialog";
 export { NewCustomerDialog } from "./components/new-customer-dialog";
 export { useCustomerDetail } from "./hooks/use-customer-detail";

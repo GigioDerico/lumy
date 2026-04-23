@@ -1,4 +1,5 @@
 export { ServicesManagement } from "./components/services-management";
+export { ServiceDetailsContent } from "./components/service-details-content";
 export { useCategories } from "./hooks/use-categories";
 export { useCreateCategory } from "./hooks/use-create-category";
 export { useCreateService } from "./hooks/use-create-service";
