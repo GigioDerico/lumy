@@ -98,3 +98,24 @@ export interface CancelAppointmentResponse {
   status: AppointmentStatus;
   updated_at: string;
 }
+
+export interface AvailabilitySlot {
+  start_time: string;
+  end_time: string;
+  duration_minutes: number;
+}
+
+export interface AvailabilityResponse {
+  employee_id: number;
+  employee_name: string;
+  date: string;
+  available_slots: AvailabilitySlot[];
+  total_available: number;
+}
+
+export interface AvailabilityFilters {
+  employee_id: number;
+  date: string;
+  service_id?: string;
+  duration_minutes?: number;
+}
