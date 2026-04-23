@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAppointments } from "../hooks/use-appointments";
+import { NewAppointmentDialog } from "./new-appointment-dialog";
 import type { AppointmentListItem, AppointmentStatus } from "../types";
 
 const LIMIT = 20;
@@ -120,6 +121,8 @@ export function AppointmentsFullList({ initialDate }: AppointmentsFullListProps)
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <NewAppointmentDialog initialDate={date} />
+
           <input
             type="date"
             value={date}

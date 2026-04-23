@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import type { CreatedAppointment } from "@/features/appointments/types";
 
 const LIMIT = 20;
 const ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
@@ -17,6 +18,15 @@ const QuerySchema = z.object({
   status: z.enum(["Confirmado", "Pendente", "Finalizado", "Cancelado"]).optional(),
 });
 
+const CreateAppointmentSchema = z.object({
+  customer_id: z.string().uuid("customer_id inválido"),
+  service_id: z.coerce.number().int().min(1, "service_id inválido"),
+  employee_id: z.coerce.number().int().min(1, "employee_id inválido"),
+  start_time: z.string().datetime({ offset: true, message: "start_time deve ser ISO 8601 válido" }),
+  status: z.enum(["Confirmado", "Pendente", "Finalizado", "Cancelado"]).optional().default("Pendente"),
+  notes: z.string().optional().nullable(),
+});
+
 function getDateBoundsUTC(date: string): { gte: string; lt: string } {
   const dayStart = new Date(`${date}T00:00:00-03:00`);
   const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
@@ -24,6 +34,20 @@ function getDateBoundsUTC(date: string): { gte: string; lt: string } {
 }
 
 type ProfileRow = { role: string; salon_id: string };
+type CreateProfileRow = { role: string; salon_id: string; is_active: boolean };
+type CustomerLookupRow = { id: string };
+type ServiceLookupRow = { id: string; duration_minutes: number };
+type EmployeeLookupRow = { id: string; public_id: number };
+type OwnEmployeeRow = { public_id: number };
+type ConflictRow = { id: string };
+type CreatedAppointmentRow = {
+  public_id: number;
+  status: "Confirmado" | "Pendente" | "Finalizado" | "Cancelado";
+  start_time: string;
+  end_time: string;
+  notes: string | null;
+  created_at: string;
+};
 
 type RawAppointmentRow = {
   id: string;
@@ -36,6 +60,171 @@ type RawAppointmentRow = {
   services: { id: string; name: string; duration_minutes: number; price: number };
   employees: { public_id: number; name: string };
 };
+
+export async function POST(request: NextRequest) {
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+    error: sessionError,
+  } = await supabase.auth.getUser();
+  if (sessionError || !user) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const rawBody = (await request.json().catch(() => null)) as unknown;
+  const parsedBody = CreateAppointmentSchema.safeParse(rawBody ?? {});
+  if (!parsedBody.success) {
+    return NextResponse.json(
+      { error: "validation_error", details: parsedBody.error.issues[0]?.message },
+      { status: 400 }
+    );
+  }
+  const payload = parsedBody.data;
+
+  const adminClient = createServiceRoleClient();
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles")
+    .select("role, salon_id, is_active")
+    .eq("user_id", user.id)
+    .maybeSingle<CreateProfileRow>();
+
+  if (profileError || !profile || !profile.is_active) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const { data: customer, error: customerError } = await adminClient
+    .from("customers")
+    .select("id")
+    .eq("id", payload.customer_id)
+    .eq("salon_id", profile.salon_id)
+    .is("deleted_at", null)
+    .maybeSingle<CustomerLookupRow>();
+
+  if (customerError) {
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
+  if (!customer) {
+    return NextResponse.json({ error: "customer_not_found" }, { status: 404 });
+  }
+
+  const { data: service, error: serviceError } = await adminClient
+    .from("services")
+    .select("id, duration_minutes")
+    .eq("public_id", payload.service_id)
+    .eq("salon_id", profile.salon_id)
+    .is("deleted_at", null)
+    .maybeSingle<ServiceLookupRow>();
+
+  if (serviceError) {
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
+  if (!service) {
+    return NextResponse.json({ error: "service_not_found" }, { status: 404 });
+  }
+
+  const { data: employee, error: employeeError } = await adminClient
+    .from("employees")
+    .select("id, public_id")
+    .eq("public_id", payload.employee_id)
+    .eq("salon_id", profile.salon_id)
+    .is("deleted_at", null)
+    .maybeSingle<EmployeeLookupRow>();
+
+  if (employeeError) {
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
+  if (!employee) {
+    return NextResponse.json({ error: "employee_not_found" }, { status: 404 });
+  }
+
+  if (profile.role === "professional") {
+    const { data: ownEmployee, error: ownEmployeeError } = await adminClient
+      .from("employees")
+      .select("public_id")
+      .eq("user_id", user.id)
+      .eq("salon_id", profile.salon_id)
+      .is("deleted_at", null)
+      .maybeSingle<OwnEmployeeRow>();
+
+    if (ownEmployeeError) {
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
+
+    if (!ownEmployee || ownEmployee.public_id !== payload.employee_id) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+  }
+
+  try {
+    const startTime = new Date(payload.start_time);
+    const startTimeIso = startTime.toISOString();
+    const endTimeIso = new Date(
+      startTime.getTime() + service.duration_minutes * 60 * 1000
+    ).toISOString();
+
+    const { data: conflicts, error: conflictError } = await adminClient
+      .from("appointments")
+      .select("id")
+      .eq("employee_id", employee.id)
+      .eq("salon_id", profile.salon_id)
+      .is("deleted_at", null)
+      .neq("status", "Cancelado")
+      .lt("start_time", endTimeIso)
+      .gt("end_time", startTimeIso)
+      .limit(1)
+      .returns<ConflictRow[]>();
+
+    if (conflictError) {
+      throw conflictError;
+    }
+
+    if (conflicts && conflicts.length > 0) {
+      return NextResponse.json({ error: "appointment_conflict" }, { status: 409 });
+    }
+
+    const { data: createdAppointment, error: insertError } = await adminClient
+      .from("appointments")
+      .insert({
+        salon_id: profile.salon_id,
+        customer_id: payload.customer_id,
+        service_id: service.id,
+        employee_id: employee.id,
+        status: payload.status,
+        start_time: startTimeIso,
+        end_time: endTimeIso,
+        notes: payload.notes ?? null,
+      })
+      .select("public_id, status, start_time, end_time, notes, created_at")
+      .maybeSingle<CreatedAppointmentRow>();
+
+    if (insertError) {
+      throw insertError;
+    }
+
+    if (!createdAppointment) {
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
+
+    const response: CreatedAppointment = {
+      id: Number(createdAppointment.public_id),
+      customer_id: payload.customer_id,
+      service_id: payload.service_id,
+      employee_id: payload.employee_id,
+      status: createdAppointment.status,
+      start_time: createdAppointment.start_time,
+      end_time: createdAppointment.end_time,
+      notes: createdAppointment.notes,
+      created_at: createdAppointment.created_at,
+    };
+
+    return NextResponse.json(response, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
+}
 
 export async function GET(request: NextRequest) {
   // 1. Auth
