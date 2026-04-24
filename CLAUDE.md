@@ -3,5 +3,5 @@
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/032-appointments-calendar-view/plan.md
+at specs/034-staff-services-today/plan.md
 <!-- SPECKIT END -->

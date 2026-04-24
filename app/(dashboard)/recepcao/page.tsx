@@ -2,7 +2,7 @@
 
 import { CircleDollarSign, ClipboardList, Users } from "lucide-react";
 
-import { OpenCommandsList, useOpenCommands } from "@/features/commands";
+import { NewCommandDialog, OpenCommandsList, useOpenCommands } from "@/features/commands";
 
 function RecepcaoKpis() {
   const { data } = useOpenCommands();
@@ -48,11 +48,14 @@ function RecepcaoKpis() {
 export default function RecepcaoPage() {
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Recepção</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Acompanhe comandas abertas e fluxo do atendimento.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Recepção</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Acompanhe comandas abertas e fluxo do atendimento.
+          </p>
+        </div>
+        <NewCommandDialog />
       </header>
 
       <RecepcaoKpis />
