@@ -82,38 +82,38 @@ function CustomerRow({
         <DialogTrigger asChild>
           <button
             type="button"
-            className="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25 md:gap-4 md:px-6 md:py-4"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
               {getInitials(customer.name)}
             </span>
 
-            <div className="min-w-[160px] flex-1">
-              <p className="text-sm font-semibold">{customer.name}</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{customer.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
                 {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contato"}
               </p>
             </div>
 
-            <p className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+            <p className="hidden shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums sm:inline-flex">
               <CircleDollarSign className="size-4 text-muted-foreground" />
               {formatCurrency(customer.total_spent)}
             </p>
 
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {customer.total_appointments}{" "}
-              {customer.total_appointments === 1 ? "atendimento" : "atendimentos"}
+              {customer.total_appointments === 1 ? "atend." : "atend."}
             </span>
 
             {customer.last_appointment && (
-              <p className="text-xs text-muted-foreground">
+              <p className="hidden shrink-0 text-xs text-muted-foreground md:block">
                 Último: {formatDate(customer.last_appointment)}
               </p>
             )}
           </button>
         </DialogTrigger>
 
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-full sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Detalhes do cliente</DialogTitle>
             <DialogDescription>
@@ -167,7 +167,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 px-6 py-5">
+      <div className="flex flex-col gap-3 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6 md:py-5">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold">Clientes</h2>
           {data && (
@@ -178,11 +178,11 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
         </div>
         <div className="flex items-center gap-3">
           <NewCustomerDialog />
-          <div className="relative w-full max-w-xs">
+          <div className="relative flex-1 sm:flex-none sm:w-64">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Buscar por nome, e-mail ou telefone..."
-              className="pl-9"
+              className="w-full pl-9"
               value={search}
               onChange={(event) => handleSearchChange(event.target.value)}
             />
@@ -191,7 +191,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
       </div>
 
       {isLoading ? (
-        <ul className="divide-y divide-border/60 px-6">
+        <ul className="divide-y divide-border/60 px-4 md:px-6">
           {[0, 1, 2].map((item) => (
             <li key={item} className="py-4">
               <Skeleton className="h-16 rounded-xl" />
@@ -199,7 +199,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
           ))}
         </ul>
       ) : isError ? (
-        <div className="px-6 py-8 text-center">
+        <div className="px-4 py-8 text-center md:px-6">
           <p className="text-sm text-destructive">Erro ao carregar clientes.</p>
           <button
             type="button"
@@ -210,7 +210,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
           </button>
         </div>
       ) : !data || data.customers.length === 0 ? (
-        <div className="mx-6 my-6 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border/50 bg-muted/20 py-10 text-muted-foreground">
+        <div className="mx-4 my-6 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border/50 bg-muted/20 py-10 text-muted-foreground md:mx-6">
           <span className="flex size-10 items-center justify-center rounded-full bg-muted">
             <Users className="size-5" />
           </span>
@@ -227,7 +227,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
           </ul>
 
           {data.pages > 1 && (
-            <div className="flex items-center justify-between border-t border-border/60 px-6 py-4">
+            <div className="flex items-center justify-between border-t border-border/60 px-4 py-4 md:px-6">
               <button
                 type="button"
                 disabled={page <= 1}

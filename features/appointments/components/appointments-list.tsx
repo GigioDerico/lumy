@@ -70,34 +70,38 @@ function AppointmentRow({
         <DialogTrigger asChild>
           <button
             type="button"
-            className="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25 md:gap-4 md:px-6 md:py-4"
             aria-label={`Abrir detalhes do agendamento de ${appointment.customer.name}`}
           >
-            <p className="inline-flex min-w-[72px] items-center gap-2 text-sm font-semibold text-primary">
+            <p className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary">
               <Clock className="size-4" />
               {formatTime(appointment.start_time)}
             </p>
-            <div className="min-w-[160px]">
-              <p className="text-sm font-semibold">{appointment.customer.name}</p>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{appointment.customer.name}</p>
               {appointment.customer.phone && (
-                <p className="text-xs text-muted-foreground">{appointment.customer.phone}</p>
+                <p className="truncate text-xs text-muted-foreground">{appointment.customer.phone}</p>
               )}
             </div>
-            <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+
+            <p className="hidden shrink-0 items-center gap-1.5 text-sm text-muted-foreground sm:inline-flex">
               <Scissors className="size-4 text-muted-foreground" />
               {appointment.service.name}
             </p>
-            <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+
+            <p className="hidden shrink-0 items-center gap-1.5 text-sm text-muted-foreground md:inline-flex">
               <UserCircle className="size-4 text-muted-foreground" />
               {appointment.employee.name}
             </p>
-            <div className="ml-auto flex min-w-[130px] flex-col items-end gap-2">
-              <span className={statusBadgeClass[appointment.status]}>{appointment.status}</span>
-            </div>
+
+            <span className={`shrink-0 ${statusBadgeClass[appointment.status]}`}>
+              {appointment.status}
+            </span>
           </button>
         </DialogTrigger>
 
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-full sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Detalhes do agendamento</DialogTitle>
             <DialogDescription>
@@ -139,7 +143,7 @@ export function AppointmentsList({ filters, viewerRole }: AppointmentsListProps)
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
-      <div className="flex items-center justify-between border-b border-border/60 px-6 py-5">
+      <div className="flex items-center justify-between border-b border-border/60 px-4 py-4 md:px-6 md:py-5">
         <h2 className="text-lg font-semibold">Próximos horários</h2>
         <button
           type="button"
@@ -150,7 +154,7 @@ export function AppointmentsList({ filters, viewerRole }: AppointmentsListProps)
       </div>
 
       {isLoading ? (
-        <ul className="divide-y divide-border/60 px-6">
+        <ul className="divide-y divide-border/60 px-4 md:px-6">
           {[0, 1, 2].map((item) => (
             <li key={item} className="py-4">
               <Skeleton className="h-16 rounded-xl" />
@@ -158,7 +162,7 @@ export function AppointmentsList({ filters, viewerRole }: AppointmentsListProps)
           ))}
         </ul>
       ) : isError ? (
-        <div className="px-6 py-8 text-center">
+        <div className="px-4 py-8 text-center md:px-6">
           <p className="text-sm text-destructive">Erro ao carregar agendamentos.</p>
           <button
             type="button"
@@ -169,7 +173,7 @@ export function AppointmentsList({ filters, viewerRole }: AppointmentsListProps)
           </button>
         </div>
       ) : !data || data.appointments.length === 0 ? (
-        <div className="mx-6 my-6 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border/50 bg-muted/20 py-10 text-muted-foreground">
+        <div className="mx-4 my-6 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border/50 bg-muted/20 py-10 text-muted-foreground md:mx-6">
           <span className="flex size-10 items-center justify-center rounded-full bg-muted">
             <Calendar className="size-5" />
           </span>

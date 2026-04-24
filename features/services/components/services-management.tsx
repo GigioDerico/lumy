@@ -103,36 +103,36 @@ function ServiceRow({ service, canEdit }: { service: ServiceItem; canEdit: boole
         <DialogTrigger asChild>
           <button
             type="button"
-            className="flex w-full flex-wrap items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25 md:px-5 md:py-4"
           >
-            <div className="min-w-[180px] flex-1">
-              <p className="text-sm font-semibold">{service.name}</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{service.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
                 {service.description || "Sem descrição"}
               </p>
             </div>
 
-            <p className="text-sm font-semibold tabular-nums">{formatCurrency(service.price)}</p>
-            <p className="text-xs text-muted-foreground">{service.duration_minutes} min</p>
-            <p className="text-xs text-muted-foreground">{service.commission_rate}% comissão</p>
+            <p className="shrink-0 text-sm font-semibold tabular-nums">{formatCurrency(service.price)}</p>
+            <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{service.duration_minutes} min</p>
+            <p className="hidden shrink-0 text-xs text-muted-foreground md:block">{service.commission_rate}% comissão</p>
 
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-              {service.category?.name ?? "Sem categoria"}
+            <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+              {service.category?.name ?? "Sem cat."}
             </span>
 
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+              className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                 service.active ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
               }`}
             >
               {service.active ? "Ativo" : "Inativo"}
             </span>
 
-            <p className="text-xs text-muted-foreground">{formatDate(service.created_at)}</p>
+            <p className="hidden shrink-0 text-xs text-muted-foreground md:block">{formatDate(service.created_at)}</p>
           </button>
         </DialogTrigger>
 
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-full sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Detalhes do serviço</DialogTitle>
             <DialogDescription>
@@ -295,8 +295,8 @@ export function ServicesManagement({ viewerRole }: ServicesManagementProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="grid gap-6 lg:grid-cols-2">
-        <article className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
+      <section className="grid gap-4 md:gap-6 lg:grid-cols-2">
+        <article className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm md:p-6">
           <header className="mb-4">
             <h2 className="inline-flex items-center gap-2 text-lg font-semibold">
               <Tags className="size-4" />
@@ -351,7 +351,7 @@ export function ServicesManagement({ viewerRole }: ServicesManagementProps) {
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
+        <article className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm md:p-6">
           <header className="mb-4">
             <h2 className="inline-flex items-center gap-2 text-lg font-semibold">
               <Scissors className="size-4" />
@@ -473,13 +473,13 @@ export function ServicesManagement({ viewerRole }: ServicesManagementProps) {
       </section>
 
       <section className="rounded-2xl border border-border/60 bg-card shadow-sm">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
+        <header className="flex flex-col gap-3 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-5">
           <div>
             <h2 className="text-lg font-semibold">Serviços cadastrados</h2>
             <p className="text-xs text-muted-foreground">{servicesQuery.data?.total ?? 0} serviço(s)</p>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:w-auto">
             <Input
               value={search}
               onChange={(event) => {

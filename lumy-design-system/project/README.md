@@ -28,6 +28,7 @@ The actual product surface we recreate is the **Lumy salon-management web app** 
 |---|---|
 | `README.md` | This file — content fundamentals, visual foundations, iconography. |
 | `SKILL.md` | Cross-compatible agent-skill spec for generating Lumy-branded artifacts. |
+| `RESPONSIVIDADE.md` | Guia oficial de responsividade mobile-first para uso antes de cada nova funcao. |
 | `colors_and_type.css` | All color, type, spacing, radii, shadow tokens as CSS vars + semantic defaults. |
 | `fonts/` | Font licensing notes. Inter is loaded from Google Fonts CDN. |
 | `assets/` | Logo marks, favicons, generic imagery placeholders. |
@@ -173,6 +174,21 @@ Lumy writes like a **helpful receptionist with business sense** — warm, direct
 - Sticky header (`h-16`, white bg, bottom border).
 - Main content sits on `bg-muted/30` (a subtle cream shift from the sidebar's pure white) with `p-8`.
 - Dashboards are vertical stacks of `rounded-2xl` sections separated by `gap-8`.
+
+## RESPONSIVIDADE (MANDATORY)
+
+Toda funcao nova deve seguir o guia em `RESPONSIVIDADE.md` antes de iniciar implementacao.
+
+Regras minimas obrigatorias:
+
+- Abordagem mobile-first (320px -> 768px -> 1024px+).
+- Menu lateral responsivo por breakpoint (drawer, colapsado, completo).
+- Tabelas viram cards em mobile.
+- Touch targets de pelo menos 44x44px.
+- Zero overflow horizontal.
+- Checklist de 10 itens preenchido antes de considerar a funcao pronta.
+
+Se qualquer item nao for atendido, a entrega nao deve ser fechada como concluida.
 
 ---
 

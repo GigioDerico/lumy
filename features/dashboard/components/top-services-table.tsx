@@ -14,7 +14,7 @@ export function TopServicesTable() {
   const { data, isLoading } = useDashboardMetrics();
 
   return (
-    <article className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
+    <article className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm md:p-6">
       <div className="mb-4">
         <p className="text-sm font-semibold">Serviços mais populares</p>
         <p className="text-xs text-muted-foreground">Top 10 por atendimentos</p>
@@ -30,31 +30,59 @@ export function TopServicesTable() {
           <p className="text-sm">Nenhum serviço registrado</p>
         </div>
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border/60 text-xs text-muted-foreground">
-              <th className="pb-2 text-left font-medium">Serviço</th>
-              <th className="pb-2 text-right font-medium">Atendimentos</th>
-              <th className="pb-2 text-right font-medium">Receita</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.top_services.map((service) => (
-              <tr
+        <>
+          {/* Mobile: cards */}
+          <ul className="space-y-2 md:hidden">
+            {data.top_services.map((service, index) => (
+              <li
                 key={service.id}
-                className="border-b border-border/60 last:border-0 hover:bg-muted/50"
+                className="flex items-center justify-between rounded-xl bg-muted/40 px-4 py-3"
               >
-                <td className="py-3 font-medium">{service.name}</td>
-                <td className="py-3 text-right tabular-nums text-muted-foreground">
-                  {service.count.toLocaleString("pt-BR")}
-                </td>
-                <td className="py-3 text-right tabular-nums">
-                  {formatCurrency(service.revenue)}
-                </td>
-              </tr>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {index + 1}
+                  </span>
+                  <p className="truncate text-sm font-medium">{service.name}</p>
+                </div>
+                <div className="ml-3 shrink-0 text-right">
+                  <p className="text-sm font-semibold tabular-nums">
+                    {formatCurrency(service.revenue)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {service.count.toLocaleString("pt-BR")} atend.
+                  </p>
+                </div>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ul>
+
+          {/* Tablet+: tabela */}
+          <table className="hidden w-full text-sm md:table">
+            <thead>
+              <tr className="border-b border-border/60 text-xs text-muted-foreground">
+                <th className="pb-2 text-left font-medium">Serviço</th>
+                <th className="pb-2 text-right font-medium">Atendimentos</th>
+                <th className="pb-2 text-right font-medium">Receita</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.top_services.map((service) => (
+                <tr
+                  key={service.id}
+                  className="border-b border-border/60 last:border-0 hover:bg-muted/50"
+                >
+                  <td className="py-3 font-medium">{service.name}</td>
+                  <td className="py-3 text-right tabular-nums text-muted-foreground">
+                    {service.count.toLocaleString("pt-BR")}
+                  </td>
+                  <td className="py-3 text-right tabular-nums">
+                    {formatCurrency(service.revenue)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </article>
   );

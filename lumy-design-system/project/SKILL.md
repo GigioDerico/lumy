@@ -22,6 +22,7 @@ If the user invokes this skill without any other guidance, ask them what they wa
 ## Files in this skill
 
 - `README.md` — content fundamentals, visual foundations, iconography
+- `RESPONSIVIDADE.md` — guia mobile-first obrigatorio antes de criar funcao nova
 - `colors_and_type.css` — drop-in tokens (colors, type, spacing, radii, shadows) + semantic defaults
 - `fonts/` — Inter notes (Google Fonts)
 - `assets/` — logo mark, lockup, favicon
@@ -31,3 +32,7 @@ If the user invokes this skill without any other guidance, ask them what they wa
 ## Using the kit
 
 For throwaway mocks, link `colors_and_type.css` + Lucide + Inter and you're 80% there. For a full product-looking screen, copy `ui_kits/app/styles.css` and the JSX primitives — the class names already match.
+
+## Mandatory pre-function gate
+
+Before starting any new function, consult `RESPONSIVIDADE.md` and validate the mandatory responsiveness checklist (mobile, tablet, desktop, touch target, no horizontal overflow, table/card behavior, performance).

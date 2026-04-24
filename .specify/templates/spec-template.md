@@ -100,6 +100,27 @@
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+## Responsiveness Checklist (Lumy) *(mandatory for any UI impact)*
+
+Reference: `lumy-design-system/project/RESPONSIVIDADE.md`
+
+<!--
+  ACTION REQUIRED:
+  - If this feature impacts UI, every item below must be answered.
+  - If this is API-only with zero UI impact, mark each item as "N/A (API-only)".
+-->
+
+- [ ] Mobile 320px considered and validated
+- [ ] Tablet 768px considered and validated
+- [ ] Desktop 1024px+ considered and validated
+- [ ] Navigation/menu remains accessible in all breakpoints
+- [ ] Touch targets are at least 44x44px where applicable
+- [ ] Text legibility in mobile is at least 14px
+- [ ] Table layouts degrade to cards in mobile when applicable
+- [ ] Images/perf strategy defined (optimization and lazy loading)
+- [ ] No horizontal overflow expected in primary flows
+- [ ] Input focus behavior/UX defined for mobile and desktop
+
 ## Success Criteria *(mandatory)*
 
 <!--

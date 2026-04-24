@@ -16,14 +16,11 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/features/customers";
 
-import { NewEmployeeDialog } from "./new-employee-dialog";
 import { EmployeeDetailsContent } from "./employee-details-content";
 import { useEmployees } from "../hooks/use-employees";
 import type { Employee } from "../types";
 
 const LIMIT = 20;
-
-type DashboardRole = "admin" | "professional" | "receptionist" | null;
 
 function getInitials(name: string): string {
   return name
@@ -77,34 +74,36 @@ function EmployeeRow({ employee, canEdit }: { employee: Employee; canEdit: boole
         <DialogTrigger asChild>
           <button
             type="button"
-            className="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/25 md:gap-4 md:px-6 md:py-4"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
               {getInitials(employee.name)}
             </span>
 
-            <div className="min-w-[170px] flex-1">
-              <p className="text-sm font-semibold">{employee.name}</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{employee.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
                 {[employee.email, employee.phone].filter(Boolean).join(" · ") || "Sem contato"}
               </p>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+            <span className="hidden shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums sm:inline-flex">
               <Users className="size-4 text-muted-foreground" />
-              {employee.total_services} {employee.total_services === 1 ? "serviço" : "serviços"}
+              {employee.total_services} {employee.total_services === 1 ? "serv." : "serv."}
             </span>
 
-            <p className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+            <p className="shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums inline-flex">
               <CircleDollarSign className="size-4 text-muted-foreground" />
               {formatCurrency(employee.total_commissions)}
             </p>
 
-            <p className="ml-auto text-xs text-muted-foreground">Desde {formatDate(employee.created_at)}</p>
+            <p className="hidden shrink-0 text-xs text-muted-foreground md:block">
+              Desde {formatDate(employee.created_at)}
+            </p>
           </button>
         </DialogTrigger>
 
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-full sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Detalhes do funcionário</DialogTitle>
             <DialogDescription>
@@ -134,11 +133,7 @@ function EmployeeRow({ employee, canEdit }: { employee: Employee; canEdit: boole
   );
 }
 
-type EmployeesListProps = {
-  viewerRole: DashboardRole;
-};
-
-export function EmployeesList({ viewerRole }: EmployeesListProps) {
+export function EmployeesList() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -150,8 +145,6 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
     search: debouncedSearch,
   });
 
-  const canEditEmployees = viewerRole === "admin";
-
   function handleSearchChange(value: string) {
     setSearch(value);
     setPage(1);
@@ -159,7 +152,7 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 px-6 py-5">
+      <div className="flex flex-col gap-3 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6 md:py-5">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold">Funcionários</h2>
           {data && (
@@ -169,13 +162,12 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
           )}
         </div>
 
-        <div className="flex w-full items-center gap-3 sm:w-auto">
-          <NewEmployeeDialog />
-          <div className="relative w-full max-w-xs">
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1 sm:flex-none sm:w-64">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Buscar por nome, e-mail ou telefone..."
-              className="pl-9"
+              className="w-full pl-9"
               value={search}
               onChange={(event) => handleSearchChange(event.target.value)}
             />
@@ -184,7 +176,7 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
       </div>
 
       {isLoading ? (
-        <ul className="divide-y divide-border/60 px-6">
+        <ul className="divide-y divide-border/60 px-4 md:px-6">
           {[0, 1, 2].map((item) => (
             <li key={item} className="py-4">
               <Skeleton className="h-16 rounded-xl" />
@@ -192,7 +184,7 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
           ))}
         </ul>
       ) : isError ? (
-        <div className="px-6 py-8 text-center">
+        <div className="px-4 py-8 text-center md:px-6">
           <p className="text-sm text-destructive">Erro ao carregar funcionários.</p>
           <button
             type="button"
@@ -203,7 +195,7 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
           </button>
         </div>
       ) : !data || data.employees.length === 0 ? (
-        <div className="mx-6 my-6 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border/50 bg-muted/20 py-10 text-muted-foreground">
+        <div className="mx-4 my-6 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border/50 bg-muted/20 py-10 text-muted-foreground md:mx-6">
           <span className="flex size-10 items-center justify-center rounded-full bg-muted">
             <Users className="size-5" />
           </span>
@@ -215,12 +207,12 @@ export function EmployeesList({ viewerRole }: EmployeesListProps) {
         <>
           <ul className="divide-y divide-border/60">
             {data.employees.map((employee) => (
-              <EmployeeRow key={employee.id} employee={employee} canEdit={canEditEmployees} />
+              <EmployeeRow key={employee.id} employee={employee} canEdit={false} />
             ))}
           </ul>
 
           {data.pages > 1 && (
-            <div className="flex items-center justify-between border-t border-border/60 px-6 py-4">
+            <div className="flex items-center justify-between border-t border-border/60 px-4 py-4 md:px-6">
               <button
                 type="button"
                 disabled={page <= 1}

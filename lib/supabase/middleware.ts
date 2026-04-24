@@ -33,6 +33,7 @@ const protectedRoutePrefixes = [
   "/finance",
   "/services",
   "/mobile",
+  "/usuarios",
 ];
 
 const authRoutes = new Set(["/login", "/register", "/forgot-password"]);

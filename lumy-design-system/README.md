@@ -20,3 +20,9 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 
 - `lumy-design-system/README.md` — this file
 - `lumy-design-system/project/` — the `Lumy Design System` project files (HTML prototypes, assets, components)
+
+## Mandatory pre-function check
+
+Before implementing any new function with UI impact, use:
+
+- `lumy-design-system/project/RESPONSIVIDADE.md`

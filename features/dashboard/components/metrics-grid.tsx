@@ -16,7 +16,7 @@ export function MetricsGrid() {
 
   if (isLoading) {
     return (
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-[120px] rounded-2xl" />
         ))}
@@ -64,7 +64,7 @@ export function MetricsGrid() {
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
       {cards.map((card) => (
         <KpiCard key={card.title} {...card} />
       ))}

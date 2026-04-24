@@ -4,6 +4,7 @@ import { CircleDollarSign, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { DetailPopupActions } from "@/components/shared/detail-popup-actions";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { hasDraftChanges, type DetailPopupMode } from "@/lib/detail-popup-edit-state";
@@ -82,13 +83,6 @@ export function EmployeeDetailsContent({
   useEffect(() => {
     onDirtyChange(isDirty);
   }, [isDirty, onDirtyChange]);
-
-  useEffect(() => {
-    setMode("view");
-    setDraft(getInitialDraft(employee));
-    setError(null);
-    onDirtyChange(false);
-  }, [employee, onDirtyChange]);
 
   function startEdit() {
     if (!canEdit) return;
@@ -223,16 +217,23 @@ export function EmployeeDetailsContent({
 
       {error && <p className="text-xs text-destructive">{error}</p>}
 
-      <DetailPopupActions
-        mode={mode}
-        canEdit={canEdit}
-        isSaving={updateEmployee.isPending}
-        onClose={onClose}
-        onEdit={startEdit}
-        onCancelEdit={cancelEdit}
-        onSave={save}
-        permissionMessage="Você não tem permissão para editar este funcionário."
-      />
+      {canEdit ? (
+        <DetailPopupActions
+          mode={mode}
+          canEdit={canEdit}
+          isSaving={updateEmployee.isPending}
+          onClose={onClose}
+          onEdit={startEdit}
+          onCancelEdit={cancelEdit}
+          onSave={save}
+        />
+      ) : (
+        <div className="flex justify-end pt-4">
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Fechar
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

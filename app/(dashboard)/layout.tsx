@@ -45,7 +45,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <DashboardShell userName={displayName} userRole={roleLabel}>
+    <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={profile?.role ?? null}>
       {children}
     </DashboardShell>
   );

@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Acesso à plataforma
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight">Entrar</h1>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Entrar</h1>
         <p className="text-sm text-muted-foreground">
           Use seu e-mail e senha para acessar o painel.
         </p>

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -40,6 +41,7 @@ type EditEmployeeDialogProps = {
     email: string | null;
     phone: string | null;
   };
+  trigger?: ReactNode;
 };
 
 function getDefaultValues(employee: EditEmployeeDialogProps["employee"]): FormValues {
@@ -66,7 +68,7 @@ function getUpdateEmployeeErrorMessage(errorCode?: string): string {
   }
 }
 
-export function EditEmployeeDialog({ employee }: EditEmployeeDialogProps) {
+export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProps) {
   const [open, setOpen] = useState(false);
   const { mutate, isPending } = useUpdateEmployee();
 
@@ -134,19 +136,21 @@ export function EditEmployeeDialog({ employee }: EditEmployeeDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          title="Editar"
-          aria-label="Editar"
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <Pencil className="size-4" />
-        </Button>
+        {trigger ?? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title="Editar"
+            aria-label="Editar"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <Pencil className="size-4" />
+          </Button>
+        )}
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-md font-sans border-border">
+      <DialogContent className="max-w-full sm:max-w-md font-sans border-border">
         <DialogHeader>
           <DialogTitle>Editar Funcionário</DialogTitle>
         </DialogHeader>

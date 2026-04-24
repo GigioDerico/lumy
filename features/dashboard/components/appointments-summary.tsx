@@ -27,7 +27,7 @@ export function AppointmentsSummary() {
   const { data, isLoading } = useDashboardMetrics();
 
   return (
-    <article className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
+    <article className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm md:p-6">
       <div className="mb-4 flex items-center gap-2">
         <Calendar className="size-4 text-muted-foreground" />
         <p className="text-sm font-semibold">Agendamentos de hoje</p>

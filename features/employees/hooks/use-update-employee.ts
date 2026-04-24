@@ -36,6 +36,7 @@ export function useUpdateEmployee() {
     mutationFn: updateEmployee,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["employees"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 }

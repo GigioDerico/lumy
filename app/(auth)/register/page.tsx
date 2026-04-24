@@ -14,7 +14,7 @@ export default function RegisterPage() {
         <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Crie sua conta
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight">Cadastro do salão</h1>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Cadastro do salão</h1>
         <p className="text-sm text-muted-foreground">
           Preencha seus dados e comece a operar sua unidade no Lumy.
         </p>

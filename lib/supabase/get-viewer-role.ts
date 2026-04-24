@@ -4,6 +4,7 @@ export type ViewerRole = "admin" | "professional" | "receptionist" | null;
 
 type ProfileRow = {
   role: "admin" | "professional" | "receptionist";
+  is_active: boolean;
 };
 
 export async function getViewerRole(): Promise<ViewerRole> {
@@ -18,9 +19,13 @@ export async function getViewerRole(): Promise<ViewerRole> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, is_active")
     .eq("user_id", user.id)
     .maybeSingle<ProfileRow>();
 
-  return profile?.role ?? null;
+  if (!profile?.is_active) {
+    return null;
+  }
+
+  return profile.role;
 }

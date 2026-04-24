@@ -36,6 +36,7 @@
 - [ ] **Qualidade**: Sem `any` implícito? Formulários usam react-hook-form + zod? Dinheiro em centavos inteiros? Datas em UTC?
 - [ ] **Segurança**: Chaves de API fora do client bundle? Mutações financeiras têm log de auditoria?
 - [ ] **Segmentação**: Feature está em `src/features/{nome}`? Imports cruzados passam por `index.ts`?
+- [ ] **Responsividade**: Guia `lumy-design-system/project/RESPONSIVIDADE.md` aplicado? Breakpoints 320/768/1024 validados?
 
 ## Project Structure
 
