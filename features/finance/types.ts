@@ -61,3 +61,31 @@ export interface CommissionsSummaryQuery {
   to?: string; // YYYY-MM-DD
   period?: CommissionsSummaryPeriodType;
 }
+
+export interface CashFlowByPaymentMethod {
+  entrada: number; // em reais
+  saida: number; // em reais
+  saldo: number; // em reais
+}
+
+export interface CashFlowTodayResponse {
+  date: string; // YYYY-MM-DD
+  entradas: {
+    dinheiro: number; // em reais
+    pix: number; // em reais
+    cartao: number; // em reais
+    total: number; // em reais
+  };
+  saidas: {
+    vales_pagos: number; // em reais
+    despesas: number; // em reais
+    total: number; // em reais
+  };
+  lucro_liquido: number; // em reais
+  por_forma_pagamento: {
+    dinheiro: CashFlowByPaymentMethod;
+    pix: CashFlowByPaymentMethod;
+    cartao: CashFlowByPaymentMethod;
+  };
+  timestamp: string; // ISO 8601 UTC
+}
