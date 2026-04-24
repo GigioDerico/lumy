@@ -85,6 +85,35 @@ export interface AddServiceResponse {
   comanda_updated: ComandaUpdated;
 }
 
+export type PaymentMethod = "Dinheiro" | "PIX" | "Cartão";
+
+export interface PaymentEntry {
+  method: PaymentMethod;
+  amount: number; // em reais
+}
+
+export interface CloseCommandPayload {
+  payments: PaymentEntry[];
+}
+
+export interface CloseCommandReceipt {
+  number: string;
+  total: number; // em reais
+  items: number;
+  timestamp: string; // ISO 8601 UTC
+  payments: PaymentEntry[];
+}
+
+export interface CloseCommandResponse {
+  id: string;
+  customer_id: string | null;
+  total_amount: number; // em reais
+  payments: PaymentEntry[];
+  is_paid: true;
+  closed_at: string; // ISO 8601 UTC
+  receipt: CloseCommandReceipt;
+}
+
 export interface StaffServiceItem {
   id: string;
   comanda_id: string;
