@@ -114,6 +114,22 @@ export interface CloseCommandResponse {
   receipt: CloseCommandReceipt;
 }
 
+export interface RegisterPaymentPayload {
+  comanda_id: number;
+  payment_method: PaymentMethod;
+  amount: number; // em reais
+  reference?: string;
+}
+
+export interface RegisterPaymentResponse {
+  id: number;
+  comanda_id: number;
+  payment_method: PaymentMethod;
+  amount: number; // em reais
+  paid_at: string; // ISO 8601 UTC
+  recorded_by: string;
+}
+
 export interface StaffServiceItem {
   id: string;
   comanda_id: string;

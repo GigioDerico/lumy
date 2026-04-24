@@ -5,6 +5,7 @@ export { useOpenCommand } from "./hooks/use-open-command";
 export { useAddService } from "./hooks/use-add-service";
 export { useCommandDetails } from "./hooks/use-command-details";
 export { useCloseCommand } from "./hooks/use-close-command";
+export { useRegisterPayment } from "./hooks/use-register-payment";
 export { useStaffServicesToday } from "./hooks/use-staff-services-today";
 export type {
   OpenCommandPayload,
@@ -25,6 +26,8 @@ export type {
   CloseCommandPayload,
   CloseCommandReceipt,
   CloseCommandResponse,
+  RegisterPaymentPayload,
+  RegisterPaymentResponse,
   StaffServiceItem,
   StaffServicesTodayResponse,
 } from "./types";
