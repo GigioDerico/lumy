@@ -147,3 +147,34 @@ export interface StaffServicesTodayResponse {
   total_services: number;
   total_value: number; // em reais
 }
+
+export interface CashOpenSummary {
+  amount: number; // em reais
+  opened_by: string;
+  opened_at: string; // ISO 8601 UTC
+}
+
+export interface CashierPaymentSummary {
+  dinheiro: number; // em reais
+  pix: number; // em reais
+  cartao: number; // em reais
+  total: number; // em reais
+  transactions_count: number;
+}
+
+export interface CashierExpensesSummary {
+  vales_paid: number; // em reais
+  other_expenses: number; // em reais
+  total_expenses: number; // em reais
+}
+
+export interface CashierSummaryTodayResponse {
+  date: string; // YYYY-MM-DD
+  cash_open: CashOpenSummary | null;
+  summary: CashierPaymentSummary;
+  expenses: CashierExpensesSummary;
+  expected_total: number; // em reais
+  actual_total: number; // em reais
+  difference: number; // em reais
+  closed: boolean;
+}
