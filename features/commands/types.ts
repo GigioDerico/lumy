@@ -12,6 +12,40 @@ export interface OpenCommand {
   items_count: number;
 }
 
+export interface CommandDetailsCustomer {
+  name: string;
+  phone: string | null;
+  email: string | null;
+}
+
+export interface CommandDetailsService {
+  id: string;
+  name: string;
+}
+
+export interface CommandDetailsEmployee {
+  id: string;
+  name: string;
+}
+
+export interface CommandDetailsItem {
+  id: string;
+  service: CommandDetailsService;
+  employee: CommandDetailsEmployee | null;
+  price: number; // em reais
+  quantity: number;
+}
+
+export interface CommandDetailsResponse {
+  id: string;
+  customer_id: string | null;
+  customer: CommandDetailsCustomer | null;
+  open_time: string; // ISO 8601 UTC
+  total_amount: number; // em reais
+  items: CommandDetailsItem[];
+  is_paid: boolean;
+}
+
 export interface OpenCommandsResponse {
   count: number;
   open_commands: OpenCommand[];
