@@ -1,4 +1,5 @@
 export type CommissionPeriodType = "day" | "week" | "month";
+export type CommissionsSummaryPeriodType = "day" | "week" | "month" | "all";
 
 export interface CommissionPeriod {
   from: string; // YYYY-MM-DD
@@ -33,4 +34,30 @@ export interface EmployeeCommissionsQuery {
   from?: string; // YYYY-MM-DD
   to?: string; // YYYY-MM-DD
   period?: CommissionPeriodType;
+}
+
+export interface CommissionSummaryItem {
+  employee_id: number;
+  employee_name: string;
+  total_commission: number; // em reais
+  services_count: number;
+  advances: number; // em reais
+  net_due: number; // em reais
+  paid: boolean;
+}
+
+export interface CommissionsSummaryResponse {
+  period: CommissionsSummaryPeriodType;
+  from: string; // YYYY-MM-DD
+  to: string; // YYYY-MM-DD
+  commissions: CommissionSummaryItem[];
+  total_commissions: number; // em reais
+  total_paid: number; // em reais
+  total_pending: number; // em reais
+}
+
+export interface CommissionsSummaryQuery {
+  from?: string; // YYYY-MM-DD
+  to?: string; // YYYY-MM-DD
+  period?: CommissionsSummaryPeriodType;
 }
