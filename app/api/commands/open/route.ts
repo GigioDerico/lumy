@@ -19,7 +19,7 @@ type RawRow = {
   open_time: string;
   total_amount: number;
   customers: { id: string; name: string; phone: string | null } | null;
-  cashier_ticket_items: { id: string }[];
+  cashier_ticket_items: { id: string; deleted_at: string | null }[];
 };
 
 type OpenCommandTicketRow = {
@@ -82,7 +82,7 @@ export async function GET() {
         open_time,
         total_amount,
         customers!customer_id ( id, name, phone ),
-        cashier_ticket_items!cashier_ticket_id ( id )
+        cashier_ticket_items!cashier_ticket_id ( id, deleted_at )
       `
       )
       .eq("salon_id", auth.profile.salon_id)
@@ -97,7 +97,7 @@ export async function GET() {
       open_time: row.open_time,
       total_amount: row.total_amount / 100,
       customer: row.customers ?? null,
-      items_count: row.cashier_ticket_items.length,
+      items_count: row.cashier_ticket_items.filter((item) => item.deleted_at === null).length,
     }));
 
     const response: OpenCommandsResponse = {
