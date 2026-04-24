@@ -28,6 +28,7 @@ export async function createUser(
   }
 
   const { name, email, role } = parsed.data;
+  const phone = parsed.data.phone || undefined;
 
   const supabase = await createServerClient();
   const {
@@ -109,6 +110,7 @@ export async function createUser(
     user_id: inviteData.user.id,
     salon_id: salonId,
     name,
+    phone: phone ?? null,
     role,
     is_active: true,
   });
@@ -123,13 +125,14 @@ export async function createUser(
     const employeeMutation = employeeToLink
       ? serviceRole
           .from("employees")
-          .update({ user_id: inviteData.user.id, name })
+          .update({ user_id: inviteData.user.id, name, phone: phone ?? null })
           .eq("id", employeeToLink.id)
       : serviceRole.from("employees").insert({
           user_id: inviteData.user.id,
           salon_id: salonId,
           name,
           email,
+          phone: phone ?? null,
         });
 
     const { error: employeeError } = await employeeMutation;

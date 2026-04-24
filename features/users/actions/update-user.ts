@@ -37,10 +37,16 @@ export async function updateUser(
 
   const { data: targetProfile } = await serviceRole
     .from("profiles")
-    .select("user_id, role, is_active")
+    .select("user_id, role, is_active, name, phone")
     .eq("salon_id", salonId)
     .eq("public_id", publicId)
-    .maybeSingle<{ user_id: string; role: string; is_active: boolean }>();
+    .maybeSingle<{
+      user_id: string;
+      role: string;
+      is_active: boolean;
+      name: string;
+      phone: string | null;
+    }>();
 
   if (!targetProfile) {
     return { success: false, error: "USER_NOT_FOUND" };
@@ -66,18 +72,63 @@ export async function updateUser(
   }
 
   const updatePayload: Record<string, unknown> = {};
+  if (parsed.data.name !== undefined) updatePayload.name = parsed.data.name;
+  if (parsed.data.phone !== undefined) updatePayload.phone = parsed.data.phone || null;
   if (parsed.data.role !== undefined) updatePayload.role = parsed.data.role;
   if (parsed.data.is_active !== undefined) updatePayload.is_active = parsed.data.is_active;
 
-  const { error: updateError } = await serviceRole
-    .from("profiles")
-    .update(updatePayload)
-    .eq("salon_id", salonId)
-    .eq("public_id", publicId);
+  if (parsed.data.email !== undefined) {
+    const { error: authUpdateError } = await serviceRole.auth.admin.updateUserById(
+      targetProfile.user_id,
+      { email: parsed.data.email }
+    );
+
+    if (authUpdateError) {
+      const message = authUpdateError.message.toLowerCase();
+      if (message.includes("already") || message.includes("exists")) {
+        return { success: false, error: "EMAIL_ALREADY_EXISTS" };
+      }
+
+      console.error("Failed to update auth user email", authUpdateError);
+      return { success: false, error: "SERVER_ERROR" };
+    }
+  }
+
+  const { error: updateError } =
+    Object.keys(updatePayload).length > 0
+      ? await serviceRole
+          .from("profiles")
+          .update(updatePayload)
+          .eq("salon_id", salonId)
+          .eq("public_id", publicId)
+      : { error: null };
 
   if (updateError) {
     console.error("Failed to update user profile", updateError);
     return { success: false, error: "SERVER_ERROR" };
+  }
+
+  if (
+    parsed.data.name !== undefined ||
+    parsed.data.email !== undefined ||
+    parsed.data.phone !== undefined
+  ) {
+    const employeePayload: Record<string, string | null> = {};
+    if (parsed.data.name !== undefined) employeePayload.name = parsed.data.name;
+    if (parsed.data.email !== undefined) employeePayload.email = parsed.data.email;
+    if (parsed.data.phone !== undefined) employeePayload.phone = parsed.data.phone || null;
+
+    const { error: employeeUpdateError } = await serviceRole
+      .from("employees")
+      .update(employeePayload)
+      .eq("salon_id", salonId)
+      .eq("user_id", targetProfile.user_id)
+      .is("deleted_at", null);
+
+    if (employeeUpdateError) {
+      console.error("Failed to sync employee user data", employeeUpdateError);
+      return { success: false, error: "SERVER_ERROR" };
+    }
   }
 
   // Immediately invalidate sessions when deactivating

@@ -40,7 +40,7 @@ export function CreateUserDialog() {
 
   const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(CreateUserSchema),
-    defaultValues: { name: "", email: "", role: "professional" },
+    defaultValues: { name: "", email: "", phone: "", role: "professional" },
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -130,6 +130,21 @@ export function CreateUserDialog() {
             </select>
             {form.formState.errors.role && (
               <p className="text-xs text-destructive">{form.formState.errors.role.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="invite-phone" className="text-sm font-medium">
+              Telefone
+            </label>
+            <Input
+              id="invite-phone"
+              placeholder="(11) 99999-8888"
+              autoComplete="tel"
+              {...form.register("phone")}
+            />
+            {form.formState.errors.phone && (
+              <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
             )}
           </div>
 

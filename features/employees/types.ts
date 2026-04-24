@@ -3,6 +3,9 @@ export interface Employee {
   name: string;
   email: string | null;
   phone: string | null;
+  role?: "admin" | "professional" | "receptionist";
+  is_active?: boolean;
+  invite_pending?: boolean;
   total_services: number;
   total_commissions: number;
   created_at: string;

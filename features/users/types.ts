@@ -4,6 +4,7 @@ export type UserProfile = {
   id: number;
   name: string;
   email: string;
+  phone: string | null;
   role: UserRole;
   is_active: boolean;
   invite_pending: boolean;
@@ -23,10 +24,14 @@ export type UsersResponse = {
 export type CreateUserInput = {
   name: string;
   email: string;
+  phone?: string;
   role: UserRole;
 };
 
 export type UpdateUserInput = {
+  name?: string;
+  email?: string;
+  phone?: string | null;
   role?: UserRole;
   is_active?: boolean;
 };
@@ -41,6 +46,8 @@ export type CreateUserError =
 export type UpdateUserError =
   | "USER_NOT_FOUND"
   | "LAST_ADMIN_PROTECTED"
+  | "EMAIL_ALREADY_EXISTS"
+  | "VALIDATION_ERROR"
   | "UNAUTHORIZED"
   | "SERVER_ERROR";
 

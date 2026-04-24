@@ -22,6 +22,14 @@ import { useInvalidateUsers } from "../hooks/use-users";
 import type { UserProfile } from "../types";
 
 const EditUserSchema = z.object({
+  name: z.string().trim().min(3, "Nome deve ter ao menos 3 caracteres.").max(255),
+  email: z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(255),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "Informe um telefone válido.")
+    .optional()
+    .or(z.literal("")),
   role: z.enum(["admin", "professional", "receptionist"]),
   is_active: z.boolean(),
 });
@@ -36,6 +44,8 @@ const roleLabels: Record<string, string> = {
 
 const updateUserErrorMessages: Record<string, string> = {
   LAST_ADMIN_PROTECTED: "Não é possível rebaixar ou desativar o último administrador do studio.",
+  EMAIL_ALREADY_EXISTS: "Este e-mail já está cadastrado.",
+  VALIDATION_ERROR: "Revise os dados e tente novamente.",
   USER_NOT_FOUND: "Usuário não encontrado.",
   UNAUTHORIZED: "Você não tem permissão para editar usuários.",
   SERVER_ERROR: "Erro interno. Tente novamente.",
@@ -62,7 +72,13 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
 
   const form = useForm<EditUserFormValues>({
     resolver: zodResolver(EditUserSchema),
-    defaultValues: { role: user.role, is_active: user.is_active },
+    defaultValues: {
+      name: user.name,
+      email: user.email,
+      phone: user.phone ?? "",
+      role: user.role,
+      is_active: user.is_active,
+    },
   });
 
   const isDeactivating = user.is_active && !isActiveValue;
@@ -75,7 +91,16 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
 
     form.clearErrors("root");
 
-    const input: { role?: EditUserFormValues["role"]; is_active?: boolean } = {};
+    const input: {
+      name?: string;
+      email?: string;
+      phone?: string | null;
+      role?: EditUserFormValues["role"];
+      is_active?: boolean;
+    } = {};
+    if (values.name !== user.name) input.name = values.name;
+    if (values.email !== user.email) input.email = values.email;
+    if ((values.phone || null) !== user.phone) input.phone = values.phone || null;
     if (values.role !== user.role) input.role = values.role;
     if (values.is_active !== user.is_active) input.is_active = values.is_active;
 
@@ -126,7 +151,13 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
       open={open}
       onOpenChange={(next) => {
         if (!next) {
-          form.reset({ role: user.role, is_active: user.is_active });
+          form.reset({
+            name: user.name,
+            email: user.email,
+            phone: user.phone ?? "",
+            role: user.role,
+            is_active: user.is_active,
+          });
           setConfirmDeactivate(false);
           setPasswordResetSent(false);
           setIsActiveValue(user.is_active);
@@ -141,6 +172,53 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <div className="space-y-2">
+            <label htmlFor="edit-user-name" className="text-sm font-medium">
+              Nome
+            </label>
+            <input
+              id="edit-user-name"
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+              autoComplete="name"
+              {...form.register("name")}
+            />
+            {form.formState.errors.name ? (
+              <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="edit-user-email" className="text-sm font-medium">
+              E-mail
+            </label>
+            <input
+              id="edit-user-email"
+              type="email"
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+              autoComplete="email"
+              {...form.register("email")}
+            />
+            {form.formState.errors.email ? (
+              <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="edit-user-phone" className="text-sm font-medium">
+              Telefone
+            </label>
+            <input
+              id="edit-user-phone"
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+              autoComplete="tel"
+              placeholder="(11) 99999-8888"
+              {...form.register("phone")}
+            />
+            {form.formState.errors.phone ? (
+              <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
+            ) : null}
+          </div>
+
           <div className="space-y-2">
             <label htmlFor="edit-role" className="text-sm font-medium">
               Função
@@ -247,7 +325,13 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
               type="button"
               variant="outline"
               onClick={() => {
-                form.reset({ role: user.role, is_active: user.is_active });
+                form.reset({
+                  name: user.name,
+                  email: user.email,
+                  phone: user.phone ?? "",
+                  role: user.role,
+                  is_active: user.is_active,
+                });
                 setConfirmDeactivate(false);
                 setIsActiveValue(user.is_active);
                 onOpenChange(false);

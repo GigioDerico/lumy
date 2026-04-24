@@ -22,6 +22,12 @@ import type { Employee } from "../types";
 
 const LIMIT = 20;
 
+const roleLabels = {
+  admin: "Administrador",
+  professional: "Profissional",
+  receptionist: "Recepcionista",
+} as const;
+
 function getInitials(name: string): string {
   return name
     .split(" ")
@@ -81,7 +87,24 @@ function EmployeeRow({ employee, canEdit }: { employee: Employee; canEdit: boole
             </span>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{employee.name}</p>
+              <div className="flex items-center gap-2">
+                <p className="truncate text-sm font-semibold">{employee.name}</p>
+                {employee.role ? (
+                  <span className="hidden shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary sm:inline-flex">
+                    {roleLabels[employee.role]}
+                  </span>
+                ) : null}
+                {employee.is_active === false ? (
+                  <span className="shrink-0 rounded-full bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
+                    Inativo
+                  </span>
+                ) : null}
+                {employee.invite_pending ? (
+                  <span className="hidden shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground sm:inline-flex">
+                    Convite pendente
+                  </span>
+                ) : null}
+              </div>
               <p className="truncate text-xs text-muted-foreground">
                 {[employee.email, employee.phone].filter(Boolean).join(" · ") || "Sem contato"}
               </p>

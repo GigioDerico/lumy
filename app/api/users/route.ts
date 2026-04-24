@@ -6,6 +6,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 type ProfileRow = {
   public_id: number;
   name: string;
+  phone: string | null;
   role: "admin" | "professional" | "receptionist";
   is_active: boolean;
   user_id: string;
@@ -44,7 +45,7 @@ export async function GET() {
 
   const { data: profiles, error: profilesError } = await serviceRole
     .from("profiles")
-    .select("public_id, name, role, is_active, user_id, created_at")
+    .select("public_id, name, phone, role, is_active, user_id, created_at")
     .eq("salon_id", viewerProfile.salon_id)
     .order("created_at", { ascending: true })
     .returns<ProfileRow[]>();
@@ -87,6 +88,7 @@ export async function GET() {
       id: profile.public_id,
       name: profile.name,
       email: authUser?.email ?? "",
+      phone: employee?.phone ?? profile.phone ?? null,
       role: profile.role,
       is_active: profile.is_active,
       invite_pending: authUser?.last_sign_in_at == null,

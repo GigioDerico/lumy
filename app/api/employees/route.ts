@@ -66,6 +66,23 @@ type CreatedEmployeeRow = {
   created_at: string;
 };
 
+type UserProfileRow = {
+  public_id: number;
+  name: string;
+  phone: string | null;
+  role: "admin" | "professional" | "receptionist";
+  is_active: boolean;
+  user_id: string;
+  created_at: string;
+};
+
+type LinkedEmployeeRow = {
+  public_id: number;
+  user_id: string;
+  email: string | null;
+  phone: string | null;
+};
+
 export async function POST(request: NextRequest) {
   const supabase = await createServerClient();
   const {
@@ -234,27 +251,81 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { data, error: rpcError } = await adminClient.rpc("get_employees_list", {
+    const { data: users, error: usersError } = await adminClient
+      .from("profiles")
+      .select("public_id, name, phone, role, is_active, user_id, created_at")
+      .eq("salon_id", profile.salon_id)
+      .order("created_at", { ascending: false })
+      .returns<UserProfileRow[]>();
+
+    if (usersError) throw usersError;
+
+    const userIds = (users ?? []).map((row) => row.user_id);
+    const { data: linkedEmployees, error: linkedEmployeesError } = userIds.length
+      ? await adminClient
+          .from("employees")
+          .select("public_id, user_id, email, phone")
+          .eq("salon_id", profile.salon_id)
+          .in("user_id", userIds)
+          .is("deleted_at", null)
+          .returns<LinkedEmployeeRow[]>()
+      : { data: [], error: null };
+
+    if (linkedEmployeesError) throw linkedEmployeesError;
+
+    const { data: rawEmployeeStats, error: rpcError } = await adminClient.rpc("get_employees_list", {
       p_salon_id: profile.salon_id,
-      p_search: search,
-      p_limit: limit,
-      p_offset: (page - 1) * limit,
+      p_search: "",
+      p_limit: 1000,
+      p_offset: 0,
     });
 
     if (rpcError) throw rpcError;
 
-    const result = data as unknown as RpcResult;
-    const total = Number(result.total_count);
+    const employeeByUserId = new Map(
+      (linkedEmployees ?? []).map((employee) => [employee.user_id, employee])
+    );
+    const statsResult = rawEmployeeStats as unknown as RpcResult;
+    const statsByEmployeePublicId = new Map(
+      (statsResult.employees ?? []).map((row) => [Number(row.id), row])
+    );
 
-    const employees: Employee[] = (result.employees ?? []).map((row) => ({
-      id: Number(row.id),
-      name: row.name,
-      email: row.email ?? null,
-      phone: row.phone ?? null,
-      total_services: Number(row.total_services),
-      total_commissions: Number(row.total_commissions) / 100,
-      created_at: row.created_at,
-    }));
+    const authUsers = await adminClient.auth.admin.listUsers({ perPage: 1000 });
+    const authUserById = new Map((authUsers.data?.users ?? []).map((authUser) => [authUser.id, authUser]));
+
+    const normalizedSearch = search.trim().toLowerCase();
+    const allEmployees: Employee[] = (users ?? [])
+      .map((row) => {
+        const linkedEmployee = employeeByUserId.get(row.user_id);
+        const stats = linkedEmployee
+          ? statsByEmployeePublicId.get(Number(linkedEmployee.public_id))
+          : undefined;
+        const authUser = authUserById.get(row.user_id);
+        const email = linkedEmployee?.email ?? authUser?.email ?? null;
+        const phone = linkedEmployee?.phone ?? row.phone ?? null;
+
+        return {
+          id: Number(linkedEmployee?.public_id ?? row.public_id),
+          name: row.name,
+          email,
+          phone,
+          role: row.role,
+          is_active: row.is_active,
+          invite_pending: authUser?.last_sign_in_at == null,
+          total_services: Number(stats?.total_services ?? 0),
+          total_commissions: Number(stats?.total_commissions ?? 0) / 100,
+          created_at: row.created_at,
+        };
+      })
+      .filter((row) => {
+        if (!normalizedSearch) return true;
+        return [row.name, row.email, row.phone]
+          .filter(Boolean)
+          .some((value) => value?.toLowerCase().includes(normalizedSearch));
+      });
+
+    const total = allEmployees.length;
+    const employees = allEmployees.slice((page - 1) * limit, page * limit);
 
     const response: EmployeesResponse = {
       page,
