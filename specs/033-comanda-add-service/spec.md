@@ -60,7 +60,7 @@ O profissional pode informar um preço diferente do preço padrão do serviço (
 - **FR-006**: O sistema DEVE atualizar o total da comanda de forma atômica para suportar lançamentos simultâneos.
 - **FR-007**: O sistema DEVE retornar 201 com os dados do item criado e o estado atualizado da comanda (id, total e contagem de itens).
 - **FR-008**: O sistema DEVE rejeitar `price` negativo com 400 `validation_error`.
-- **FR-009**: O sistema DEVE registrar automaticamente o profissional autenticado como responsável pelo item lançado.
+- **FR-009**: O sistema DEVE registrar o profissional responsável pelo item lançado; para `professional`, usar o funcionário vinculado à sessão; para `admin`/`receptionist`, exigir `employee_public_id`.
 - **FR-010**: Somente usuários com papel `admin`, `receptionist` ou `professional` PODEM lançar serviços e criar novas comandas automaticamente — todos os papéis têm o mesmo escopo de criação.
 
 ### Key Entities
@@ -87,7 +87,7 @@ O profissional pode informar um preço diferente do preço padrão do serviço (
 
 ## Assumptions
 
-- O profissional responsável pelo item é extraído automaticamente da sessão autenticada, não informado pelo cliente da API.
+- O profissional responsável pelo item é extraído automaticamente da sessão autenticada quando o usuário é `professional`; lançamentos feitos por `admin`/`receptionist` informam `employee_public_id`.
 - Se houver múltiplas comandas abertas para o mesmo cliente, a mais recente (maior data de abertura) é usada.
 - O isolamento por salão é garantido pelo perfil do usuário autenticado, não por parâmetro da requisição.
 - `price: 0` é válido (serviços cortesia/gratuitos são uma prática comum em salões).

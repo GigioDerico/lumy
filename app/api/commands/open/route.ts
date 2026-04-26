@@ -18,6 +18,7 @@ type RawRow = {
   id: string;
   open_time: string;
   total_amount: number;
+  status: string;
   customers: { id: string; name: string; phone: string | null } | null;
   cashier_ticket_items: { id: string; deleted_at: string | null }[];
 };
@@ -87,19 +88,24 @@ export async function GET() {
       `
       )
       .eq("salon_id", auth.profile.salon_id)
-      .not("status", "in", "(finalizada,cancelada)")
       .is("deleted_at", null)
       .order("open_time", { ascending: false });
 
     if (queryError) throw queryError;
 
-    const open_commands: OpenCommand[] = ((data as unknown as RawRow[]) ?? []).map((row) => ({
-      id: row.id,
-      open_time: row.open_time,
-      total_amount: row.total_amount / 100,
-      customer: row.customers ?? null,
-      items_count: row.cashier_ticket_items.filter((item) => item.deleted_at === null).length,
-    }));
+    const open_commands: OpenCommand[] = ((data as unknown as RawRow[]) ?? [])
+      .filter((row) => {
+        const effectiveStatus = row.status ?? "em_aberto";
+        return effectiveStatus !== "finalizada" && effectiveStatus !== "cancelada";
+      })
+      .map((row) => ({
+        id: row.id,
+        open_time: row.open_time,
+        total_amount: row.total_amount / 100,
+        customer: row.customers ?? null,
+        items_count: row.cashier_ticket_items.filter((item) => item.deleted_at === null).length,
+        status: row.status ?? "em_aberto",
+      }));
 
     const response: OpenCommandsResponse = {
       count: open_commands.length,
@@ -155,12 +161,12 @@ export async function POST(request: NextRequest) {
       .eq("customer_id", parsedBody.data.customer_id)
       .eq("salon_id", auth.profile.salon_id)
       .is("deleted_at", null)
-      .not("status", "in", "(finalizada,cancelada)")
       .order("open_time", { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    if (existingActiveCommand) {
+    const effectiveStatus = existingActiveCommand?.status ?? "em_aberto";
+    if (existingActiveCommand && effectiveStatus !== "finalizada" && effectiveStatus !== "cancelada") {
       return NextResponse.json(
         {
           error: "duplicate_command",

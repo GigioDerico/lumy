@@ -16,6 +16,7 @@ Authorization: Bearer <session-token>
 {
   "customer_id": "uuid",
   "service_id": "uuid",
+  "employee_public_id": 3,
   "price": 150.00
 }
 ```
@@ -24,6 +25,7 @@ Authorization: Bearer <session-token>
 |---------------|--------|-------------|----------------------------------------|
 | `customer_id` | UUID   | ✅           | ID do cliente                          |
 | `service_id`  | UUID   | ✅           | ID do serviço prestado                 |
+| `employee_public_id` | number | ✅ para `admin`/`receptionist` | ID público do profissional responsável |
 | `price`       | number | ✅           | Preço em reais (≥ 0; aceita 0.00)      |
 
 ---
@@ -102,21 +104,21 @@ Authorization: Bearer <session-token>
 ### Lançar serviço em comanda existente
 ```
 POST /api/commands/add-service
-{ "customer_id": "uuid-ana", "service_id": "uuid-corte", "price": 80.00 }
+{ "customer_id": "uuid-ana", "service_id": "uuid-corte", "employee_public_id": 3, "price": 80.00 }
 → 201 com comanda existente atualizada
 ```
 
 ### Primeiro serviço do cliente (sem comanda)
 ```
 POST /api/commands/add-service
-{ "customer_id": "uuid-maria", "service_id": "uuid-escova", "price": 120.00 }
+{ "customer_id": "uuid-maria", "service_id": "uuid-escova", "employee_public_id": 3, "price": 120.00 }
 → 201 com nova comanda criada e items_count: 1
 ```
 
 ### Serviço cortesia
 ```
 POST /api/commands/add-service
-{ "customer_id": "uuid-cliente", "service_id": "uuid-finalizacao", "price": 0.00 }
+{ "customer_id": "uuid-cliente", "service_id": "uuid-finalizacao", "employee_public_id": 3, "price": 0.00 }
 → 201 com price: 0.00
 ```
 

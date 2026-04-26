@@ -126,7 +126,7 @@ export async function GET(_request: NextRequest) {
 
     if (appointmentsError) throw appointmentsError;
 
-    // Fetch open commands from today
+    // Fetch open commands from today (all non-deleted, filter status in code)
     const { data: commandsData, error: commandsError } = await adminClient
       .from("cashier_tickets")
       .select(
@@ -141,7 +141,6 @@ export async function GET(_request: NextRequest) {
       )
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
-      .not("status", "in", "(finalizada,cancelada)")
       .gte("open_time", gte)
       .lt("open_time", lt)
       .order("open_time", { ascending: true });
@@ -171,25 +170,31 @@ export async function GET(_request: NextRequest) {
       };
     });
 
-    const commandItems = ((commandsData as unknown as CommandRow[]) ?? []).map((row) => {
-      const operationalStatus = computeCommandOperationalStatus(row.status);
-      // Use first item's service/employee as representative, or fallback
-      const firstItem = row.cashier_ticket_items?.[0];
+    const commandItems = ((commandsData as unknown as CommandRow[]) ?? [])
+      .filter((row) => {
+        const effectiveStatus = row.status ?? "em_aberto";
+        return effectiveStatus !== "finalizada" && effectiveStatus !== "cancelada";
+      })
+      .map((row) => {
+        const effectiveStatus = row.status ?? "em_aberto";
+        const operationalStatus = computeCommandOperationalStatus(effectiveStatus);
+        // Use first item's service/employee as representative, or fallback
+        const firstItem = row.cashier_ticket_items?.[0];
 
-      return {
-        id: row.id,
-        public_id: row.public_id,
-        type: "command" as const,
-        status: row.status,
-        start_time: null,
-        end_time: null,
-        arrived_at: null,
-        operational_status: operationalStatus,
-        customer: row.customers ?? { id: "", name: "Desconhecido", phone: null },
-        service: firstItem?.services ?? { id: "", name: "Comanda sem serviço" },
-        professional: firstItem?.employees ?? { id: "", name: "Não atribuído" },
-      };
-    });
+        return {
+          id: row.id,
+          public_id: row.public_id,
+          type: "command" as const,
+          status: effectiveStatus,
+          start_time: null,
+          end_time: null,
+          arrived_at: null,
+          operational_status: operationalStatus,
+          customer: row.customers ?? { id: "", name: "Desconhecido", phone: null },
+          service: firstItem?.services ?? { id: "", name: "Comanda sem serviço" },
+          professional: firstItem?.employees ?? { id: "", name: "Não atribuído" },
+        };
+      });
 
     // Merge and sort by time (appointments have start_time, commands have open_time as start_time)
     const allItems = [...appointmentItems, ...commandItems].sort((a, b) => {

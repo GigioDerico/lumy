@@ -47,8 +47,30 @@ function CommandRow({ command }: { command: OpenCommand }) {
         {command.items_count} {command.items_count === 1 ? "item" : "itens"}
       </p>
 
-      <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600">
-        Em aberto
+      <span
+        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
+          command.status === "em_atendimento"
+            ? "bg-blue-100 text-blue-700"
+            : command.status === "aguardando_pagamento"
+            ? "bg-purple-100 text-purple-700"
+            : command.status === "finalizada"
+            ? "bg-green-100 text-green-700"
+            : command.status === "cancelada"
+            ? "bg-red-100 text-red-700"
+            : "bg-amber-100 text-amber-700"
+        }`}
+      >
+        {command.status === "em_aberto"
+          ? "Em aberto"
+          : command.status === "em_atendimento"
+          ? "Em atendimento"
+          : command.status === "aguardando_pagamento"
+          ? "Aguardando pagamento"
+          : command.status === "finalizada"
+          ? "Finalizada"
+          : command.status === "cancelada"
+          ? "Cancelada"
+          : command.status}
       </span>
 
       <CommandDetailsDialog

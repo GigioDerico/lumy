@@ -10,6 +10,7 @@ export interface OpenCommand {
   open_time: string; // ISO 8601 UTC
   total_amount: number; // em reais
   items_count: number;
+  status: string;
 }
 
 export interface CommandDetailsCustomer {

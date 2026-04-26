@@ -57,18 +57,20 @@ export async function GET(request: NextRequest) {
       .eq("customer_id", parsedQuery.data.customer_id)
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
-      .not("status", "in", "(finalizada,cancelada)")
       .order("open_time", { ascending: false })
       .limit(1)
       .maybeSingle();
 
+    const effectiveStatus = existingCommand?.status ?? "em_aberto";
+    const isActive = existingCommand && effectiveStatus !== "finalizada" && effectiveStatus !== "cancelada";
+
     const response = {
-      has_duplicate: !!existingCommand,
-      existing_command: existingCommand
+      has_duplicate: isActive,
+      existing_command: isActive
         ? {
             id: existingCommand.id,
             public_id: existingCommand.public_id,
-            status: existingCommand.status,
+            status: effectiveStatus,
             open_time: existingCommand.open_time,
           }
         : undefined,
