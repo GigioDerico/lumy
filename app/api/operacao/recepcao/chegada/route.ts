@@ -90,7 +90,6 @@ function toRecepcaoAppointment(row: AppointmentRow): RecepcaoAppointment {
   return {
     id: row.id,
     public_id: row.public_id,
-    type: "appointment",
     status: row.status as RecepcaoAppointment["status"],
     start_time: row.start_time,
     end_time: row.end_time,
@@ -157,39 +156,6 @@ export async function POST(request: NextRequest) {
 
   // If no row was updated, it means arrived_at was already set; fetch current state
   const finalRow = updated ?? appointment;
-
-  // Auto-create command if this was a fresh arrival (not idempotent)
-  if (updated && finalRow.customers && finalRow.services && finalRow.employees) {
-    try {
-      // Check if customer already has an active command
-      const { data: existingCommand } = await adminClient
-        .from("cashier_tickets")
-        .select("id")
-        .eq("customer_id", finalRow.customer_id)
-        .eq("salon_id", profile.salon_id)
-        .is("deleted_at", null)
-        .order("open_time", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const effectiveStatus = (existingCommand as { status?: string } | null)?.status ?? "em_aberto";
-      const hasActiveCommand = existingCommand && effectiveStatus !== "finalizada" && effectiveStatus !== "cancelada";
-
-      if (!hasActiveCommand) {
-        // Call RPC to create command + add service
-        await adminClient.rpc("add_service_to_cashier_ticket", {
-          p_salon_id: profile.salon_id,
-          p_user_id: user.id,
-          p_customer_id: finalRow.customer_id,
-          p_service_id: finalRow.service_id,
-          p_employee_id: finalRow.employee_id,
-          p_price: finalRow.services.price ?? 0,
-        });
-      }
-    } catch {
-      // Silently ignore command creation errors — arrival still succeeded
-    }
-  }
 
   const response = toRecepcaoAppointment(finalRow);
   return NextResponse.json(response);
