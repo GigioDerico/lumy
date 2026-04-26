@@ -1,4 +1,5 @@
 export { AppointmentsList } from "./components/appointments-list";
+export { CriarComandaButton } from "./components/criar-comanda-button";
 export { AppointmentsFullList } from "./components/appointments-full-list";
 export { AppointmentsCalendarView } from "./components/appointments-calendar-view";
 export { AppointmentDetailsContent } from "./components/appointment-details-content";

@@ -10,6 +10,7 @@ import { hasDraftChanges, type DetailPopupMode } from "@/lib/detail-popup-edit-s
 import { useUpdateAppointment } from "../hooks/use-update-appointment";
 import { useEmployeeOptions } from "../hooks/use-employee-options";
 import type { AppointmentStatus, UpdateAppointmentPayload } from "../types";
+import { CriarComandaButton } from "./criar-comanda-button";
 
 type AppointmentDialogItem = {
   id: string;
@@ -375,6 +376,13 @@ export function AppointmentDetailsContent({
       )}
 
       {error && <p className="text-xs text-destructive">{error}</p>}
+
+      <div className="flex justify-start">
+        <CriarComandaButton
+          appointmentId={appointment.id}
+          appointmentStatus={appointment.status}
+        />
+      </div>
 
       <DetailPopupActions
         mode={mode}

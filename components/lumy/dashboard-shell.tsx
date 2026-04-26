@@ -31,7 +31,7 @@ type DashboardShellProps = {
 const navItems = [
   { href: "/dashboard", label: "Visão geral", icon: ClipboardList },
   { href: "/agenda", label: "Agenda", icon: Calendar },
-  { href: "/recepcao", label: "Recepção", icon: Sparkles },
+  { href: "/comandas", label: "Comandas", icon: ClipboardList },
   { href: "/clientes", label: "Clientes", icon: Users },
   { href: "/funcionarios", label: "Funcionários", icon: User },
   { href: "/services", label: "Serviços", icon: Scissors },
