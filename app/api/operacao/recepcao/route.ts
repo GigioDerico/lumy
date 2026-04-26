@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
-import type { RecepcaoResponse, RecepcaoAppointment, OperationalStatus } from "@/features/recepcao/types";
+import type { RecepcaoResponse, OperationalStatus } from "@/features/recepcao/types";
 
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
 
@@ -14,7 +14,7 @@ function getSpDayBoundsUTC(): { gte: string; lt: string } {
   return { gte: todayStart.toISOString(), lt: todayEnd.toISOString() };
 }
 
-function computeOperationalStatus(
+function computeAppointmentOperationalStatus(
   status: string,
   arrivedAt: string | null,
   startTime: string,
@@ -34,7 +34,24 @@ function computeOperationalStatus(
   return "aguardando";
 }
 
-type RawRow = {
+function computeCommandOperationalStatus(status: string): OperationalStatus {
+  switch (status) {
+    case "em_aberto":
+      return "aguardando";
+    case "em_atendimento":
+      return "em_atendimento";
+    case "aguardando_pagamento":
+      return "chegada_registrada";
+    case "finalizada":
+      return "finalizado";
+    case "cancelada":
+      return "cancelado";
+    default:
+      return "aguardando";
+  }
+}
+
+type AppointmentRow = {
   id: string;
   public_id: number;
   status: string;
@@ -44,6 +61,15 @@ type RawRow = {
   customers: { id: string; name: string; phone: string | null } | null;
   services: { id: string; name: string } | null;
   employees: { id: string; name: string } | null;
+};
+
+type CommandRow = {
+  id: string;
+  public_id: number;
+  status: string;
+  open_time: string;
+  customers: { id: string; name: string; phone: string | null } | null;
+  cashier_ticket_items: { id: string; services: { id: string; name: string } | null; employees: { id: string; name: string } | null }[];
 };
 
 export async function GET(_request: NextRequest) {
@@ -76,7 +102,8 @@ export async function GET(_request: NextRequest) {
   try {
     const { gte, lt } = getSpDayBoundsUTC();
 
-    const { data, error: queryError } = await adminClient
+    // Fetch appointments
+    const { data: appointmentsData, error: appointmentsError } = await adminClient
       .from("appointments")
       .select(
         `
@@ -97,10 +124,32 @@ export async function GET(_request: NextRequest) {
       .lt("start_time", lt)
       .order("start_time", { ascending: true });
 
-    if (queryError) throw queryError;
+    if (appointmentsError) throw appointmentsError;
 
-    const appointments: RecepcaoAppointment[] = ((data as unknown as RawRow[]) ?? []).map((row) => {
-      const operationalStatus = computeOperationalStatus(
+    // Fetch open commands from today
+    const { data: commandsData, error: commandsError } = await adminClient
+      .from("cashier_tickets")
+      .select(
+        `
+        id,
+        public_id,
+        status,
+        open_time,
+        customers ( id, name, phone ),
+        cashier_ticket_items ( id, services ( id, name ), employees ( id, name ) )
+      `
+      )
+      .eq("salon_id", profile.salon_id)
+      .is("deleted_at", null)
+      .not("status", "in", "(finalizada,cancelada)")
+      .gte("open_time", gte)
+      .lt("open_time", lt)
+      .order("open_time", { ascending: true });
+
+    if (commandsError) throw commandsError;
+
+    const appointmentItems = ((appointmentsData as unknown as AppointmentRow[]) ?? []).map((row) => {
+      const operationalStatus = computeAppointmentOperationalStatus(
         row.status,
         row.arrived_at,
         row.start_time,
@@ -110,7 +159,8 @@ export async function GET(_request: NextRequest) {
       return {
         id: row.id,
         public_id: row.public_id,
-        status: row.status as RecepcaoAppointment["status"],
+        type: "appointment" as const,
+        status: row.status,
         start_time: row.start_time,
         end_time: row.end_time,
         arrived_at: row.arrived_at,
@@ -121,17 +171,44 @@ export async function GET(_request: NextRequest) {
       };
     });
 
+    const commandItems = ((commandsData as unknown as CommandRow[]) ?? []).map((row) => {
+      const operationalStatus = computeCommandOperationalStatus(row.status);
+      // Use first item's service/employee as representative, or fallback
+      const firstItem = row.cashier_ticket_items?.[0];
+
+      return {
+        id: row.id,
+        public_id: row.public_id,
+        type: "command" as const,
+        status: row.status,
+        start_time: null,
+        end_time: null,
+        arrived_at: null,
+        operational_status: operationalStatus,
+        customer: row.customers ?? { id: "", name: "Desconhecido", phone: null },
+        service: firstItem?.services ?? { id: "", name: "Comanda sem serviço" },
+        professional: firstItem?.employees ?? { id: "", name: "Não atribuído" },
+      };
+    });
+
+    // Merge and sort by time (appointments have start_time, commands have open_time as start_time)
+    const allItems = [...appointmentItems, ...commandItems].sort((a, b) => {
+      const timeA = a.start_time ?? a.id;
+      const timeB = b.start_time ?? b.id;
+      return timeA.localeCompare(timeB);
+    });
+
     const summary = {
-      total: appointments.length,
-      aguardando: appointments.filter((a) => a.operational_status === "aguardando").length,
-      chegada_registrada: appointments.filter((a) => a.operational_status === "chegada_registrada" || a.operational_status === "em_atendimento").length,
-      em_atendimento: appointments.filter((a) => a.operational_status === "em_atendimento").length,
-      finalizados: appointments.filter((a) => a.operational_status === "finalizado").length,
-      cancelados: appointments.filter((a) => a.operational_status === "cancelado").length,
+      total: allItems.length,
+      aguardando: allItems.filter((a) => a.operational_status === "aguardando").length,
+      chegada_registrada: allItems.filter((a) => a.operational_status === "chegada_registrada").length,
+      em_atendimento: allItems.filter((a) => a.operational_status === "em_atendimento").length,
+      finalizados: allItems.filter((a) => a.operational_status === "finalizado").length,
+      cancelados: allItems.filter((a) => a.operational_status === "cancelado").length,
     };
 
     const response: RecepcaoResponse = {
-      appointments,
+      items: allItems as RecepcaoResponse["items"],
       summary,
     };
 

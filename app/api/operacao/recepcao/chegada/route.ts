@@ -84,6 +84,7 @@ function toRecepcaoAppointment(row: AppointmentRow): RecepcaoAppointment {
   return {
     id: row.id,
     public_id: row.public_id,
+    type: "appointment",
     status: row.status as RecepcaoAppointment["status"],
     start_time: row.start_time,
     end_time: row.end_time,
@@ -149,9 +150,9 @@ export async function POST(request: NextRequest) {
   }
 
   // If no row was updated, it means arrived_at was already set; fetch current state
-  const finalRow = updated ?? appointment;
-  const response: RegistrarChegadaResponse = toRecepcaoAppointment(finalRow);
-  return NextResponse.json(response);
+    const finalRow = updated ?? appointment;
+    const response = toRecepcaoAppointment(finalRow);
+    return NextResponse.json(response);
 }
 
 export async function DELETE(request: NextRequest) {

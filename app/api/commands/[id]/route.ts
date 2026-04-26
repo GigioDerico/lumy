@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 import type { CommandDetailsResponse } from "@/features/commands/types";
 
-const ALLOWED_ROLES = ["admin", "cashier"] as const;
+const ALLOWED_ROLES = ["admin", "receptionist"] as const;
 
 const ParamsSchema = z.object({
   id: z.string().uuid("id da comanda inválido"),

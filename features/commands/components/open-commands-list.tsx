@@ -1,10 +1,11 @@
 "use client";
 
-import { CircleDollarSign, ClipboardList, Clock, ShoppingBag } from "lucide-react";
+import { CircleDollarSign, ClipboardList, Clock, Eye, ShoppingBag } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useOpenCommands } from "../hooks/use-open-commands";
+import { CommandDetailsDialog } from "./command-details-dialog";
 import type { OpenCommand } from "../types";
 
 function formatTime(isoString: string): string {
@@ -49,6 +50,16 @@ function CommandRow({ command }: { command: OpenCommand }) {
       <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600">
         Em aberto
       </span>
+
+      <CommandDetailsDialog
+        commandId={command.id}
+        trigger={
+          <span className="inline-flex items-center gap-1">
+            <Eye className="size-3.5" />
+            Ver
+          </span>
+        }
+      />
     </li>
   );
 }

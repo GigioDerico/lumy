@@ -3,7 +3,9 @@
 import { useRecepcao } from "../hooks/use-recepcao";
 import { RegistrarChegadaButton } from "./registrar-chegada-button";
 import { DesfazerChegadaButton } from "./desfazer-chegada-button";
-import type { RecepcaoAppointment } from "../types";
+import { CommandStatusDropdown } from "./command-status-dropdown";
+import { NewCommandDialog, OpenCommandsList } from "@/features/commands";
+import type { RecepcaoItem } from "../types";
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
@@ -33,10 +35,12 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function AppointmentCard({ appointment }: { appointment: RecepcaoAppointment }) {
-  const isInactive = appointment.status === "Finalizado" || appointment.status === "Cancelado";
-  const canRegister = !isInactive && !appointment.arrived_at;
-  const canUndo = !isInactive && !!appointment.arrived_at;
+function RecepcaoCard({ item }: { item: RecepcaoItem }) {
+  const isAppointment = item.type === "appointment";
+  const isInactive = item.operational_status === "finalizado" || item.operational_status === "cancelado";
+  const canRegister = isAppointment && !isInactive && !item.arrived_at;
+  const canUndo = isAppointment && !isInactive && !!item.arrived_at;
+  const canChangeStatus = !isAppointment && !isInactive;
 
   return (
     <div
@@ -48,12 +52,17 @@ function AppointmentCard({ appointment }: { appointment: RecepcaoAppointment }) 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-base font-semibold text-gray-900 truncate">
-              {appointment.customer.name}
+              {item.customer.name}
             </h3>
-            <StatusBadge status={appointment.operational_status} />
+            <StatusBadge status={item.operational_status} />
+            {!isAppointment && (
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-100">
+                Comanda
+              </span>
+            )}
           </div>
-          {appointment.customer.phone && (
-            <p className="text-sm text-gray-500 mt-0.5">{appointment.customer.phone}</p>
+          {item.customer.phone && (
+            <p className="text-sm text-gray-500 mt-0.5">{item.customer.phone}</p>
           )}
         </div>
       </div>
@@ -62,35 +71,46 @@ function AppointmentCard({ appointment }: { appointment: RecepcaoAppointment }) 
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">Serviço</span>
           <span className="font-medium text-gray-900 truncate max-w-[60%]">
-            {appointment.service.name}
+            {item.service.name}
           </span>
         </div>
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-500">Profissional</span>
           <span className="font-medium text-gray-900 truncate max-w-[60%]">
-            {appointment.professional.name}
+            {item.professional.name}
           </span>
         </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-500">Horário</span>
-          <span className="font-medium text-gray-900">
-            {new Date(appointment.start_time).toLocaleTimeString("pt-BR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}{" "}
-            –{" "}
-            {new Date(appointment.end_time).toLocaleTimeString("pt-BR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </span>
-        </div>
+        {isAppointment && item.start_time && (
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-gray-500">Horário</span>
+            <span className="font-medium text-gray-900">
+              {new Date(item.start_time).toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}{" "}
+              –{" "}
+              {new Date(item.end_time!).toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          </div>
+        )}
+        {!isAppointment && (
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-gray-500">Tipo</span>
+            <span className="font-medium text-purple-700">Walk-in (sem agendamento)</span>
+          </div>
+        )}
       </div>
 
       {!isInactive && (
         <div className="mt-4 flex items-center justify-end gap-2">
-          {canRegister && <RegistrarChegadaButton appointmentId={appointment.id} />}
-          {canUndo && <DesfazerChegadaButton appointmentId={appointment.id} />}
+          {canRegister && <RegistrarChegadaButton appointmentId={item.id} />}
+          {canUndo && <DesfazerChegadaButton appointmentId={item.id} />}
+          {canChangeStatus && (
+            <CommandStatusDropdown commandId={item.id} currentStatus={item.status as "em_aberto" | "em_atendimento" | "aguardando_pagamento" | "finalizada" | "cancelada"} />
+          )}
         </div>
       )}
     </div>
@@ -144,15 +164,18 @@ export function RecepcaoPage() {
   }
 
   const summary = data?.summary;
-  const appointments = data?.appointments ?? [];
+  const items = data?.items ?? [];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Recepção</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Atendimentos do dia — {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Recepção</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Atendimentos do dia — {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+        </div>
+        <NewCommandDialog />
       </div>
 
       {summary && (
@@ -166,20 +189,24 @@ export function RecepcaoPage() {
         </div>
       )}
 
-      {appointments.length === 0 ? (
+      {items.length === 0 ? (
         <div className="rounded-lg border border-dashed p-12 text-center">
           <p className="text-gray-500 font-medium">Nenhum atendimento para hoje</p>
           <p className="text-gray-400 text-sm mt-1">
-            Os agendamentos do dia aparecerão aqui automaticamente.
+            Os agendamentos e comandas do dia aparecerão aqui automaticamente.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {appointments.map((appointment) => (
-            <AppointmentCard key={appointment.id} appointment={appointment} />
+          {items.map((item) => (
+            <RecepcaoCard key={`${item.type}-${item.id}`} item={item} />
           ))}
         </div>
       )}
+
+      <div className="pt-4">
+        <OpenCommandsList />
+      </div>
     </div>
   );
 }

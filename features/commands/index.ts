@@ -1,5 +1,6 @@
 export { OpenCommandsList } from "./components/open-commands-list";
 export { NewCommandDialog } from "./components/new-command-dialog";
+export { CommandDetailsDialog } from "./components/command-details-dialog";
 export { useOpenCommands } from "./hooks/use-open-commands";
 export { useOpenCommand } from "./hooks/use-open-command";
 export { useAddService } from "./hooks/use-add-service";

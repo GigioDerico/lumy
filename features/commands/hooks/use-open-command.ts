@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import type { OpenCommandPayload, OpenCommandResponse } from "../types";
 
@@ -22,6 +23,10 @@ export function useOpenCommand() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["commands", "open"] });
+      toast.success("Comanda aberta com sucesso!");
+    },
+    onError: () => {
+      toast.error("Erro ao abrir comanda.");
     },
   });
 }

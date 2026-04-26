@@ -2,7 +2,7 @@
 
 **Feature Branch**: `044-operacao-recepcao`  
 **Created**: 2026-04-26  
-**Status**: Draft  
+**Status**: Draft (atualizado com requisitos de comandas)  
 **Input**: User description: "🏪 SEÇÃO: RECEPÇÃO (Funções #41-42) — #41 Tela de Recepção GET /api/operacao/recepcao; #42 Registrar Chegada de Cliente POST /api/operacao/recepcao/chegada"
 
 ## User Scenarios & Testing *(mandatory)*
@@ -43,7 +43,56 @@ A recepção registra a chegada de um cliente a partir do item da agenda ou card
 
 ---
 
-### User Story 3 - Experiência Responsiva da Recepção (Priority: P2)
+### User Story 3 - Gerenciar Status das Comandas (Priority: P1)
+
+A recepção visualiza e altera o status operacional das comandas abertas (ex: "Em aberto", "Em atendimento", "Aguardando pagamento", "Finalizada", "Cancelada"). Cada mudança de status reflete imediatamente na lista de comandas e nos contadores resumidos.
+
+**Why this priority**: O status da comanda é essencial para o fluxo operacional do salão. Sem ele, a recepção não consegue acompanhar em qual etapa cada cliente está.
+
+**Independent Test**: Abrir `/recepcao`, identificar uma comanda em aberto e alterar seu status via ação inline. Verificar que o card da comanda atualiza sem recarregar a página e os contadores refletem a mudança.
+
+**Acceptance Scenarios**:
+
+1. **Given** uma comanda em aberto, **When** a recepção altera o status para "Em atendimento", **Then** o card exibe o novo status e o contador de "Em atendimento" incrementa.
+2. **Given** uma comanda com status alterado, **When** a recepção muda para "Finalizada", **Then** a comanda sai da lista de comandas abertas e aparece no histórico do dia.
+3. **Given** uma comanda cancelada, **When** a recepção tenta reabrir, **Then** a operação é permitida apenas com confirmação explícita.
+4. **Given** múltiplas comandas com status diferentes, **When** a tela carrega, **Then** os cards agrupam ou destacam visualmente cada status.
+
+---
+
+### User Story 4 - Contadores Unificados (Agendamentos + Comandas) (Priority: P1)
+
+Os cards de contagem na tela de recepção somam tanto os agendamentos quanto as comandas abertas do dia, fornecendo uma visão unificada do fluxo operacional.
+
+**Why this priority**: A recepção trabalha com dois fluxos — agendados e walk-ins (comandas sem agendamento). Sem contadores unificados, ela não tem visão completa da ocupação do salão.
+
+**Independent Test**: Carregar `/recepcao` com 3 agendamentos e 2 comandas abertas. Verificar que o card "Total" mostra 5.
+
+**Acceptance Scenarios**:
+
+1. **Given** 3 agendamentos e 2 comandas abertas para hoje, **When** a tela carrega, **Then** o contador "Total" exibe 5.
+2. **Given** uma comanda é aberta sem agendamento, **When** a lista atualiza, **Then** o contador "Total" incrementa automaticamente.
+3. **Given** uma comanda é finalizada, **When** o status muda, **Then** o contador "Em aberto" decrementa e "Finalizados" incrementa.
+
+---
+
+### User Story 5 - Bloqueio de Comanda Duplicada por Cliente (Priority: P1)
+
+O sistema impede que a recepção abra uma nova comanda para um cliente que já possui comanda em aberto no dia, exibindo uma mensagem clara indicando que já existe comanda ativa.
+
+**Why this priority**: Abrir comandas duplicadas para o mesmo cliente gera confusão operacional, pagamentos duplicados e retrabalho da recepção.
+
+**Independent Test**: Tentar abrir comanda para cliente que já tem comanda em aberto. Validar que o dialog exibe mensagem de bloqueio e não permite prosseguir.
+
+**Acceptance Scenarios**:
+
+1. **Given** cliente "Maria" tem comanda em aberto, **When** recepção tenta abrir nova comanda para "Maria", **Then** o sistema bloqueia e exibe: "Maria já possui uma comanda em aberto (#123). Deseja visualizar?"
+2. **Given** cliente não tem comanda em aberto, **When** recepção tenta abrir comanda, **Then** o fluxo prossegue normalmente.
+3. **Given** comanda anterior foi finalizada ou cancelada, **When** recepção tenta abrir nova comanda para o mesmo cliente, **Then** o sistema permite normalmente.
+
+---
+
+### User Story 6 - Experiência Responsiva da Recepção (Priority: P2)
 
 A tela de recepção adapta a apresentação conforme o dispositivo: cards empilhados em celular, lista em tablet e grid em desktop. A ação de registrar chegada permanece visível e acessível em todos os breakpoints.
 
@@ -66,6 +115,9 @@ A tela de recepção adapta a apresentação conforme o dispositivo: cards empil
 - O que acontece se duas pessoas registram chegada ao mesmo tempo? A operação deve permanecer consistente, sem duplicar evento ou gerar estados divergentes.
 - O que acontece se a UI estiver offline ou a requisição falhar? O botão deve indicar falha e permitir nova tentativa sem alterar estado local como sucesso.
 - O que acontece se a recepção desfizer uma chegada registrada? O sistema DEVE permitir que `arrived_at` retorne a `NULL`, desde que o atendimento não esteja finalizado ou cancelado, e deve atualizar a UI imediatamente.
+- O que acontece se a recepção tentar abrir comanda para cliente que já tem comanda em aberto? O sistema DEVE bloquear e informar a comanda existente.
+- O que acontece se uma comanda for cancelada? O status deve mudar para `cancelada` e a comanda deve sair da lista de comandas abertas, mas permanecer no histórico do dia.
+- O que acontece se uma comanda walk-in (sem agendamento) for aberta? Deve aparecer na lista de recepção com status inicial `em_aberto`.
 
 ## Requirements *(mandatory)*
 
@@ -94,10 +146,21 @@ A tela de recepção adapta a apresentação conforme o dispositivo: cards empil
 - **FR-019**: Requisições autenticadas sem permissão DEVEM retornar 403.
 - **FR-020**: Erros de validação ou estado inválido DEVEM retornar payload consistente para a UI exibir feedback sem quebrar a tela.
 - **FR-021**: A recepção DEVE poder desfazer uma chegada registrada, retornando `arrived_at` para `NULL`. O endpoint correspondente (ex: `DELETE /api/operacao/recepcao/chegada` ou `POST /api/operacao/recepcao/chegada/desfazer`) DEVE seguir as mesmas regras de autenticação, autorização e isolamento por salão.
+- **FR-022**: As comandas DEVEM ter um status operacional próprio (ex: `em_aberto`, `em_atendimento`, `aguardando_pagamento`, `finalizada`, `cancelada`) que pode ser alterado pela recepção.
+- **FR-023**: O sistema DEVE expor endpoint para atualizar o status de uma comanda (ex: `PUT /api/commands/[id]/status`) com validação de permissão e estado.
+- **FR-024**: A UI DEVE exibir o status atual de cada comanda na lista de comandas abertas com cor/badge correspondente.
+- **FR-025**: A ação de alterar status DEVE ser apresentada inline no card/linha da comanda (dropdown ou botões rápidos).
+- **FR-026**: O endpoint `GET /api/operacao/recepcao` DEVE incluir comandas abertas do dia no retorno, unificando-as com os agendamentos na visão operacional.
+- **FR-027**: Os contadores resumidos (`summary`) DEVEM somar agendamentos do dia + comandas abertas do dia.
+- **FR-028**: Comandas sem agendamento (walk-ins) DEVEM aparecer na lista de recepção como items operacionais, sem informação de horário agendado.
+- **FR-029**: O sistema DEVE verificar, antes de abrir nova comanda, se o cliente já possui comanda em aberto no salão no dia corrente.
+- **FR-030**: Se o cliente já tiver comanda em aberto, o sistema DEVE exibir mensagem informativa com o número da comanda existente e oferecer opção de visualizá-la, em vez de permitir duplicação.
+- **FR-031**: A verificação de comanda duplicada DEVE considerar apenas comandas com status diferente de `finalizada` e `cancelada`.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Atendimento/Agendamento**: Representa a visita programada do cliente no dia, com cliente, serviço, profissional, horário e status.
+- **Comanda**: Representa o consumo/serviço prestado no salão, vinculada a um cliente, com status operacional, itens e total.
 - **Chegada**: Marca operacional de que o cliente chegou ao salão, contendo timestamp e usuário que registrou quando disponível.
 - **Cliente**: Pessoa atendida, com nome e telefone para identificação na recepção.
 - **Profissional**: Funcionário responsável pelo atendimento.
@@ -138,6 +201,9 @@ Reference: `lumy-design-system/project/RESPONSIVIDADE.md`
 - **SC-004**: 100% das consultas respeitam isolamento por salão, sem vazamento cross-tenant.
 - **SC-005**: Em 320px, 768px e 1024px+, a tela não apresenta overflow horizontal nos fluxos principais.
 - **SC-006**: O botão de chegada permanece acionável com touch target mínimo de 44x44px em mobile.
+- **SC-007**: 100% das tentativas de abrir comanda para cliente com comanda em aberto são bloqueadas com mensagem informativa.
+- **SC-008**: O contador "Total" na tela de recepção soma corretamente agendamentos + comandas abertas do dia.
+- **SC-009**: Alteração de status de comanda reflete na UI em menos de 500ms sem recarregar a página.
 
 ## Assumptions
 

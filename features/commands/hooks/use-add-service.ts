@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import type { AddServicePayload, AddServiceResponse } from "../types";
 
@@ -19,6 +20,10 @@ export function useAddService() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["commands", "open"] });
+      toast.success("Serviço adicionado à comanda!");
+    },
+    onError: () => {
+      toast.error("Erro ao adicionar serviço.");
     },
   });
 }

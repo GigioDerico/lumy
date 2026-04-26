@@ -8,6 +8,10 @@ export type OperationalStatus =
 
 export type AppointmentStatus = "Confirmado" | "Pendente" | "Finalizado" | "Cancelado";
 
+export type CommandStatus = "em_aberto" | "em_atendimento" | "aguardando_pagamento" | "finalizada" | "cancelada";
+
+export type RecepcaoItemType = "appointment" | "command";
+
 export interface RecepcaoCustomer {
   id: string;
   name: string;
@@ -27,6 +31,7 @@ export interface RecepcaoProfessional {
 export interface RecepcaoAppointment {
   id: string;
   public_id: number;
+  type: "appointment";
   customer: RecepcaoCustomer;
   service: RecepcaoService;
   professional: RecepcaoProfessional;
@@ -36,6 +41,22 @@ export interface RecepcaoAppointment {
   arrived_at: string | null;
   operational_status: OperationalStatus;
 }
+
+export interface RecepcaoCommand {
+  id: string;
+  public_id: number;
+  type: "command";
+  customer: RecepcaoCustomer;
+  service: RecepcaoService;
+  professional: RecepcaoProfessional;
+  start_time: null;
+  end_time: null;
+  status: CommandStatus;
+  arrived_at: null;
+  operational_status: OperationalStatus;
+}
+
+export type RecepcaoItem = RecepcaoAppointment | RecepcaoCommand;
 
 export interface RecepcaoSummary {
   total: number;
@@ -47,7 +68,7 @@ export interface RecepcaoSummary {
 }
 
 export interface RecepcaoResponse {
-  appointments: RecepcaoAppointment[];
+  items: RecepcaoItem[];
   summary: RecepcaoSummary;
 }
 
@@ -59,5 +80,21 @@ export interface DesfazerChegadaPayload {
   appointment_id: string;
 }
 
+export interface UpdateCommandStatusPayload {
+  command_id: string;
+  status: CommandStatus;
+}
+
 export type RegistrarChegadaResponse = RecepcaoAppointment;
 export type DesfazerChegadaResponse = RecepcaoAppointment;
+export type UpdateCommandStatusResponse = RecepcaoCommand;
+
+export interface CheckDuplicateCommandResponse {
+  has_duplicate: boolean;
+  existing_command?: {
+    id: string;
+    public_id: number;
+    status: CommandStatus;
+    open_time: string;
+  };
+}

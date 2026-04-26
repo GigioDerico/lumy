@@ -81,12 +81,13 @@ export async function GET() {
         id,
         open_time,
         total_amount,
+        status,
         customers!customer_id ( id, name, phone ),
         cashier_ticket_items!cashier_ticket_id ( id, deleted_at )
       `
       )
       .eq("salon_id", auth.profile.salon_id)
-      .eq("is_paid", false)
+      .not("status", "in", "(finalizada,cancelada)")
       .is("deleted_at", null)
       .order("open_time", { ascending: false });
 
@@ -147,49 +148,59 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "customer_not_found" }, { status: 404 });
     }
 
-    const { data: existingTicket } = await adminClient
+    // Check for duplicate active command for this customer
+    const { data: existingActiveCommand } = await adminClient
       .from("cashier_tickets")
-      .select("id, customer_id, open_time, total_amount")
+      .select("id, public_id, status, open_time")
       .eq("customer_id", parsedBody.data.customer_id)
       .eq("salon_id", auth.profile.salon_id)
-      .eq("is_paid", false)
       .is("deleted_at", null)
+      .not("status", "in", "(finalizada,cancelada)")
       .order("open_time", { ascending: false })
       .limit(1)
-      .maybeSingle<OpenCommandTicketRow>();
+      .maybeSingle();
 
-    let ticket = existingTicket;
-    if (!ticket) {
-      const { data: createdTicket, error: createTicketError } = await adminClient
-        .from("cashier_tickets")
-        .insert({
-          salon_id: auth.profile.salon_id,
-          customer_id: parsedBody.data.customer_id,
-          is_paid: false,
-          total_amount: 0,
-          payment_method: "dinheiro",
-        })
-        .select("id, customer_id, open_time, total_amount")
-        .single<OpenCommandTicketRow>();
-
-      if (createTicketError) {
-        throw createTicketError;
-      }
-      ticket = createdTicket;
+    if (existingActiveCommand) {
+      return NextResponse.json(
+        {
+          error: "duplicate_command",
+          message: "Cliente já possui uma comanda em aberto",
+          existing_command_id: existingActiveCommand.id,
+          existing_command_public_id: existingActiveCommand.public_id,
+        },
+        { status: 409 }
+      );
     }
 
-    if (!ticket) {
+    const { data: createdTicket, error: createTicketError } = await adminClient
+      .from("cashier_tickets")
+      .insert({
+        salon_id: auth.profile.salon_id,
+        customer_id: parsedBody.data.customer_id,
+        is_paid: false,
+        total_amount: 0,
+        payment_method: "dinheiro",
+        status: "em_aberto",
+      })
+      .select("id, customer_id, open_time, total_amount")
+      .single<OpenCommandTicketRow>();
+
+    if (createTicketError) {
+      throw createTicketError;
+    }
+
+    if (!createdTicket) {
       return NextResponse.json({ error: "internal_error" }, { status: 500 });
     }
 
     const response: OpenCommandResponse = {
-      id: ticket.id,
-      customer_id: ticket.customer_id,
-      open_time: ticket.open_time,
-      total_amount: Number(ticket.total_amount) / 100,
+      id: createdTicket.id,
+      customer_id: createdTicket.customer_id,
+      open_time: createdTicket.open_time,
+      total_amount: Number(createdTicket.total_amount) / 100,
     };
 
-    return NextResponse.json(response, { status: existingTicket ? 200 : 201 });
+    return NextResponse.json(response, { status: 201 });
   } catch {
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
