@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2, Receipt } from "lucide-react";
+import { Plus, Trash2, Receipt, Banknote } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -12,13 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-
-function formatCurrency(centavos: number) {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
-    centavos / 100
-  );
-}
 
 type PaymentMethod = "Dinheiro" | "PIX" | "Cartão";
 
@@ -32,6 +25,34 @@ interface FecharComandaDialogProps {
   totalAmount: number; // em centavos
   isOpen: boolean;
   onClose: () => void;
+}
+
+function formatCurrency(centavos: number) {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
+    centavos / 100
+  );
+}
+
+function parseMonetaryInput(raw: string): number {
+  if (!raw || raw.trim() === "") return 0;
+  // Remove tudo exceto dígitos, vírgula e ponto
+  const cleaned = raw.trim().replace(/[^\d,.]/g, "");
+  // Se tem vírgula e ponto, assume que vírgula é decimal (padrão BR)
+  // Ex: "1.234,56" → "1234.56"
+  let normalized = cleaned;
+  if (normalized.includes(",") && normalized.includes(".")) {
+    normalized = normalized.replace(/\./g, "").replace(",", ".");
+  } else if (normalized.includes(",")) {
+    normalized = normalized.replace(",", ".");
+  }
+  const reais = parseFloat(normalized);
+  if (Number.isNaN(reais) || reais < 0) return 0;
+  return Math.round(reais * 100);
+}
+
+function centsToDisplay(centavos: number): string {
+  if (centavos === 0) return "";
+  return (centavos / 100).toFixed(2).replace(".", ",");
 }
 
 async function closeComanda(ticketId: string, payments: PaymentEntry[]) {
@@ -53,11 +74,19 @@ async function closeComanda(ticketId: string, payments: PaymentEntry[]) {
 }
 
 export function FecharComandaDialog({ comandaId, totalAmount, isOpen, onClose }: FecharComandaDialogProps) {
-  const [payments, setPayments] = useState<PaymentEntry[]>([
-    { method: "Dinheiro", amount: totalAmount },
-  ]);
+  const [payments, setPayments] = useState<PaymentEntry[]>([]);
+  const [inputValues, setInputValues] = useState<string[]>([]);
   const [error, setError] = useState("");
   const queryClient = useQueryClient();
+
+  // Resetar ao abrir
+  useEffect(() => {
+    if (isOpen) {
+      setPayments([{ method: "Dinheiro", amount: totalAmount }]);
+      setInputValues([centsToDisplay(totalAmount)]);
+      setError("");
+    }
+  }, [isOpen, totalAmount]);
 
   const mutation = useMutation({
     mutationFn: () => closeComanda(comandaId, payments),
@@ -84,26 +113,40 @@ export function FecharComandaDialog({ comandaId, totalAmount, isOpen, onClose }:
 
   function addPayment() {
     setPayments((prev) => [...prev, { method: "Dinheiro", amount: 0 }]);
+    setInputValues((prev) => [...prev, ""]);
   }
 
   function removePayment(index: number) {
     setPayments((prev) => prev.filter((_, i) => i !== index));
+    setInputValues((prev) => prev.filter((_, i) => i !== index));
   }
 
-  function updatePayment(index: number, field: keyof PaymentEntry, value: unknown) {
+  function updatePaymentMethod(index: number, method: PaymentMethod) {
     setPayments((prev) =>
-      prev.map((p, i) => {
-        if (i !== index) return p;
-        if (field === "amount") {
-          // converter reais digitados para centavos
-          const reais = typeof value === "string" ? parseFloat(value.replace(/,/g, ".")) || 0 : 0;
-          return { ...p, amount: Math.round(reais * 100) };
-        }
-        if (field === "method") {
-          return { ...p, method: value as PaymentMethod };
-        }
-        return p;
-      })
+      prev.map((p, i) => (i === index ? { ...p, method } : p))
+    );
+    setError("");
+  }
+
+  function updatePaymentAmount(index: number, rawValue: string) {
+    setInputValues((prev) =>
+      prev.map((v, i) => (i === index ? rawValue : v))
+    );
+    const centavos = parseMonetaryInput(rawValue);
+    setPayments((prev) =>
+      prev.map((p, i) => (i === index ? { ...p, amount: centavos } : p))
+    );
+    setError("");
+  }
+
+  function fillTotalAmount(index: number) {
+    const currentOthers = payments.reduce((sum, p, i) => (i === index ? sum : sum + p.amount), 0);
+    const needed = Math.max(0, totalAmount - currentOthers);
+    setPayments((prev) =>
+      prev.map((p, i) => (i === index ? { ...p, amount: needed } : p))
+    );
+    setInputValues((prev) =>
+      prev.map((v, i) => (i === index ? centsToDisplay(needed) : v))
     );
     setError("");
   }
@@ -149,39 +192,48 @@ export function FecharComandaDialog({ comandaId, totalAmount, isOpen, onClose }:
             </div>
 
             {payments.map((payment, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <div className="flex-1">
-                  <select
-                    value={payment.method}
-                    onChange={(e) => updatePayment(index, "method", e.target.value)}
-                    className="h-9 w-full rounded-lg border border-border/80 bg-card px-3 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
-                  >
-                    <option value="Dinheiro">Dinheiro</option>
-                    <option value="PIX">PIX</option>
-                    <option value="Cartão">Cartão</option>
-                  </select>
+              <div key={index} className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <div className="flex-1">
+                    <select
+                      value={payment.method}
+                      onChange={(e) => updatePaymentMethod(index, e.target.value as PaymentMethod)}
+                      className="h-9 w-full rounded-lg border border-border/80 bg-card px-3 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
+                    >
+                      <option value="Dinheiro">Dinheiro</option>
+                      <option value="PIX">PIX</option>
+                      <option value="Cartão">Cartão</option>
+                    </select>
+                  </div>
+                  <div className="flex-[2] relative">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0,00"
+                      value={inputValues[index] ?? ""}
+                      onChange={(e) => updatePaymentAmount(index, e.target.value)}
+                      className="h-9 w-full rounded-lg border border-border/80 bg-card px-3 pr-20 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fillTotalAmount(index)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/20 transition-colors"
+                      title="Preencher com valor restante"
+                    >
+                      Total
+                    </button>
+                  </div>
+                  {payments.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removePayment(index)}
+                      className="rounded p-1.5 text-muted-foreground hover:text-destructive shrink-0"
+                      aria-label="Remover pagamento"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  )}
                 </div>
-                <div className="flex-1">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="0,00"
-                    value={payment.amount > 0 ? (payment.amount / 100).toFixed(2).replace(".", ",") : ""}
-                    onChange={(e) => updatePayment(index, "amount", e.target.value)}
-                    className="h-9 w-full rounded-lg border border-border/80 bg-card px-3 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
-                  />
-                </div>
-                {payments.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removePayment(index)}
-                    className="rounded p-1.5 text-muted-foreground hover:text-destructive"
-                    aria-label="Remover pagamento"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                )}
               </div>
             ))}
           </div>
@@ -195,7 +247,7 @@ export function FecharComandaDialog({ comandaId, totalAmount, isOpen, onClose }:
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Restante</span>
               <span className={`font-medium ${restante > 0 ? "text-destructive" : "text-emerald-600"}`}>
-                {formatCurrency(Math.abs(restante))}
+                {restante > 0 ? formatCurrency(restante) : "R$ 0,00"}
               </span>
             </div>
             {restante < 0 && (
