@@ -45,7 +45,7 @@ export async function GET(
     const { data: ticket, error } = await adminClient
       .from("cashier_tickets")
       .select(`
-        id, public_id, status, open_time, closed_at, total_amount, appointment_id,
+        id, public_id, status, open_time, close_time, total_amount, appointment_id,
         customer_id,
         customers!customer_id ( id, name, phone ),
         cashier_ticket_items!cashier_ticket_id (
