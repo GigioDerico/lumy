@@ -81,7 +81,8 @@ export async function PATCH(
 
     const updateData: Record<string, unknown> = { status: newStatus };
     if (newStatus === "finalizada") {
-      updateData.closed_at = new Date().toISOString();
+      updateData.close_time = new Date().toISOString();
+      updateData.is_paid = true;
     }
 
     const { data: updated, error: updateError } = await adminClient
