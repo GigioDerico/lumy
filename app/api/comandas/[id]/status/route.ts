@@ -12,7 +12,7 @@ const UpdateStatusSchema = z.object({
 const VALID_TRANSITIONS: Record<string, string[]> = {
   em_aberto: ["em_atendimento"],
   em_atendimento: ["em_aberto", "finalizada"],
-  finalizada: [],
+  finalizada: ["em_aberto"],
 };
 
 async function getAuthenticatedProfile() {
@@ -83,6 +83,9 @@ export async function PATCH(
     if (newStatus === "finalizada") {
       updateData.close_time = new Date().toISOString();
       updateData.is_paid = true;
+    } else if (newStatus === "em_aberto" && ticket.status === "finalizada") {
+      updateData.close_time = null;
+      updateData.is_paid = false;
     }
 
     const { data: updated, error: updateError } = await adminClient

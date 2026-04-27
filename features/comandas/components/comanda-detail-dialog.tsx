@@ -375,21 +375,44 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
         </div>
 
         {/* Rodapé fixo */}
-        <div className="flex justify-end gap-2 border-t border-border pt-3">
-          <Button variant="ghost" size="sm" onClick={handleClose}>
-            Fechar
-          </Button>
-          {!isFinalizada && nextAction && (
-            <Button
-              size="sm"
-              disabled={updateStatus.isPending}
-              onClick={handleAdvanceStatus}
-              className="gap-1.5"
-            >
-              {nextAction}
-              <ChevronRight className="size-3.5" />
+        <div className="flex justify-between gap-2 border-t border-border pt-3">
+          <div>
+            {isFinalizada && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={updateStatus.isPending}
+                onClick={() =>
+                  updateStatus.mutate(
+                    { comandaId: comandaId!, status: "em_aberto" },
+                    {
+                      onSuccess: () => {
+                        void queryClient.invalidateQueries({ queryKey: ["comanda-detail", comandaId] });
+                      },
+                    }
+                  )
+                }
+              >
+                {updateStatus.isPending ? "Reabrindo..." : "Reabrir Comanda"}
+              </Button>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={handleClose}>
+              Fechar
             </Button>
-          )}
+            {!isFinalizada && nextAction && (
+              <Button
+                size="sm"
+                disabled={updateStatus.isPending}
+                onClick={handleAdvanceStatus}
+                className="gap-1.5"
+              >
+                {nextAction}
+                <ChevronRight className="size-3.5" />
+              </Button>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

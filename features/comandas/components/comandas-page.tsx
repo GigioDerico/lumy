@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import { startOfWeek, endOfWeek } from "date-fns";
+import { LayoutGrid, List } from "lucide-react";
 
 import { KpiCards } from "./kpi-cards";
 import { ComandasKanban } from "./comandas-kanban";
+import { ComandaListView } from "./comanda-list-view";
 import { PeriodSelector } from "./period-selector";
 import { NovaComandaDialog } from "./nova-comanda-dialog";
 import { useComandasBoard } from "../hooks/use-comandas-board";
 import type { ComandasPeriod } from "../types";
+
+type ViewMode = "kanban" | "lista";
 
 export function ComandasPage() {
   const [period, setPeriod] = useState<ComandasPeriod>(() => {
@@ -19,6 +23,7 @@ export function ComandasPage() {
       label: "semana",
     };
   });
+  const [viewMode, setViewMode] = useState<ViewMode>("kanban");
 
   const { data, isLoading, error } = useComandasBoard(period);
 
@@ -50,17 +55,43 @@ export function ComandasPage() {
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold text-foreground">Quadro de Comandas</h2>
           <div className="flex items-center gap-2">
-            <PeriodSelector
-              value={period}
-              onChange={setPeriod}
-            />
+            <PeriodSelector value={period} onChange={setPeriod} />
+            <div className="flex rounded-lg border border-border overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setViewMode("kanban")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
+                  viewMode === "kanban"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                }`}
+                aria-label="Visualização kanban"
+              >
+                <LayoutGrid className="size-3.5" />
+                <span className="hidden sm:inline">Kanban</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("lista")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
+                  viewMode === "lista"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                }`}
+                aria-label="Visualização lista"
+              >
+                <List className="size-3.5" />
+                <span className="hidden sm:inline">Lista</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <ComandasKanban
-          board={data?.board ?? emptyBoard}
-          isLoading={isLoading}
-        />
+        {viewMode === "kanban" ? (
+          <ComandasKanban board={data?.board ?? emptyBoard} isLoading={isLoading} />
+        ) : (
+          <ComandaListView board={data?.board ?? emptyBoard} isLoading={isLoading} />
+        )}
       </div>
     </div>
   );

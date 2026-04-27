@@ -1,10 +1,11 @@
 "use client";
 
-import { Clock, Scissors, User } from "lucide-react";
+import { Clock, Scissors, User, ChevronRight } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-import type { ComandaCard as ComandaCardType } from "../types";
+import type { ComandaCard as ComandaCardType, ComandaKanbanStatus } from "../types";
+import { useUpdateComandaStatus } from "../hooks/use-update-comanda-status";
 
 function formatCurrency(centavos: number) {
   return new Intl.NumberFormat("pt-BR", {
@@ -14,16 +15,43 @@ function formatCurrency(centavos: number) {
   }).format(centavos / 100);
 }
 
+const NEXT_STATUS: Record<ComandaKanbanStatus, ComandaKanbanStatus | null> = {
+  em_aberto: "em_atendimento",
+  em_atendimento: "finalizada",
+  finalizada: null,
+};
+
+const NEXT_ACTION_LABEL: Record<ComandaKanbanStatus, string> = {
+  em_aberto: "Iniciar",
+  em_atendimento: "Fechar",
+  finalizada: "",
+};
+
 interface ComandaCardProps {
   comanda: ComandaCardType;
   onClick?: () => void;
   draggable?: boolean;
   dragHandleProps?: React.HTMLAttributes<HTMLDivElement>;
+  onRequestPayment?: (comandaId: string, totalAmount: number) => void;
 }
 
-export function ComandaCard({ comanda, onClick, dragHandleProps }: ComandaCardProps) {
+export function ComandaCard({ comanda, onClick, dragHandleProps, onRequestPayment }: ComandaCardProps) {
   const displayTime = comanda.scheduledTime ?? comanda.openTime;
   const timeLabel = comanda.scheduledTime ? "Agendado para" : "Aberta às";
+  const updateStatus = useUpdateComandaStatus();
+
+  const nextStatus = NEXT_STATUS[comanda.status];
+  const nextLabel = NEXT_ACTION_LABEL[comanda.status];
+
+  function handleQuickAdvance(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!nextStatus) return;
+    if (nextStatus === "finalizada") {
+      onRequestPayment?.(comanda.id, comanda.totalAmount);
+      return;
+    }
+    updateStatus.mutate({ comandaId: comanda.id, status: nextStatus });
+  }
 
   return (
     <div
@@ -38,6 +66,18 @@ export function ComandaCard({ comanda, onClick, dragHandleProps }: ComandaCardPr
         <span className="text-xs font-mono font-medium text-muted-foreground">
           {comanda.cmdNumber}
         </span>
+        {nextStatus && (
+          <button
+            type="button"
+            onClick={handleQuickAdvance}
+            disabled={updateStatus.isPending}
+            className="flex items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/20 disabled:opacity-50 transition-colors"
+            aria-label={`${nextLabel} comanda`}
+          >
+            {updateStatus.isPending ? "..." : nextLabel}
+            <ChevronRight className="size-3" />
+          </button>
+        )}
       </div>
 
       <h3 className="mb-3 text-base font-semibold text-foreground truncate">

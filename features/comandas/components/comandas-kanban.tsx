@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import type { ComandasBoard, ComandaCard as ComandaCardType, ComandaKanbanStatus } from "../types";
 import { ComandaCard } from "./comanda-card";
 import { ComandaDetailDialog } from "./comanda-detail-dialog";
+import { FecharComandaDialog } from "./fechar-comanda-dialog";
 import { useUpdateComandaStatus } from "../hooks/use-update-comanda-status";
 
 const COLUMN_STATUS: Record<string, ComandaKanbanStatus> = {
@@ -73,10 +74,12 @@ function DraggableCard({
   comanda,
   onClick,
   isFinalizada,
+  onRequestPayment,
 }: {
   comanda: ComandaCardType;
   onClick: () => void;
   isFinalizada: boolean;
+  onRequestPayment?: (id: string, total: number) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: comanda.id,
@@ -92,6 +95,7 @@ function DraggableCard({
       <ComandaCard
         comanda={comanda}
         onClick={onClick}
+        onRequestPayment={onRequestPayment}
         dragHandleProps={isFinalizada ? {} : { ...listeners, ...attributes }}
       />
     </div>
@@ -107,6 +111,7 @@ interface ComandasKanbanProps {
 export function ComandasKanban({ board, isLoading }: ComandasKanbanProps) {
   const [selectedComandaId, setSelectedComandaId] = useState<string | null>(null);
   const [activeCard, setActiveCard] = useState<ComandaCardType | null>(null);
+  const [paymentTarget, setPaymentTarget] = useState<{ id: string; total: number } | null>(null);
   const updateStatus = useUpdateComandaStatus();
 
   const sensors = useSensors(
@@ -164,6 +169,7 @@ export function ComandasKanban({ board, isLoading }: ComandasKanbanProps) {
                 key={c.id}
                 comanda={c}
                 onClick={() => setSelectedComandaId(c.id)}
+                onRequestPayment={(id, total) => setPaymentTarget({ id, total })}
                 isFinalizada={false}
               />
             ))}
@@ -181,6 +187,7 @@ export function ComandasKanban({ board, isLoading }: ComandasKanbanProps) {
                 key={c.id}
                 comanda={c}
                 onClick={() => setSelectedComandaId(c.id)}
+                onRequestPayment={(id, total) => setPaymentTarget({ id, total })}
                 isFinalizada={false}
               />
             ))}
@@ -215,6 +222,15 @@ export function ComandasKanban({ board, isLoading }: ComandasKanbanProps) {
         <ComandaDetailDialog
           comandaId={selectedComandaId}
           onClose={() => setSelectedComandaId(null)}
+        />
+      )}
+
+      {paymentTarget && (
+        <FecharComandaDialog
+          comandaId={paymentTarget.id}
+          totalAmount={paymentTarget.total}
+          isOpen={true}
+          onClose={() => setPaymentTarget(null)}
         />
       )}
     </>

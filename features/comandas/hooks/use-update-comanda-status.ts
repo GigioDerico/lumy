@@ -35,7 +35,7 @@ export function useUpdateComandaStatus() {
   return useMutation<UpdateStatusResult, Error, UpdateStatusPayload>({
     mutationFn: updateComandaStatus,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["comandas", "board"] });
+      void queryClient.refetchQueries({ queryKey: ["comandas", "board"] });
     },
     onError: (error) => {
       const msgs: Record<string, string> = {
