@@ -9,6 +9,7 @@ export { useCreateComanda } from "./hooks/use-create-comanda";
 export { useUpdateComandaStatus } from "./hooks/use-update-comanda-status";
 export { useUpdateComanda } from "./hooks/use-update-comanda";
 export { ComandaDetailDialog } from "./components/comanda-detail-dialog";
+export { FecharComandaDialog } from "./components/fechar-comanda-dialog";
 export type {
   ComandaCard as ComandaCardType,
   ComandasBoard,

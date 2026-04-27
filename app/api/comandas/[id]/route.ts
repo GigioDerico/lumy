@@ -49,7 +49,7 @@ export async function GET(
         customer_id,
         customers!customer_id ( id, name, phone ),
         cashier_ticket_items!cashier_ticket_id (
-          id, price, quantity,
+          id, price,
           services!service_id ( id, name, public_id ),
           employees!employee_id ( id, name, public_id )
         )

@@ -21,6 +21,7 @@ import { useServices } from "@/features/services";
 
 import { useUpdateComandaStatus } from "../hooks/use-update-comanda-status";
 import type { ComandaKanbanStatus } from "../types";
+import { FecharComandaDialog } from "./fechar-comanda-dialog";
 
 function formatCurrency(centavos: number) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
@@ -63,7 +64,6 @@ type ComandaDetail = {
   cashier_ticket_items: Array<{
     id: string;
     price: number;
-    quantity: number;
     services: { id: string; name: string; public_id: number } | null;
     employees: { id: string; name: string; public_id: number } | null;
   }>;
@@ -87,13 +87,14 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
   const [addServiceId, setAddServiceId] = useState("");
   const [addEmployeeId, setAddEmployeeId] = useState("");
   const [addError, setAddError] = useState("");
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
 
   const queryClient = useQueryClient();
   const updateStatus = useUpdateComandaStatus();
   const servicesQuery = useServices({ page: 1, limit: 100 });
   const employeesQuery = useEmployeeOptions();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error: queryError } = useQuery({
     queryKey: ["comanda-detail", comandaId],
     queryFn: () => fetchComandaDetail(comandaId!),
     enabled: Boolean(comandaId),
@@ -156,6 +157,13 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
     if (!data || !comandaId) return;
     const nextStatus = NEXT_STATUS[data.status as ComandaKanbanStatus];
     if (!nextStatus) return;
+
+    // Se for fechar comanda, abre o dialog de pagamento
+    if (nextStatus === "finalizada") {
+      setShowPaymentDialog(true);
+      return;
+    }
+
     updateStatus.mutate(
       { comandaId, status: nextStatus },
       { onSuccess: handleClose }
@@ -179,6 +187,7 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
   const isOptionsLoading = servicesQuery.isLoading || employeesQuery.isLoading;
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-lg">
         <DialogHeader>
@@ -201,6 +210,13 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
               <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
               <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
               <div className="h-20 animate-pulse rounded bg-muted" />
+            </div>
+          )}
+
+          {queryError && (
+            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+              <p className="text-sm font-medium text-destructive">Erro ao carregar comanda</p>
+              <p className="mt-0.5 text-xs text-destructive/80">{queryError.message}</p>
             </div>
           )}
 
@@ -377,5 +393,17 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
         </div>
       </DialogContent>
     </Dialog>
-  );
+
+    {data && (
+      <FecharComandaDialog
+        comandaId={comandaId!}
+        totalAmount={data.total_amount}
+        isOpen={showPaymentDialog}
+        onClose={() => {
+          setShowPaymentDialog(false);
+          handleClose();
+        }}
+      />
+    )}
+  </>);
 }
