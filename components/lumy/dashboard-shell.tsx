@@ -13,8 +13,10 @@ import {
   Search,
   Settings,
   Sparkles,
+  TrendingDown,
   User,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 
@@ -39,6 +41,11 @@ const navItems = [
 
 const adminNavItems = [
   { href: "/usuarios", label: "Usuários", icon: Settings },
+];
+
+const financeNavItems = [
+  { href: "/despesas", label: "Despesas", icon: TrendingDown },
+  { href: "/vales", label: "Vales", icon: Wallet },
 ];
 
 export function DashboardShell({
@@ -137,6 +144,36 @@ export function DashboardShell({
               })}
             </div>
           )}
+
+          {/* Seção FINANCEIRO */}
+          <div className="mt-2">
+            <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+              Financeiro
+            </p>
+            <nav className="space-y-0.5">
+              {financeNavItems.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  pathname === item.href || pathname.startsWith(item.href + "/");
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
         </nav>
       </aside>
 
