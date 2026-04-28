@@ -4,6 +4,7 @@ import { useCashierSummaryToday } from "@/features/commands";
 
 import { CaixaKpiCards } from "./caixa-kpi-cards";
 import { CaixaStatusCard } from "./caixa-status-card";
+import { ResumoPagamentoCards } from "./resumo-pagamento-cards";
 
 export function CaixaPage() {
   const summaryQuery = useCashierSummaryToday();
@@ -25,6 +26,12 @@ export function CaixaPage() {
       />
 
       <CaixaKpiCards
+        summary={summaryQuery.data}
+        isLoading={summaryQuery.isLoading}
+        isError={summaryQuery.isError}
+      />
+
+      <ResumoPagamentoCards
         summary={summaryQuery.data}
         isLoading={summaryQuery.isLoading}
         isError={summaryQuery.isError}
