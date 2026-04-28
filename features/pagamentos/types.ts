@@ -15,6 +15,7 @@ export interface Pagamento {
   description: string | null;
   paidAt: string;
   vndNumber: string | null;
+  customerName: string | null;
 }
 
 export interface DistribuicaoItem {

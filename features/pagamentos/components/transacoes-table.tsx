@@ -45,7 +45,14 @@ export function TransacoesTable() {
                 <td className="py-3 pr-4 text-muted-foreground">{format(new Date(p.paidAt), "dd MMM yyyy, HH:mm", { locale: ptBR })}</td>
                 <td className="py-3 pr-4 text-muted-foreground">{p.paymentMethod}</td>
                 <td className="py-3 pr-4"><StatusBadge status={p.status} /></td>
-                <td className="py-3 pr-4 text-muted-foreground">{p.vndNumber ?? "—"}</td>
+                <td className="py-3 pr-4 text-muted-foreground">
+                  {p.vndNumber ? (
+                    <span>
+                      {p.vndNumber}
+                      {p.customerName && <span className="text-foreground font-medium"> — {p.customerName}</span>}
+                    </span>
+                  ) : "—"}
+                </td>
                 <td className="py-3 text-right font-semibold text-foreground">{formatCurrency(p.amount)}</td>
               </tr>
             ))}
@@ -65,7 +72,14 @@ export function TransacoesTable() {
             </div>
             <div className="mt-3 flex items-center justify-between">
               <StatusBadge status={p.status} />
-              <span className="text-xs text-muted-foreground">{p.vndNumber ?? "Avulso"}</span>
+              <span className="text-xs text-muted-foreground">
+                {p.vndNumber ? (
+                  <span>
+                    {p.vndNumber}
+                    {p.customerName && <span className="text-foreground font-medium"> — {p.customerName}</span>}
+                  </span>
+                ) : "Avulso"}
+              </span>
             </div>
           </div>
         ))}

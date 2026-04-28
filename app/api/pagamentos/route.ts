@@ -95,28 +95,51 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "internal_error", details: pagamentosError.message }, { status: 500 });
   }
 
-  // Join manual com cashier_tickets para obter vndNumber
+  // Join manual com cashier_tickets para obter vndNumber + customer_id
   const ticketIds = Array.from(new Set((pagamentosData ?? []).map((p) => p.cashier_ticket_id).filter(Boolean)));
-  const ticketsMap = new Map<string, { public_id: number }>();
+  const ticketsMap = new Map<string, { public_id: number; customer_id: string | null }>();
 
   if (ticketIds.length > 0) {
     const { data: ticketsData, error: ticketsError } = await adminClient
       .from("cashier_tickets")
-      .select("id, public_id")
+      .select("id, public_id, customer_id")
       .in("id", ticketIds)
-      .returns<{ id: string; public_id: number }[]>();
+      .returns<{ id: string; public_id: number; customer_id: string | null }[]>();
 
     if (ticketsError) {
       console.error("[GET /api/pagamentos] cashier_tickets error:", ticketsError);
     } else {
       for (const t of ticketsData ?? []) {
-        ticketsMap.set(t.id, { public_id: t.public_id });
+        ticketsMap.set(t.id, { public_id: t.public_id, customer_id: t.customer_id });
+      }
+    }
+  }
+
+  // Join manual com customers para obter nomes
+  const customerIds = Array.from(new Set(
+    Array.from(ticketsMap.values()).map((t) => t.customer_id).filter(Boolean)
+  ));
+  const customersMap = new Map<string, { name: string }>();
+
+  if (customerIds.length > 0) {
+    const { data: customersData, error: customersError } = await adminClient
+      .from("customers")
+      .select("id, name")
+      .in("id", customerIds)
+      .returns<{ id: string; name: string }[]>();
+
+    if (customersError) {
+      console.error("[GET /api/pagamentos] customers error:", customersError);
+    } else {
+      for (const c of customersData ?? []) {
+        customersMap.set(c.id, { name: c.name });
       }
     }
   }
 
   const pagamentos = (pagamentosData ?? []).map((p) => {
     const ticket = p.cashier_ticket_id ? ticketsMap.get(p.cashier_ticket_id) : null;
+    const customerName = ticket?.customer_id ? customersMap.get(ticket.customer_id)?.name ?? null : null;
     return {
       id: p.id,
       publicId: p.public_id,
@@ -127,6 +150,7 @@ export async function GET(request: NextRequest) {
       description: p.description,
       paidAt: p.paid_at,
       vndNumber: ticket ? `VND-${String(ticket.public_id).padStart(3, "0")}` : null,
+      customerName,
     };
   });
 
