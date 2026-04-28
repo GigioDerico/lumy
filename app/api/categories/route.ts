@@ -1,164 +1,84 @@
+// app/api/categories/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import type { Category, CreatedCategory, CreateCategoryPayload } from "@/features/services/types";
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 
+const ALLOWED_ROLES = ["admin", "receptionist"] as const;
+
 const CreateCategorySchema = z.object({
-  name: z.string().trim().min(1, "nome obrigatório").max(100, "nome muito longo"),
+  name: z.string().min(1).max(100),
+  description: z.string().max(500).optional(),
+  color: z.string().max(20).optional(),
+  icon: z.string().max(50).optional(),
+  active: z.boolean().optional().default(true),
 });
 
-type ProfileRow = {
-  role: string;
-  is_active: boolean;
-};
+async function getAuthenticatedProfile() {
+  const supabase = await createServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return { unauthorized: true as const };
 
-export async function GET() {
-  type CategoryRow = {
-    id: number;
-    name: string;
-    created_at: string;
-  };
+  const adminClient = createServiceRoleClient();
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles")
+    .select("role, salon_id")
+    .eq("user_id", user.id)
+    .maybeSingle<{ role: string; salon_id: string }>();
 
-  type ServiceCategoryRow = {
-    category_id: number | null;
-  };
-
-  const mapRowsToCategories = (
-    categoryRows: CategoryRow[],
-    serviceRows: ServiceCategoryRow[]
-  ): Category[] => {
-    const counters = new Map<number, number>();
-
-    for (const service of serviceRows) {
-      if (service.category_id === null) continue;
-      const key = Number(service.category_id);
-      counters.set(key, (counters.get(key) ?? 0) + 1);
-    }
-
-    return categoryRows.map((category) => ({
-      id: Number(category.id),
-      name: category.name,
-      created_at: category.created_at,
-      service_count: counters.get(Number(category.id)) ?? 0,
-    }));
-  };
-
-  try {
-    const adminClient = createServiceRoleClient();
-
-    const { data: rpcData, error: rpcError } = await adminClient.rpc("get_categories");
-
-    if (!rpcError) {
-      const categories = (rpcData as unknown as Category[]) ?? [];
-      return NextResponse.json({ categories });
-    }
-
-    const { data: categoryRows, error: categoriesError } = await adminClient
-      .from("categories")
-      .select("id, name, created_at")
-      .is("deleted_at", null)
-      .order("name", { ascending: true })
-      .returns<CategoryRow[]>();
-
-    if (categoriesError) {
-      return NextResponse.json({ error: "internal_error" }, { status: 500 });
-    }
-
-    const { data: serviceRows, error: servicesError } = await adminClient
-      .from("services")
-      .select("category_id")
-      .is("deleted_at", null)
-      .not("category_id", "is", null)
-      .returns<ServiceCategoryRow[]>();
-
-    if (servicesError) {
-      return NextResponse.json({ error: "internal_error" }, { status: 500 });
-    }
-
-    const categories = mapRowsToCategories(categoryRows ?? [], serviceRows ?? []);
-    return NextResponse.json({ categories });
-  } catch {
-    const supabase = await createServerClient();
-    const { data, error } = await supabase
-      .from("categories")
-      .select("id, name, created_at")
-      .is("deleted_at", null)
-      .order("name", { ascending: true });
-
-    if (error) {
-      return NextResponse.json({ error: "internal_error" }, { status: 500 });
-    }
-
-    const categories: Category[] = (data ?? []).map((category) => ({
-      id: Number(category.id),
-      name: category.name,
-      created_at: category.created_at,
-      service_count: 0,
-    }));
-
-    return NextResponse.json({ categories });
+  if (profileError || !profile) return { unauthorized: true as const };
+  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+    return { unauthorized: false as const, forbidden: true as const, profile };
   }
+  return { unauthorized: false as const, forbidden: false as const, profile };
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await getAuthenticatedProfile();
+  if (auth.unauthorized) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (auth.forbidden) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+
+  const adminClient = createServiceRoleClient();
+  const { data, error } = await adminClient.rpc("get_categories", {
+    p_salon_id: auth.profile.salon_id,
+  });
+
+  if (error) return NextResponse.json({ error: "internal_error" }, { status: 500 });
+
+  return NextResponse.json({ categories: data ?? [] });
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-    error: sessionError,
-  } = await supabase.auth.getUser();
+  const auth = await getAuthenticatedProfile();
+  if (auth.unauthorized) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (auth.forbidden) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
-  if (sessionError || !user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
-  const rawBody = (await request.json().catch(() => null)) as unknown;
-  const parsed = CreateCategorySchema.safeParse(rawBody ?? {});
+  const body = (await request.json().catch(() => null)) as unknown;
+  const parsed = CreateCategorySchema.safeParse(body ?? {});
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "validation_error", details: parsed.error.issues[0]?.message },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
 
-  const payload: CreateCategoryPayload = parsed.data;
   const adminClient = createServiceRoleClient();
+  const { data, error } = await adminClient
+    .from("categories")
+    .insert({
+      salon_id: auth.profile.salon_id,
+      name: parsed.data.name,
+      description: parsed.data.description ?? null,
+      color: parsed.data.color ?? "#6366f1",
+      icon: parsed.data.icon ?? "box",
+      active: parsed.data.active,
+    })
+    .select("id, name, description, color, icon, active, created_at")
+    .single();
 
-  const { data: profile, error: profileError } = await adminClient
-    .from("profiles")
-    .select("role, is_active")
-    .eq("user_id", user.id)
-    .maybeSingle<ProfileRow>();
-
-  if (profileError || !profile || !profile.is_active) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
-  if (profile.role !== "admin") {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  }
-
-  try {
-    const { data: createdCategory, error: insertError } = await adminClient
-      .from("categories")
-      .insert({ name: payload.name })
-      .select("id, name, created_at")
-      .maybeSingle<CreatedCategory>();
-
-    if (insertError) {
-      if (insertError.code === "23505") {
-        return NextResponse.json({ error: "duplicate_name" }, { status: 409 });
-      }
-
-      throw insertError;
+  if (error) {
+    if (error.message?.includes("unique")) {
+      return NextResponse.json({ error: "duplicate_name" }, { status: 409 });
     }
-
-    if (!createdCategory) {
-      throw new Error("missing_created_category");
-    }
-
-    return NextResponse.json(createdCategory, { status: 201 });
-  } catch {
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
+
+  return NextResponse.json(data, { status: 201 });
 }

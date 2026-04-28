@@ -10,12 +10,16 @@ import {
   ChevronDown,
   ClipboardList,
   CreditCard,
+  Grid3X3,
+  List,
   Menu,
+  Package,
   Scissors,
   Search,
   Settings,
   ShoppingBag,
   Sparkles,
+  Tag,
   TrendingDown,
   User,
   Users,
@@ -40,7 +44,12 @@ const navItems = [
   { href: "/caixa", label: "Caixa", icon: Wallet },
   { href: "/clientes", label: "Clientes", icon: Users },
   { href: "/funcionarios", label: "Colaboradores", icon: User },
-  { href: "/services", label: "Serviços", icon: Scissors },
+];
+
+const catalogNavItems = [
+  { href: "/categorias", label: "Categorias", icon: Grid3X3 },
+  { href: "/servicos", label: "Serviços", icon: Tag },
+  { href: "/pacotes", label: "Pacotes", icon: Package },
 ];
 
 const adminNavItems = [
@@ -123,6 +132,34 @@ export function DashboardShell({
             })}
           </div>
 
+          {/* Seção CATÁLOGO */}
+          <div className="space-y-1">
+            <p className="px-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              Catálogo
+            </p>
+            {catalogNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground hover:bg-muted/60"
+                  )}
+                >
+                  <Icon className="size-4" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+
           {viewerRole === "admin" && (
             <div className="space-y-1">
               <p className="px-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -138,7 +175,7 @@ export function DashboardShell({
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                       isActive
                         ? "bg-primary/10 text-primary"
                         : "text-foreground hover:bg-muted/60"
