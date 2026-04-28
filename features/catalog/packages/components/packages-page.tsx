@@ -1,11 +1,14 @@
 // features/catalog/packages/components/packages-page.tsx
 "use client";
 
-import { useState } from "react";
-import { Plus, Clock, Percent, Package, MoreVertical, Search, Filter } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Plus, Clock, Percent, Package, Search, Filter, X } from "lucide-react";
 
 import { usePackages } from "../hooks/use-packages";
+import { useCreatePackage } from "../hooks/use-create-package";
+import { useServices } from "../../services/hooks/use-services";
 import { ViewToggle } from "../../shared/components/view-toggle";
+import { ActionMenu } from "../../shared/components/action-menu";
 import type { PackageItem } from "../types";
 
 function formatCurrency(value: number): string {
@@ -29,9 +32,7 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
             <p className="text-xs text-muted-foreground">{pkg.description ?? "Sem descrição"}</p>
           </div>
         </div>
-        <button type="button" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
-          <MoreVertical className="size-4" />
-        </button>
+        <ActionMenu isActive={pkg.active} />
       </div>
 
       <div>
@@ -94,9 +95,7 @@ function PackageListItem({ pkg }: { pkg: PackageItem }) {
         <p className="text-xs text-muted-foreground line-through">{formatCurrency(pkg.original_price)}</p>
         <p className="text-sm font-semibold">{formatCurrency(pkg.price)}</p>
       </div>
-      <button type="button" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
-        <MoreVertical className="size-4" />
-      </button>
+      <ActionMenu isActive={pkg.active} />
     </div>
   );
 }
@@ -104,6 +103,7 @@ function PackageListItem({ pkg }: { pkg: PackageItem }) {
 export function PackagesPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
+  const [showModal, setShowModal] = useState(false);
 
   const { data, isLoading } = usePackages({
     search: search.trim() || undefined,
@@ -124,6 +124,7 @@ export function PackagesPage() {
         </div>
         <button
           type="button"
+          onClick={() => setShowModal(true)}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
           <Plus className="size-4" />
@@ -182,6 +183,153 @@ export function PackagesPage() {
           ))}
         </div>
       )}
+
+      {showModal && <NewPackageModal onClose={() => setShowModal(false)} />}
+    </div>
+  );
+}
+
+function NewPackageModal({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [discount, setDiscount] = useState(20);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+
+  const { data: servicesData } = useServices({ limit: 100 });
+  const createPackage = useCreatePackage();
+
+  const availableServices = servicesData?.services ?? [];
+
+  const { totalDuration, originalPrice, finalPrice } = useMemo(() => {
+    const selected = availableServices.filter((s) => selectedServiceIds.includes(String(s.id)));
+    const duration = selected.reduce((sum, s) => sum + s.duration_minutes, 0);
+    const original = selected.reduce((sum, s) => sum + Math.round(s.price * 100), 0);
+    const final = Math.round(original * (1 - discount / 100));
+    return { totalDuration: duration, originalPrice: original, finalPrice: final };
+  }, [selectedServiceIds, availableServices, discount]);
+
+  function toggleService(id: string) {
+    setSelectedServiceIds((prev) =>
+      prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
+    );
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim() || selectedServiceIds.length === 0) return;
+
+    createPackage.mutate(
+      {
+        name: name.trim(),
+        description: description.trim() || undefined,
+        duration_minutes: totalDuration,
+        discount_percent: discount,
+        price: finalPrice,
+        original_price: originalPrice,
+        service_ids: selectedServiceIds,
+      },
+      {
+        onSuccess: () => onClose(),
+      }
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Novo Pacote</h2>
+            <p className="text-sm text-muted-foreground">Crie um pacote combinando serviços com desconto especial.</p>
+          </div>
+          <button type="button" onClick={onClose} className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium">Nome do Pacote</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ex: Dia de Noiva"
+              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">Descrição</label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Descreva o pacote..."
+              rows={3}
+              className="min-h-[80px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium">Serviços Inclusos</label>
+            <div className="max-h-48 overflow-y-auto rounded-lg border border-border p-3 space-y-2">
+              {availableServices.length === 0 && (
+                <p className="text-sm text-muted-foreground">Nenhum serviço disponível.</p>
+              )}
+              {availableServices.map((s) => (
+                <label key={s.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedServiceIds.includes(String(s.id))}
+                    onChange={() => toggleService(String(s.id))}
+                    className="size-4 rounded border-border"
+                  />
+                  {s.name}
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{selectedServiceIds.length} serviço{selectedServiceIds.length !== 1 ? 's' : ''} selecionado{selectedServiceIds.length !== 1 ? 's' : ''}</p>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">Desconto (%)</label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={discount}
+              onChange={(e) => setDiscount(Number(e.target.value))}
+              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+            />
+          </div>
+
+          {selectedServiceIds.length > 0 && (
+            <div className="rounded-lg bg-muted/50 p-3 text-sm">
+              <p className="text-muted-foreground">Tempo total: <span className="font-medium text-foreground">{totalDuration} min</span></p>
+              <p className="text-muted-foreground">Preço original: <span className="font-medium text-foreground">{formatCurrency(originalPrice / 100)}</span></p>
+              <p className="text-muted-foreground">Preço final: <span className="font-semibold text-primary">{formatCurrency(finalPrice / 100)}</span></p>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={createPackage.isPending || !name.trim() || selectedServiceIds.length === 0}
+              className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            >
+              {createPackage.isPending ? "Criando..." : "Criar Pacote"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

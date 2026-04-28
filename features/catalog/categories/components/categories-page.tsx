@@ -2,11 +2,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Package, MoreVertical } from "lucide-react";
+import { Plus, Package } from "lucide-react";
 
 import { useCategories } from "../hooks/use-categories";
 import { useCreateCategory } from "../hooks/use-create-category";
 import { ViewToggle } from "../../shared/components/view-toggle";
+import { ActionMenu } from "../../shared/components/action-menu";
 import type { Category } from "../types";
 
 const ICON_MAP: Record<string, React.ReactNode> = {
@@ -43,9 +44,7 @@ function CategoryCard({ category }: { category: Category }) {
             <p className="text-xs text-muted-foreground">{category.service_count} serviço{category.service_count !== 1 ? 's' : ''}</p>
           </div>
         </div>
-        <button type="button" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
-          <MoreVertical className="size-4" />
-        </button>
+        <ActionMenu isActive={category.active} />
       </div>
 
       <p className="text-sm text-muted-foreground line-clamp-2">{category.description ?? "Sem descrição"}</p>
@@ -81,9 +80,7 @@ function CategoryListItem({ category }: { category: Category }) {
         </div>
         <p className="text-xs text-muted-foreground">{category.service_count} serviço{category.service_count !== 1 ? 's' : ''} · {category.description ?? "Sem descrição"}</p>
       </div>
-      <button type="button" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
-        <MoreVertical className="size-4" />
-      </button>
+      <ActionMenu isActive={category.active} />
     </div>
   );
 }

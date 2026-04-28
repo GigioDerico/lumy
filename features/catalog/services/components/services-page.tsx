@@ -2,11 +2,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Clock, MoreVertical, Search, Filter } from "lucide-react";
+import { Plus, Clock, MoreVertical, Search, Filter, X } from "lucide-react";
 
 import { useServices } from "../hooks/use-services";
 import { useCategories } from "../../categories/hooks/use-categories";
 import { ViewToggle } from "../../shared/components/view-toggle";
+import { ActionMenu } from "../../shared/components/action-menu";
+import { useCreateService } from "../../../services/hooks/use-create-service";
 import type { ServiceItem } from "../types";
 
 function formatCurrency(value: number): string {
@@ -25,9 +27,7 @@ function ServiceCard({ service }: { service: ServiceItem }) {
           <h3 className="text-sm font-semibold text-foreground">{service.name}</h3>
           <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"}</p>
         </div>
-        <button type="button" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
-          <MoreVertical className="size-4" />
-        </button>
+        <ActionMenu isActive={service.active} />
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -62,9 +62,7 @@ function ServiceListItem({ service }: { service: ServiceItem }) {
         <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"} · {service.duration_minutes} min</p>
       </div>
       <span className="shrink-0 text-sm font-semibold">{formatCurrency(service.price)}</span>
-      <button type="button" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
-        <MoreVertical className="size-4" />
-      </button>
+      <ActionMenu isActive={service.active} />
     </div>
   );
 }
@@ -73,6 +71,7 @@ export function ServicesPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [showModal, setShowModal] = useState(false);
 
   const { data, isLoading } = useServices({
     search: search.trim() || undefined,
@@ -95,6 +94,7 @@ export function ServicesPage() {
         </div>
         <button
           type="button"
+          onClick={() => setShowModal(true)}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
           <Plus className="size-4" />
@@ -160,6 +160,171 @@ export function ServicesPage() {
           ))}
         </div>
       )}
+
+      {showModal && <NewServiceModal onClose={() => setShowModal(false)} />}
+    </div>
+  );
+}
+
+function NewServiceModal({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [duration, setDuration] = useState("");
+  const [commission, setCommission] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [active, setActive] = useState(true);
+
+  const { data: categoriesData } = useCategories();
+  const createService = useCreateService();
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim() || !price || !duration || !commission) return;
+
+    const priceValue = Number(price.replace(",", "."));
+    const durationValue = Number(duration);
+    const commissionValue = Number(commission.replace(",", "."));
+
+    createService.mutate(
+      {
+        name: name.trim(),
+        description: description.trim() || null,
+        price: priceValue,
+        duration_minutes: durationValue,
+        commission_rate: commissionValue,
+        category_id: categoryId ? Number(categoryId) : undefined,
+        active,
+      },
+      {
+        onSuccess: () => onClose(),
+      }
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Novo Serviço</h2>
+            <p className="text-sm text-muted-foreground">Cadastre um novo serviço no catálogo.</p>
+          </div>
+          <button type="button" onClick={onClose} className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium">Nome</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ex: Manicure Gel"
+              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">Descrição</label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Descrição opcional"
+              rows={2}
+              className="min-h-[60px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-sm font-medium">Preço (R$)</label>
+              <input
+                type="number"
+                min={0.01}
+                step={0.01}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="150,00"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">Duração (min)</label>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="45"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">Comissão (%)</label>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step={0.01}
+                value={commission}
+                onChange={(e) => setCommission(e.target.value)}
+                placeholder="30"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium">Categoria</label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Sem categoria</option>
+                {(categoriesData?.categories ?? []).map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                ))}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={active}
+                onChange={(e) => setActive(e.target.checked)}
+                className="size-4 rounded border-border"
+              />
+              Serviço ativo
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={createService.isPending || !name.trim() || !price || !duration || !commission}
+              className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            >
+              {createService.isPending ? "Criando..." : "Criar Serviço"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,117 @@
+<h2>Design — Seção 3: Layout da Página /fluxo-caixa/movimentacoes</h2>
+<p class="subtitle">Página de lista completa com filtros, paginação e badges. Clique para confirmar.</p>
+
+<div class="cards">
+  <div class="card" data-choice="mov-layout" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="font-family:Inter,sans-serif;font-size:12px;background:#faf9f7;padding:16px;border-radius:8px;color:#333;">
+
+        <!-- Header -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div style="font-size:10px;color:#7c3aed;margin-bottom:2px;">← Fluxo de Caixa</div>
+            <div style="font-size:15px;font-weight:700;color:#1a1a1a;">Todas as Movimentações</div>
+            <div style="color:#888;font-size:10px;">Histórico completo de entradas e saídas.</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:5px 10px;font-size:11px;">📅 Abr 2026</div>
+            <div style="display:flex;gap:4px;">
+              <div style="background:#f3f4f6;border-radius:6px;padding:4px 8px;font-size:10px;">Todos</div>
+              <div style="background:#f0fdf4;color:#16a34a;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:600;">Entradas</div>
+              <div style="background:#fef2f2;color:#dc2626;border-radius:6px;padding:4px 8px;font-size:10px;">Saídas</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:5px 10px;font-size:11px;">Categoria ▾</div>
+          </div>
+        </div>
+
+        <!-- Totalizador do filtro -->
+        <div style="display:flex;gap:12px;margin-bottom:12px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;">
+          <div style="font-size:10px;color:#888;">Resultados filtrados:</div>
+          <div style="font-size:10px;color:#16a34a;font-weight:600;">↗ Entradas: R$ 42.500</div>
+          <div style="font-size:10px;color:#dc2626;font-weight:600;">↙ Saídas: R$ 18.200</div>
+          <div style="font-size:10px;font-weight:600;">Saldo: R$ 24.300</div>
+          <div style="margin-left:auto;font-size:10px;color:#888;">143 registros</div>
+        </div>
+
+        <!-- Tabela desktop -->
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:10px;">
+          <div style="display:grid;grid-template-columns:50px 1fr 80px 65px 75px;gap:8px;padding:8px 12px;background:#f9fafb;font-size:10px;color:#888;font-weight:600;border-bottom:1px solid #e5e7eb;">
+            <div>Data</div><div>Descrição</div><div>Categoria</div><div>Tipo</div><div style="text-align:right;">Valor</div>
+          </div>
+          <!-- Row 1 -->
+          <div style="display:grid;grid-template-columns:50px 1fr 80px 65px 75px;gap:8px;padding:8px 12px;font-size:10px;border-bottom:1px solid #f3f4f6;align-items:center;">
+            <div style="color:#888;">26 Abr</div>
+            <div style="font-weight:500;">Vendas do dia</div>
+            <div><span style="background:#f0fdf4;color:#16a34a;padding:2px 6px;border-radius:4px;font-size:9px;">Receita</span></div>
+            <div><span style="background:#f0fdf4;color:#16a34a;padding:2px 6px;border-radius:4px;font-size:9px;">↗ Entrada</span></div>
+            <div style="text-align:right;color:#16a34a;font-weight:700;">+ R$ 1.250</div>
+          </div>
+          <!-- Row 2 -->
+          <div style="display:grid;grid-template-columns:50px 1fr 80px 65px 75px;gap:8px;padding:8px 12px;font-size:10px;border-bottom:1px solid #f3f4f6;align-items:center;">
+            <div style="color:#888;">26 Abr</div>
+            <div style="font-weight:500;">Compra de produtos</div>
+            <div><span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-size:9px;">Estoque</span></div>
+            <div><span style="background:#fef2f2;color:#dc2626;padding:2px 6px;border-radius:4px;font-size:9px;">↙ Saída</span></div>
+            <div style="text-align:right;color:#dc2626;font-weight:700;">− R$ 450</div>
+          </div>
+          <!-- Row 3 -->
+          <div style="display:grid;grid-template-columns:50px 1fr 80px 65px 75px;gap:8px;padding:8px 12px;font-size:10px;border-bottom:1px solid #f3f4f6;align-items:center;">
+            <div style="color:#888;">25 Abr</div>
+            <div style="font-weight:500;">Vendas do dia</div>
+            <div><span style="background:#f0fdf4;color:#16a34a;padding:2px 6px;border-radius:4px;font-size:9px;">Receita</span></div>
+            <div><span style="background:#f0fdf4;color:#16a34a;padding:2px 6px;border-radius:4px;font-size:9px;">↗ Entrada</span></div>
+            <div style="text-align:right;color:#16a34a;font-weight:700;">+ R$ 1.180</div>
+          </div>
+          <!-- Row 4 -->
+          <div style="display:grid;grid-template-columns:50px 1fr 80px 65px 75px;gap:8px;padding:8px 12px;font-size:10px;border-bottom:1px solid #f3f4f6;align-items:center;">
+            <div style="color:#888;">25 Abr</div>
+            <div style="font-weight:500;">Aluguel da unidade</div>
+            <div><span style="background:#f3f4f6;color:#374151;padding:2px 6px;border-radius:4px;font-size:9px;">Despesa Fixa</span></div>
+            <div><span style="background:#fef2f2;color:#dc2626;padding:2px 6px;border-radius:4px;font-size:9px;">↙ Saída</span></div>
+            <div style="text-align:right;color:#dc2626;font-weight:700;">− R$ 2.500</div>
+          </div>
+          <!-- Row 5 -->
+          <div style="display:grid;grid-template-columns:50px 1fr 80px 65px 75px;gap:8px;padding:8px 12px;font-size:10px;align-items:center;">
+            <div style="color:#888;">24 Abr</div>
+            <div style="font-weight:500;">Conta de energia</div>
+            <div><span style="background:#f3f4f6;color:#374151;padding:2px 6px;border-radius:4px;font-size:9px;">Despesa Fixa</span></div>
+            <div><span style="background:#fef2f2;color:#dc2626;padding:2px 6px;border-radius:4px;font-size:9px;">↙ Saída</span></div>
+            <div style="text-align:right;color:#dc2626;font-weight:700;">− R$ 380</div>
+          </div>
+        </div>
+
+        <!-- Paginação -->
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#888;">
+          <div>Mostrando 1–20 de 143</div>
+          <div style="display:flex;gap:4px;">
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;">← Anterior</div>
+            <div style="background:#7c3aed;color:#fff;border-radius:4px;padding:3px 8px;">1</div>
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;">2</div>
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;">3</div>
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;">Próximo →</div>
+          </div>
+        </div>
+
+        <!-- Mobile card (exemplo) -->
+        <div style="margin-top:12px;border-top:2px dashed #e5e7eb;padding-top:12px;">
+          <div style="font-size:10px;color:#888;margin-bottom:8px;">📱 Versão mobile (card por item):</div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:600;font-size:11px;">Vendas do dia</div>
+              <div style="font-size:10px;color:#888;margin-top:2px;">26 Abr · <span style="background:#f0fdf4;color:#16a34a;padding:1px 5px;border-radius:3px;">Receita</span></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700;color:#16a34a;font-size:12px;">+ R$ 1.250</div>
+              <div style="font-size:9px;background:#f0fdf4;color:#16a34a;padding:1px 5px;border-radius:3px;margin-top:2px;">↗ Entrada</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Página /movimentacoes</h3>
+      <p>Filtros inline (Todos/Entradas/Saídas + Categoria), totalizador do filtro, tabela paginada (20/página), cards no mobile.</p>
+    </div>
+  </div>
+</div>
