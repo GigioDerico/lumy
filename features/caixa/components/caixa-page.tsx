@@ -1,6 +1,13 @@
 "use client";
 
+import { useCashierSummaryToday } from "@/features/commands";
+
+import { CaixaKpiCards } from "./caixa-kpi-cards";
+import { CaixaStatusCard } from "./caixa-status-card";
+
 export function CaixaPage() {
+  const summaryQuery = useCashierSummaryToday();
+
   return (
     <div className="space-y-6">
       <div>
@@ -9,6 +16,18 @@ export function CaixaPage() {
           Controle as comandas e os pagamentos do dia.
         </p>
       </div>
+
+      <CaixaStatusCard
+        summary={summaryQuery.data}
+        isLoading={summaryQuery.isLoading}
+        isError={summaryQuery.isError}
+        onRetry={() => void summaryQuery.refetch()}
+      />
+
+      <CaixaKpiCards
+        summary={summaryQuery.data}
+        isLoading={summaryQuery.isLoading}
+      />
     </div>
   );
 }
