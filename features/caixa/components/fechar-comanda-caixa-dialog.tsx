@@ -84,6 +84,28 @@ function valueToInput(value: number): string {
   return value.toFixed(2).replace(".", ",");
 }
 
+function roundCurrency(value: number): number {
+  return Number(value.toFixed(2));
+}
+
+function normalizePaymentsForClose(payments: PaymentEntry[], totalAmount: number): PaymentEntry[] {
+  let accumulated = 0;
+  const normalizedPayments: PaymentEntry[] = [];
+
+  for (const payment of payments) {
+    const remainingAmount = roundCurrency(totalAmount - accumulated);
+    if (remainingAmount <= 0) break;
+
+    const amount = roundCurrency(Math.min(payment.amount, remainingAmount));
+    if (amount <= 0) continue;
+
+    normalizedPayments.push({ method: payment.method, amount });
+    accumulated = roundCurrency(accumulated + amount);
+  }
+
+  return normalizedPayments;
+}
+
 export function FecharComandaCaixaDialog({
   commandId,
   open,
@@ -206,8 +228,10 @@ export function FecharComandaCaixaDialog({
       return;
     }
 
+    const normalizedPayments = normalizePaymentsForClose(payments, totalAmount);
+
     closeCommand.mutate(
-      { ticketId: commandId, payload: { payments } },
+      { ticketId: commandId, payload: { payments: normalizedPayments } },
       {
         onSuccess: () => {
           toast.success("Comanda fechada com sucesso.");
