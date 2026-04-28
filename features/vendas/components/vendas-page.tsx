@@ -6,7 +6,7 @@ import { useVendasKpis } from "../hooks/use-vendas-kpis";
 
 export function VendasPage() {
   const { data: kpis, isLoading: kpisLoading } = useVendasKpis();
-  const emptyKpis = { vendasHoje: 0, ticketMedio: 0, totalVendas: 0, clientesAtendidos: 0 };
+  const emptyKpis = { vendasHoje: 0, ticketMedio: 0, totalVendas: 0, valorTotal: 0, clientesAtendidos: 0 };
 
   return (
     <div className="space-y-6">

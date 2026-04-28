@@ -26,7 +26,7 @@ export function VendasKpiCards({ kpis, isLoading }: { kpis: VendasKpis; isLoadin
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <KpiCard label="Vendas Hoje" value={formatCurrency(kpis.vendasHoje)} iconBg="bg-emerald-50" icon={<TrendingUp className="size-4 text-emerald-600" />} />
       <KpiCard label="Ticket Médio" value={formatCurrency(kpis.ticketMedio)} iconBg="bg-primary/10" icon={<BarChart3 className="size-4 text-primary" />} />
-      <KpiCard label="Total de Vendas" value={kpis.totalVendas} iconBg="bg-blue-50" icon={<ShoppingBag className="size-4 text-blue-600" />} />
+      <KpiCard label="Total em Vendas" value={formatCurrency(kpis.valorTotal)} iconBg="bg-blue-50" icon={<ShoppingBag className="size-4 text-blue-600" />} />
       <KpiCard label="Clientes Atendidos" value={kpis.clientesAtendidos} iconBg="bg-amber-50" icon={<Users className="size-4 text-amber-600" />} />
     </div>
   );

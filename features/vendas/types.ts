@@ -11,6 +11,7 @@ export interface VendasKpis {
   vendasHoje: number;
   ticketMedio: number;
   totalVendas: number;
+  valorTotal: number;
   clientesAtendidos: number;
 }
 
