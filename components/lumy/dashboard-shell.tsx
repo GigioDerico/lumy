@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  ArrowLeftRight,
   Bell,
   Calendar,
   ChevronDown,
@@ -46,10 +47,11 @@ const adminNavItems = [
 ];
 
 const financeNavItems = [
-  { href: "/despesas", label: "Despesas", icon: TrendingDown },
-  { href: "/vales", label: "Vales", icon: Wallet },
-  { href: "/vendas", label: "Vendas", icon: ShoppingBag },
-  { href: "/pagamentos", label: "Pagamentos", icon: CreditCard },
+  { href: "/vendas",        label: "Vendas",        icon: ShoppingBag    },
+  { href: "/pagamentos",    label: "Pagamentos",    icon: CreditCard     },
+  { href: "/fluxo-caixa",   label: "Fluxo de Caixa", icon: ArrowLeftRight },
+  { href: "/despesas",      label: "Despesas",      icon: TrendingDown   },
+  { href: "/vales",         label: "Vales",         icon: Wallet         },
 ];
 
 export function DashboardShell({
