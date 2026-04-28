@@ -33,9 +33,14 @@ function toneClassName(tone: CaixaTone | undefined): string {
 interface CaixaKpiCardsProps {
   summary: CashierSummaryTodayResponse | undefined;
   isLoading: boolean;
+  isError: boolean;
 }
 
-export function CaixaKpiCards({ summary, isLoading }: CaixaKpiCardsProps) {
+export function CaixaKpiCards({
+  summary,
+  isLoading,
+  isError,
+}: CaixaKpiCardsProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -43,6 +48,19 @@ export function CaixaKpiCards({ summary, isLoading }: CaixaKpiCardsProps) {
           <Skeleton key={item} className="h-32 rounded-2xl" />
         ))}
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm md:p-6">
+        <p className="text-sm font-semibold text-foreground">
+          Indicadores indisponíveis
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Não foi possível carregar os valores do caixa no momento.
+        </p>
+      </section>
     );
   }
 

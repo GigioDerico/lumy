@@ -27,6 +27,7 @@ export function CaixaPage() {
       <CaixaKpiCards
         summary={summaryQuery.data}
         isLoading={summaryQuery.isLoading}
+        isError={summaryQuery.isError}
       />
     </div>
   );

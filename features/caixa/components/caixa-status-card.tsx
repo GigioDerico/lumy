@@ -55,7 +55,11 @@ export function CaixaStatusCard({
 
   const openedAt = summary?.cash_open?.opened_at;
   const openedBy = summary?.cash_open?.opened_by;
-  const statusLabel = summary?.closed ? "Fechado" : "Aberto";
+  const isClosed = summary?.closed === true;
+  const statusLabel = isClosed ? "Fechado" : "Aberto";
+  const statusClassName = isClosed
+    ? "border-border/60 bg-muted text-muted-foreground"
+    : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700";
   const balance = summary?.actual_total ?? 0;
 
   return (
@@ -70,7 +74,9 @@ export function CaixaStatusCard({
               <h2 className="text-base font-semibold text-foreground">
                 Status do caixa
               </h2>
-              <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+              <span
+                className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClassName}`}
+              >
                 {statusLabel}
               </span>
             </div>
