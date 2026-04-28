@@ -6,6 +6,8 @@ import { Plus, Clock, Percent, Package, Search, Filter, X } from "lucide-react";
 
 import { usePackages } from "../hooks/use-packages";
 import { useCreatePackage } from "../hooks/use-create-package";
+import { useUpdatePackage } from "../hooks/use-update-package";
+import { useDeletePackage } from "../hooks/use-delete-package";
 import { useServices } from "../../services/hooks/use-services";
 import { ViewToggle } from "../../shared/components/view-toggle";
 import { ActionMenu } from "../../shared/components/action-menu";
@@ -15,7 +17,7 @@ function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function PackageCard({ pkg }: { pkg: PackageItem }) {
+function PackageCard({ pkg, onToggle, onDelete }: { pkg: PackageItem; onToggle: () => void; onDelete: () => void }) {
   const badgeClass = pkg.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -32,7 +34,7 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
             <p className="text-xs text-muted-foreground">{pkg.description ?? "Sem descrição"}</p>
           </div>
         </div>
-        <ActionMenu isActive={pkg.active} />
+        <ActionMenu isActive={pkg.active} onToggleStatus={onToggle} onDelete={onDelete} />
       </div>
 
       <div>
@@ -70,7 +72,7 @@ function PackageCard({ pkg }: { pkg: PackageItem }) {
   );
 }
 
-function PackageListItem({ pkg }: { pkg: PackageItem }) {
+function PackageListItem({ pkg, onToggle, onDelete }: { pkg: PackageItem; onToggle: () => void; onDelete: () => void }) {
   const badgeClass = pkg.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -95,7 +97,7 @@ function PackageListItem({ pkg }: { pkg: PackageItem }) {
         <p className="text-xs text-muted-foreground line-through">{formatCurrency(pkg.original_price)}</p>
         <p className="text-sm font-semibold">{formatCurrency(pkg.price)}</p>
       </div>
-      <ActionMenu isActive={pkg.active} />
+      <ActionMenu isActive={pkg.active} onToggleStatus={onToggle} onDelete={onDelete} />
     </div>
   );
 }
@@ -111,6 +113,17 @@ export function PackagesPage() {
   });
 
   const packages = data?.packages ?? [];
+  const updatePackage = useUpdatePackage();
+  const deletePackage = useDeletePackage();
+
+  function handleToggle(pkg: PackageItem) {
+    updatePackage.mutate({ id: pkg.id, payload: { active: !pkg.active } });
+  }
+
+  function handleDelete(pkg: PackageItem) {
+    if (!confirm(`Tem certeza que deseja excluir o pacote "${pkg.name}"?`)) return;
+    deletePackage.mutate(pkg.id);
+  }
 
   return (
     <div className="space-y-6">
@@ -171,7 +184,7 @@ export function PackagesPage() {
       {!isLoading && packages.length > 0 && view === "grid" && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {packages.map((pkg) => (
-            <PackageCard key={pkg.id} pkg={pkg} />
+            <PackageCard key={pkg.id} pkg={pkg} onToggle={() => handleToggle(pkg)} onDelete={() => handleDelete(pkg)} />
           ))}
         </div>
       )}
@@ -179,7 +192,7 @@ export function PackagesPage() {
       {!isLoading && packages.length > 0 && view === "list" && (
         <div className="space-y-3">
           {packages.map((pkg) => (
-            <PackageListItem key={pkg.id} pkg={pkg} />
+            <PackageListItem key={pkg.id} pkg={pkg} onToggle={() => handleToggle(pkg)} onDelete={() => handleDelete(pkg)} />
           ))}
         </div>
       )}

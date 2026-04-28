@@ -9,13 +9,15 @@ import { useCategories } from "../../categories/hooks/use-categories";
 import { ViewToggle } from "../../shared/components/view-toggle";
 import { ActionMenu } from "../../shared/components/action-menu";
 import { useCreateService } from "../../../services/hooks/use-create-service";
+import { useUpdateService } from "../../../services/hooks/use-update-service";
+import { useDeleteService } from "../../../services/hooks/use-delete-service";
 import type { ServiceItem } from "../types";
 
 function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function ServiceCard({ service }: { service: ServiceItem }) {
+function ServiceCard({ service, onToggle, onDelete }: { service: ServiceItem; onToggle: () => void; onDelete: () => void }) {
   const badgeClass = service.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -27,7 +29,7 @@ function ServiceCard({ service }: { service: ServiceItem }) {
           <h3 className="text-sm font-semibold text-foreground">{service.name}</h3>
           <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"}</p>
         </div>
-        <ActionMenu isActive={service.active} />
+        <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} />
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -45,7 +47,7 @@ function ServiceCard({ service }: { service: ServiceItem }) {
   );
 }
 
-function ServiceListItem({ service }: { service: ServiceItem }) {
+function ServiceListItem({ service, onToggle, onDelete }: { service: ServiceItem; onToggle: () => void; onDelete: () => void }) {
   const badgeClass = service.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -62,7 +64,7 @@ function ServiceListItem({ service }: { service: ServiceItem }) {
         <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"} · {service.duration_minutes} min</p>
       </div>
       <span className="shrink-0 text-sm font-semibold">{formatCurrency(service.price)}</span>
-      <ActionMenu isActive={service.active} />
+      <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} />
     </div>
   );
 }
@@ -81,6 +83,17 @@ export function ServicesPage() {
 
   const { data: categoriesData } = useCategories();
   const services = data?.services ?? [];
+  const updateService = useUpdateService();
+  const deleteService = useDeleteService();
+
+  function handleToggle(service: ServiceItem) {
+    updateService.mutate({ id: service.id, payload: { active: !service.active } });
+  }
+
+  function handleDelete(service: ServiceItem) {
+    if (!confirm(`Tem certeza que deseja excluir o serviço "${service.name}"?`)) return;
+    deleteService.mutate(service.id);
+  }
 
   return (
     <div className="space-y-6">
@@ -148,7 +161,7 @@ export function ServicesPage() {
       {!isLoading && services.length > 0 && view === "grid" && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (
-            <ServiceCard key={s.id} service={s} />
+            <ServiceCard key={s.id} service={s} onToggle={() => handleToggle(s)} onDelete={() => handleDelete(s)} />
           ))}
         </div>
       )}
@@ -156,7 +169,7 @@ export function ServicesPage() {
       {!isLoading && services.length > 0 && view === "list" && (
         <div className="space-y-3">
           {services.map((s) => (
-            <ServiceListItem key={s.id} service={s} />
+            <ServiceListItem key={s.id} service={s} onToggle={() => handleToggle(s)} onDelete={() => handleDelete(s)} />
           ))}
         </div>
       )}

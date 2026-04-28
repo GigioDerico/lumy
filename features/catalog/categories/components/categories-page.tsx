@@ -6,6 +6,8 @@ import { Plus, Package } from "lucide-react";
 
 import { useCategories } from "../hooks/use-categories";
 import { useCreateCategory } from "../hooks/use-create-category";
+import { useUpdateCategory } from "../hooks/use-update-category";
+import { useDeleteCategory } from "../hooks/use-delete-category";
 import { ViewToggle } from "../../shared/components/view-toggle";
 import { ActionMenu } from "../../shared/components/action-menu";
 import type { Category } from "../types";
@@ -24,7 +26,7 @@ const COLOR_MAP: Record<string, string> = {
   cyan: "bg-cyan-100 text-cyan-600",
 };
 
-function CategoryCard({ category }: { category: Category }) {
+function CategoryCard({ category, onToggle, onDelete }: { category: Category; onToggle: () => void; onDelete: () => void }) {
   const catColor = COLOR_MAP[category.color] ?? "bg-gray-100 text-gray-600";
   const dotColor = category.active ? "bg-emerald-500" : "bg-red-500";
   const badgeText = category.active ? "Ativa" : "Inativa";
@@ -44,7 +46,7 @@ function CategoryCard({ category }: { category: Category }) {
             <p className="text-xs text-muted-foreground">{category.service_count} serviço{category.service_count !== 1 ? 's' : ''}</p>
           </div>
         </div>
-        <ActionMenu isActive={category.active} />
+        <ActionMenu isActive={category.active} onToggleStatus={onToggle} onDelete={onDelete} />
       </div>
 
       <p className="text-sm text-muted-foreground line-clamp-2">{category.description ?? "Sem descrição"}</p>
@@ -59,7 +61,7 @@ function CategoryCard({ category }: { category: Category }) {
   );
 }
 
-function CategoryListItem({ category }: { category: Category }) {
+function CategoryListItem({ category, onToggle, onDelete }: { category: Category; onToggle: () => void; onDelete: () => void }) {
   const catColor = COLOR_MAP[category.color] ?? "bg-gray-100 text-gray-600";
   const badgeText = category.active ? "Ativa" : "Inativa";
   const badgeClass = category.active
@@ -80,7 +82,7 @@ function CategoryListItem({ category }: { category: Category }) {
         </div>
         <p className="text-xs text-muted-foreground">{category.service_count} serviço{category.service_count !== 1 ? 's' : ''} · {category.description ?? "Sem descrição"}</p>
       </div>
-      <ActionMenu isActive={category.active} />
+      <ActionMenu isActive={category.active} onToggleStatus={onToggle} onDelete={onDelete} />
     </div>
   );
 }
@@ -91,6 +93,17 @@ export function CategoriesPage() {
   const [newName, setNewName] = useState("");
   const { data, isLoading } = useCategories();
   const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
+  const deleteCategory = useDeleteCategory();
+
+  function handleToggle(category: Category) {
+    updateCategory.mutate({ id: category.id, payload: { active: !category.active } });
+  }
+
+  function handleDelete(category: Category) {
+    if (!confirm(`Tem certeza que deseja excluir a categoria "${category.name}"?`)) return;
+    deleteCategory.mutate(category.id);
+  }
 
   const categories = data?.categories ?? [];
 
@@ -185,7 +198,7 @@ export function CategoriesPage() {
       {!isLoading && categories.length > 0 && view === "grid" && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => (
-            <CategoryCard key={cat.id} category={cat} />
+            <CategoryCard key={cat.id} category={cat} onToggle={() => handleToggle(cat)} onDelete={() => handleDelete(cat)} />
           ))}
         </div>
       )}
@@ -193,7 +206,7 @@ export function CategoriesPage() {
       {!isLoading && categories.length > 0 && view === "list" && (
         <div className="space-y-3">
           {categories.map((cat) => (
-            <CategoryListItem key={cat.id} category={cat} />
+            <CategoryListItem key={cat.id} category={cat} onToggle={() => handleToggle(cat)} onDelete={() => handleDelete(cat)} />
           ))}
         </div>
       )}
