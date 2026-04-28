@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Lock, MinusCircle, PlusCircle, RotateCcw, Wallet, XCircle } from "lucide-react";
+import { Clock, Lock, MinusCircle, PlusCircle, Wallet, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,8 +71,6 @@ export function CaixaStatusCard({
     : hasOpenSession
     ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
     : "border-amber-500/20 bg-amber-500/10 text-amber-700";
-  const balance = isClosed ? 0 : summary?.actual_total ?? 0;
-
   return (
     <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm md:p-6">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
@@ -125,17 +123,19 @@ export function CaixaStatusCard({
         </div>
 
         <div className="flex flex-col gap-3 md:text-right">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              {isClosed ? "Saldo final" : "Saldo atual"}
-            </p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
-              {formatCurrency(balance)}
-            </p>
-          </div>
+          {!isClosed && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                Saldo atual
+              </p>
+              <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
+                {formatCurrency(summary?.actual_total ?? 0)}
+              </p>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2 md:justify-end">
-            {!hasOpenSession && !isClosed && (
+            {(isClosed || (!hasOpenSession && !isClosed)) && (
               <Button
                 type="button"
                 size="sm"
@@ -144,18 +144,6 @@ export function CaixaStatusCard({
               >
                 <PlusCircle className="mr-1.5 size-4" />
                 Abrir caixa
-              </Button>
-            )}
-            {isClosed && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-[44px] rounded-full"
-                onClick={onOpenCash}
-              >
-                <RotateCcw className="mr-1.5 size-4" />
-                Reabrir caixa
               </Button>
             )}
             {hasOpenSession && (

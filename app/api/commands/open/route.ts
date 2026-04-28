@@ -75,6 +75,11 @@ export async function GET() {
   const adminClient = createServiceRoleClient();
 
   try {
+    // Início do dia de hoje no fuso de São Paulo (UTC-3)
+    const nowSP = new Date(Date.now() - 3 * 60 * 60 * 1000);
+    const todaySP = nowSP.toISOString().slice(0, 10); // YYYY-MM-DD
+    const todayStartUTC = new Date(`${todaySP}T03:00:00.000Z`).toISOString(); // meia-noite SP = 03:00 UTC
+
     const { data, error: queryError } = await adminClient
       .from("cashier_tickets")
       .select(
@@ -89,6 +94,7 @@ export async function GET() {
       )
       .eq("salon_id", auth.profile.salon_id)
       .is("deleted_at", null)
+      .gte("open_time", todayStartUTC)
       .order("open_time", { ascending: false });
 
     if (queryError) throw queryError;
