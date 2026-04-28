@@ -1,19 +1,51 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "sonner";
+
 import { useCashierSummaryToday, useOpenCommands } from "@/features/commands";
 
+import { AbrirCaixaDialog } from "./abrir-caixa-dialog";
 import { CaixaKpiCards } from "./caixa-kpi-cards";
 import { CaixaStatusCard } from "./caixa-status-card";
 import { ComandasCaixaList } from "./comandas-caixa-list";
 import { ResumoPagamentoCards } from "./resumo-pagamento-cards";
+import { SangriaCaixaDialog } from "./sangria-caixa-dialog";
+import { useCloseCash } from "../hooks/use-close-cash";
 
 export function CaixaPage() {
   const summaryQuery = useCashierSummaryToday();
   const commandsQuery = useOpenCommands();
+  const closeCash = useCloseCash();
+
+  const [showOpenDialog, setShowOpenDialog] = useState(false);
+  const [showSangriaDialog, setShowSangriaDialog] = useState(false);
 
   function handleCommandClosed() {
     void summaryQuery.refetch();
     void commandsQuery.refetch();
+  }
+
+  function handleCloseCash() {
+    if (!confirm("Tem certeza que deseja fechar o caixa do dia?")) return;
+    closeCash.mutate(
+      {},
+      {
+        onSuccess: () => {
+          toast.success("Caixa fechado com sucesso.");
+          void summaryQuery.refetch();
+        },
+        onError: (err: Error) => {
+          if (err.message === "not_opened") {
+            toast.error("O caixa ainda não foi aberto hoje.");
+          } else if (err.message === "already_closed") {
+            toast.error("O caixa já está fechado.");
+          } else {
+            toast.error(err.message ?? "Erro ao fechar caixa.");
+          }
+        },
+      }
+    );
   }
 
   return (
@@ -30,6 +62,9 @@ export function CaixaPage() {
         isLoading={summaryQuery.isLoading}
         isError={summaryQuery.isError}
         onRetry={() => void summaryQuery.refetch()}
+        onOpenCash={() => setShowOpenDialog(true)}
+        onCloseCash={handleCloseCash}
+        onSangria={() => setShowSangriaDialog(true)}
       />
 
       <CaixaKpiCards
@@ -51,6 +86,9 @@ export function CaixaPage() {
         onRetry={() => void commandsQuery.refetch()}
         onCommandClosed={handleCommandClosed}
       />
+
+      <AbrirCaixaDialog open={showOpenDialog} onOpenChange={setShowOpenDialog} />
+      <SangriaCaixaDialog open={showSangriaDialog} onOpenChange={setShowSangriaDialog} />
     </div>
   );
 }

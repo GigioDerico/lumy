@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Wallet } from "lucide-react";
+import { Clock, MinusCircle, PlusCircle, Wallet, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +23,9 @@ interface CaixaStatusCardProps {
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
+  onOpenCash: () => void;
+  onCloseCash: () => void;
+  onSangria: () => void;
 }
 
 export function CaixaStatusCard({
@@ -30,9 +33,12 @@ export function CaixaStatusCard({
   isLoading,
   isError,
   onRetry,
+  onOpenCash,
+  onCloseCash,
+  onSangria,
 }: CaixaStatusCardProps) {
   if (isLoading) {
-    return <Skeleton className="h-28 rounded-2xl" />;
+    return <Skeleton className="h-32 rounded-2xl" />;
   }
 
   if (isError) {
@@ -56,10 +62,13 @@ export function CaixaStatusCard({
   const openedAt = summary?.cash_open?.opened_at;
   const openedBy = summary?.cash_open?.opened_by;
   const isClosed = summary?.closed === true;
-  const statusLabel = isClosed ? "Fechado" : "Aberto";
+  const hasOpenSession = Boolean(openedAt) && !isClosed;
+  const statusLabel = isClosed ? "Fechado" : hasOpenSession ? "Aberto" : "Não aberto";
   const statusClassName = isClosed
     ? "border-border/60 bg-muted text-muted-foreground"
-    : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700";
+    : hasOpenSession
+    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
+    : "border-amber-500/20 bg-amber-500/10 text-amber-700";
   const balance = summary?.actual_total ?? 0;
 
   return (
@@ -81,11 +90,17 @@ export function CaixaStatusCard({
               </span>
             </div>
             {openedAt ? (
-              <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-                <Clock className="size-4" />
-                Aberto desde {formatTime(openedAt)}
-                {openedBy ? ` por ${openedBy}` : ""}
-              </p>
+              <div className="mt-2 space-y-0.5">
+                <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                  <Clock className="size-4" />
+                  Aberto desde {formatTime(openedAt)}
+                </p>
+                {openedBy && (
+                  <p className="text-sm text-muted-foreground">
+                    Responsável: <span className="font-medium text-foreground">{openedBy}</span>
+                  </p>
+                )}
+              </div>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">
                 Nenhuma abertura registrada para hoje.
@@ -94,13 +109,53 @@ export function CaixaStatusCard({
           </div>
         </div>
 
-        <div className="md:text-right">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            Saldo atual
-          </p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
-            {formatCurrency(balance)}
-          </p>
+        <div className="flex flex-col gap-3 md:text-right">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              Saldo atual
+            </p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
+              {formatCurrency(balance)}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2 md:justify-end">
+            {!hasOpenSession && !isClosed && (
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-[44px] rounded-full"
+                onClick={onOpenCash}
+              >
+                <PlusCircle className="mr-1.5 size-4" />
+                Abrir caixa
+              </Button>
+            )}
+            {hasOpenSession && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[44px] rounded-full"
+                  onClick={onSangria}
+                >
+                  <MinusCircle className="mr-1.5 size-4" />
+                  Sangria
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[44px] rounded-full border-destructive/30 text-destructive hover:bg-destructive/10"
+                  onClick={onCloseCash}
+                >
+                  <XCircle className="mr-1.5 size-4" />
+                  Fechar caixa
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </section>

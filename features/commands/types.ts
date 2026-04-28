@@ -167,6 +167,7 @@ export interface CashierPaymentSummary {
 export interface CashierExpensesSummary {
   vales_paid: number; // em reais
   other_expenses: number; // em reais
+  withdrawals: number; // em reais
   total_expenses: number; // em reais
 }
 

@@ -27,6 +27,7 @@ type RpcSummary = {
 type RpcExpenses = {
   vales_paid: number;
   other_expenses: number;
+  withdrawals: number;
   total_expenses: number;
 };
 
@@ -117,6 +118,7 @@ export async function GET() {
       expenses: {
         vales_paid: centsToReais(summary.expenses_cents.vales_paid),
         other_expenses: centsToReais(summary.expenses_cents.other_expenses),
+        withdrawals: centsToReais(summary.expenses_cents.withdrawals),
         total_expenses: centsToReais(summary.expenses_cents.total_expenses),
       },
       expected_total: centsToReais(summary.expected_total_cents),

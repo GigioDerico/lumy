@@ -261,7 +261,7 @@ export function FecharComandaCaixaDialog({
         onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="flex h-[100dvh] max-h-[100dvh] max-w-full flex-col overflow-hidden rounded-none border-x-0 p-0 sm:h-auto sm:max-h-[92vh] sm:max-w-3xl sm:rounded-2xl sm:border-x [&>button]:min-h-[44px] [&>button]:min-w-[44px]">
+      <DialogContent className="flex h-[100dvh] max-h-[100dvh] max-w-full flex-col overflow-hidden rounded-none border-x-0 p-0 sm:h-auto sm:max-h-[92vh] sm:max-w-[56rem] sm:rounded-2xl sm:border-x [&>button]:min-h-[44px] [&>button]:min-w-[44px]">
         <DialogHeader className="border-b border-border/60 px-5 py-4 pr-16">
           <DialogTitle className="flex items-center gap-2 text-base">
             <Receipt className="size-5 text-primary" />
@@ -292,7 +292,7 @@ export function FecharComandaCaixaDialog({
               </Button>
             </div>
           ) : detailsQuery.data ? (
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
+            <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
               <div className="space-y-4">
                 <section className="rounded-2xl border border-border/60 bg-card p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -398,7 +398,7 @@ export function FecharComandaCaixaDialog({
                             placeholder="0,00"
                             value={inputValues[index] ?? ""}
                             onChange={(event) => updatePaymentAmount(index, event.target.value)}
-                            className="min-h-[44px] w-full rounded-full border border-border/60 bg-card px-3 pr-24 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
+                            className="min-h-[44px] w-full rounded-full border border-border/60 bg-card px-3 pr-20 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
                           />
                           <button
                             type="button"
