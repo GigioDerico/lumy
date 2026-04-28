@@ -26,7 +26,7 @@ export function MarcarPagoButton({ despesaId, isPaid }: MarcarPagoButtonProps) {
       type="button"
       disabled={isPending}
       onClick={() => mutate(despesaId)}
-      className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+      className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
     >
       {isPending ? <Loader2 className="size-3 animate-spin" /> : <CheckCircle className="size-3" />}
       Marcar pago

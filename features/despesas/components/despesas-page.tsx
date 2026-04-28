@@ -59,7 +59,7 @@ export function DespesasPage() {
                   key={f.value}
                   type="button"
                   onClick={() => setFilter(f.value)}
-                  className={`px-3 py-1.5 transition-colors ${
+                  className={`min-h-[44px] px-3 py-1.5 transition-colors ${
                     filter === f.value
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted"
