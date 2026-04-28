@@ -59,7 +59,6 @@ export async function GET(request: NextRequest) {
 
   const adminClient = createServiceRoleClient();
 
-  // Buscar vales SEM join embutido (evita erro 500 do PostgREST) — join manual em JS
   type VendaRow = {
     id: string;
     public_id: number;
@@ -68,7 +67,6 @@ export async function GET(request: NextRequest) {
     close_time: string;
   };
 
-  console.log("[GET /api/vendas] salon_id:", auth.profile.salon_id, "start:", start, "end:", end);
   const { data: vendasData, error: vendasError, count } = await adminClient
     .from("cashier_tickets")
     .select("id, public_id, customer_id, total_amount, close_time", { count: "exact" })

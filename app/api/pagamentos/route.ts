@@ -80,7 +80,6 @@ export async function GET(request: NextRequest) {
     cashier_ticket_id: string | null;
   };
 
-  console.log("[GET /api/pagamentos] salon_id:", auth.profile.salon_id, "start:", start, "end:", end);
   const { data: pagamentosData, error: pagamentosError, count } = await adminClient
     .from("payment_records")
     .select("id, public_id, amount, payment_method, status, description, paid_at, cashier_ticket_id", { count: "exact" })
