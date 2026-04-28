@@ -175,6 +175,7 @@ export interface CashierExpensesSummary {
 
 export interface CashierSummaryTodayResponse {
   date: string; // YYYY-MM-DD
+  session_id: string | null;
   cash_open: CashOpenSummary | null;
   summary: CashierPaymentSummary;
   expenses: CashierExpensesSummary;

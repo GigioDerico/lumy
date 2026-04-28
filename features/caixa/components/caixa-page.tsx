@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Lock, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
-import { useCashierSummaryToday, useOpenCommands } from "@/features/commands";
+import { useCashierSummaryToday } from "@/features/commands";
 import { useSessionCommands } from "@/features/caixa/hooks/use-session-commands";
 
 import { AbrirCaixaDialog } from "./abrir-caixa-dialog";
@@ -17,25 +17,24 @@ import { useCloseCash } from "../hooks/use-close-cash";
 
 export function CaixaPage() {
   const summaryQuery = useCashierSummaryToday();
-  const commandsQuery = useOpenCommands();
+  const sessionCommandsQuery = useSessionCommands();
   const closeCash = useCloseCash();
 
   const isCashOpen =
     summaryQuery.data?.cash_open != null && !summaryQuery.data?.closed;
   const isCashClosed = summaryQuery.data?.closed === true;
-
-  const sessionCommandsQuery = useSessionCommands(isCashClosed);
+  const hasSession = summaryQuery.data?.session_id != null;
 
   const [showOpenDialog, setShowOpenDialog] = useState(false);
   const [showSangriaDialog, setShowSangriaDialog] = useState(false);
 
   function handleCommandClosed() {
     void summaryQuery.refetch();
-    void commandsQuery.refetch();
+    void sessionCommandsQuery.refetch();
   }
 
   function handleCloseCash() {
-    if (!confirm("Tem certeza que deseja fechar o caixa do dia?")) return;
+    if (!confirm("Tem certeza que deseja fechar o caixa?")) return;
     closeCash.mutate(
       {},
       {
@@ -46,7 +45,7 @@ export function CaixaPage() {
         },
         onError: (err: Error) => {
           if (err.message === "not_opened") {
-            toast.error("O caixa ainda não foi aberto hoje.");
+            toast.error("O caixa ainda não foi aberto.");
           } else if (err.message === "already_closed") {
             toast.error("O caixa já está fechado.");
           } else {
@@ -57,14 +56,12 @@ export function CaixaPage() {
     );
   }
 
-  const showCommandas = isCashOpen || isCashClosed;
-
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Caixa</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Controle as comandas e os pagamentos do dia.
+          Controle as comandas e os pagamentos da sessão.
         </p>
       </div>
 
@@ -118,23 +115,19 @@ export function CaixaPage() {
         <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 px-5 py-4">
           <Lock className="size-5 shrink-0 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
-            O caixa está fechado. Nenhuma operação pode ser realizada.
+            O caixa está fechado. Abaixo está o histórico da última sessão.
           </p>
         </div>
       )}
 
-      {showCommandas && (
+      {hasSession && (
         <ComandasCaixaList
-          isCashClosed={isCashClosed}
-          openData={commandsQuery.data}
-          openIsLoading={commandsQuery.isLoading}
-          openIsError={commandsQuery.isError}
-          onRetryOpen={() => void commandsQuery.refetch()}
+          data={sessionCommandsQuery.data}
+          isLoading={sessionCommandsQuery.isLoading}
+          isError={sessionCommandsQuery.isError}
+          onRetry={() => void sessionCommandsQuery.refetch()}
           onCommandClosed={handleCommandClosed}
-          closedData={sessionCommandsQuery.data}
-          closedIsLoading={sessionCommandsQuery.isLoading}
-          closedIsError={sessionCommandsQuery.isError}
-          onRetryClosed={() => void sessionCommandsQuery.refetch()}
+          isCashClosed={isCashClosed}
         />
       )}
 

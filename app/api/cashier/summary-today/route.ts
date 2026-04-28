@@ -35,6 +35,7 @@ type RpcExpenses = {
 
 type RpcResponse = {
   date: string;
+  session_id: string | null;
   cash_open: RpcCashOpen | null;
   summary_cents: RpcSummary;
   expenses_cents: RpcExpenses;
@@ -103,6 +104,7 @@ export async function GET() {
 
     const response: CashierSummaryTodayResponse = {
       date: summary.date,
+      session_id: summary.session_id,
       cash_open: summary.cash_open
         ? {
             amount: centsToReais(summary.cash_open.amount_cents),

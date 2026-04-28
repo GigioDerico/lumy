@@ -1,35 +1,20 @@
+// features/caixa/hooks/use-session-commands.ts
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
 
-export interface SessionCommand {
-  id: string;
-  open_time: string;
-  close_time: string | null;
-  total_amount: number;
-  status: string;
-  customer: { id: string; name: string; phone: string | null } | null;
-  items_count: number;
+import type { OpenCommandsResponse } from "@/features/commands/types";
+
+async function fetchSessionCommands(): Promise<OpenCommandsResponse> {
+  const res = await fetch("/api/cashier/session-commands");
+  if (!res.ok) throw new Error("Erro ao carregar comandas da sessão");
+  return res.json() as Promise<OpenCommandsResponse>;
 }
 
-export interface SessionCommandsResponse {
-  count: number;
-  commands: SessionCommand[];
-}
-
-async function fetchSessionCommands(): Promise<SessionCommandsResponse> {
-  const res = await fetch("/api/caixa/session-commands");
-  if (res.status === 401) throw new Error("unauthorized");
-  if (res.status === 403) throw new Error("forbidden");
-  if (!res.ok) throw new Error("session_commands_error");
-  return res.json() as Promise<SessionCommandsResponse>;
-}
-
-export function useSessionCommands(enabled: boolean) {
-  return useQuery({
-    queryKey: ["caixa", "session-commands"],
+export function useSessionCommands() {
+  return useQuery<OpenCommandsResponse, Error>({
+    queryKey: ["cashier", "session-commands"],
     queryFn: fetchSessionCommands,
-    enabled,
-    staleTime: 30_000,
+    staleTime: 10_000,
   });
 }
