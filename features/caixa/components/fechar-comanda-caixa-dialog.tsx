@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -123,6 +123,17 @@ export function FecharComandaCaixaDialog({
     totalPaid >= totalAmount &&
     !closeCommand.isPending;
 
+  useEffect(() => {
+    if (!open) return;
+
+    const timeout = window.setTimeout(() => {
+      setPaymentDraft(null);
+      setError("");
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, [commandId, open]);
+
   function updateDraft(nextPayments: PaymentEntry[], nextInputValues: string[]) {
     if (!detailsQuery.data) return;
     setPaymentDraft({
@@ -219,7 +230,10 @@ export function FecharComandaCaixaDialog({
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) setError("");
+        if (!nextOpen) {
+          setPaymentDraft(null);
+          setError("");
+        }
         onOpenChange(nextOpen);
       }}
     >
@@ -257,10 +271,19 @@ export function FecharComandaCaixaDialog({
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
               <div className="space-y-4">
                 <section className="rounded-2xl border border-border/60 bg-card p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Cliente</p>
-                  <p className="mt-2 text-sm font-semibold text-foreground">
-                    {detailsQuery.data.customer?.name ?? "Cliente não identificado"}
-                  </p>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                        Cliente
+                      </p>
+                      <p className="mt-2 text-sm font-semibold text-foreground">
+                        {detailsQuery.data.customer?.name ?? "Cliente não identificado"}
+                      </p>
+                    </div>
+                    <div className="rounded-full border border-border/60 bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
+                      Comanda #{detailsQuery.data.id.slice(0, 8)}
+                    </div>
+                  </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {detailsQuery.data.customer?.phone ?? "Telefone não informado"}
                   </p>
@@ -356,7 +379,7 @@ export function FecharComandaCaixaDialog({
                           <button
                             type="button"
                             onClick={() => fillRemaining(index)}
-                            className="absolute right-1.5 top-1/2 min-h-9 -translate-y-1/2 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                            className="absolute right-0 top-1/2 min-h-[44px] -translate-y-1/2 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                           >
                             Restante
                           </button>
