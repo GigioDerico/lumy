@@ -59,10 +59,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "already_closed" }, { status: 409 });
   }
 
+  // Buscar email do usuário
+  const { data: userData } = await adminClient.auth.admin.getUserById(auth.profile.user_id);
+  const email = userData?.user?.email ?? "";
+
   const { data, error } = await adminClient
     .from("cashier_day_sessions")
     .update({
       closed_by: auth.profile.user_id,
+      closed_by_email: email,
       closed_at: new Date().toISOString(),
       actual_total: parsed.data.actual_total ?? null,
     })
