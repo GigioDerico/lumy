@@ -1,0 +1,118 @@
+// app/api/vendas/route.ts
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+
+const ALLOWED_ROLES = ["admin", "receptionist"] as const;
+
+const ListVendasSchema = z.object({
+  start: z.string().datetime(),
+  end: z.string().datetime(),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  pageSize: z.coerce.number().int().min(1).max(1000).optional().default(20),
+});
+
+async function getAuthenticatedProfile() {
+  const supabase = await createServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return { unauthorized: true as const };
+
+  const adminClient = createServiceRoleClient();
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles")
+    .select("role, salon_id")
+    .eq("user_id", user.id)
+    .maybeSingle<{ role: string; salon_id: string }>();
+
+  if (profileError || !profile) return { unauthorized: true as const };
+  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+    return { unauthorized: false as const, forbidden: true as const, profile };
+  }
+  return { unauthorized: false as const, forbidden: false as const, profile };
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await getAuthenticatedProfile();
+  if (auth.unauthorized) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (auth.forbidden) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+
+  const { searchParams } = new URL(request.url);
+
+  const now = new Date();
+  const defaultStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  const defaultEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString();
+
+  const parsed = ListVendasSchema.safeParse({
+    start: searchParams.get("start") ?? defaultStart,
+    end: searchParams.get("end") ?? defaultEnd,
+    page: searchParams.get("page") ?? 1,
+    pageSize: searchParams.get("pageSize") ?? 20,
+  });
+  if (!parsed.success) {
+    return NextResponse.json({ error: "validation_error" }, { status: 400 });
+  }
+
+  const { start, end, page, pageSize } = parsed.data;
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const adminClient = createServiceRoleClient();
+
+  // Buscar vales SEM join embutido (evita erro 500 do PostgREST) — join manual em JS
+  type VendaRow = {
+    id: string;
+    public_id: number;
+    customer_id: string | null;
+    total_amount: number;
+    close_time: string;
+  };
+
+  const { data: vendasData, error: vendasError, count } = await adminClient
+    .from("cashier_tickets")
+    .select("id, public_id, customer_id, total_amount, close_time", { count: "exact" })
+    .eq("salon_id", auth.profile.salon_id)
+    .eq("status", "finalizada")
+    .gte("close_time", start)
+    .lte("close_time", end)
+    .is("deleted_at", null)
+    .order("close_time", { ascending: false })
+    .range(from, to)
+    .returns<VendaRow[]>();
+
+  if (vendasError) {
+    console.error("[GET /api/vendas] cashier_tickets error:", vendasError);
+    return NextResponse.json({ error: "internal_error", details: vendasError.message }, { status: 500 });
+  }
+
+  // Join manual com customers
+  const customerIds = Array.from(new Set((vendasData ?? []).map((v) => v.customer_id).filter(Boolean)));
+  const customersMap = new Map<string, { name: string }>();
+
+  if (customerIds.length > 0) {
+    const { data: customersData, error: customersError } = await adminClient
+      .from("customers")
+      .select("id, name")
+      .in("id", customerIds)
+      .returns<{ id: string; name: string }[]>();
+
+    if (customersError) {
+      console.error("[GET /api/vendas] customers error:", customersError);
+    } else {
+      for (const c of customersData ?? []) {
+        customersMap.set(c.id, { name: c.name });
+      }
+    }
+  }
+
+  const vendas = (vendasData ?? []).map((v) => ({
+    id: v.id,
+    publicId: v.public_id,
+    vndNumber: `VND-${String(v.public_id).padStart(3, "0")}`,
+    totalAmount: v.total_amount,
+    closeTime: v.close_time,
+    customerName: v.customer_id ? customersMap.get(v.customer_id)?.name ?? null : null,
+  }));
+
+  return NextResponse.json({ vendas, total: count ?? 0, page, pageSize });
+}

@@ -8,10 +8,12 @@ import {
   Calendar,
   ChevronDown,
   ClipboardList,
+  CreditCard,
   Menu,
   Scissors,
   Search,
   Settings,
+  ShoppingBag,
   Sparkles,
   TrendingDown,
   User,
@@ -46,6 +48,8 @@ const adminNavItems = [
 const financeNavItems = [
   { href: "/despesas", label: "Despesas", icon: TrendingDown },
   { href: "/vales", label: "Vales", icon: Wallet },
+  { href: "/vendas", label: "Vendas", icon: ShoppingBag },
+  { href: "/pagamentos", label: "Pagamentos", icon: CreditCard },
 ];
 
 export function DashboardShell({
