@@ -14,6 +14,8 @@ type RpcCashOpen = {
   amount_cents: number;
   opened_by: string;
   opened_at: string;
+  closed_at: string | null;
+  closed_by: string | null;
 };
 
 type RpcSummary = {
@@ -106,6 +108,8 @@ export async function GET() {
             amount: centsToReais(summary.cash_open.amount_cents),
             opened_by: summary.cash_open.opened_by,
             opened_at: summary.cash_open.opened_at,
+            closed_at: summary.cash_open.closed_at,
+            closed_by: summary.cash_open.closed_by,
           }
         : null,
       summary: {

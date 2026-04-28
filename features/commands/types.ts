@@ -154,6 +154,8 @@ export interface CashOpenSummary {
   amount: number; // em reais
   opened_by: string;
   opened_at: string; // ISO 8601 UTC
+  closed_at?: string | null; // ISO 8601 UTC
+  closed_by?: string | null;
 }
 
 export interface CashierPaymentSummary {

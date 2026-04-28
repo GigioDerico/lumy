@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, MinusCircle, PlusCircle, Wallet, XCircle } from "lucide-react";
+import { Clock, Lock, MinusCircle, PlusCircle, RotateCcw, Wallet, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -61,6 +61,8 @@ export function CaixaStatusCard({
 
   const openedAt = summary?.cash_open?.opened_at;
   const openedBy = summary?.cash_open?.opened_by;
+  const closedAt = summary?.cash_open?.closed_at;
+  const closedBy = summary?.cash_open?.closed_by;
   const isClosed = summary?.closed === true;
   const hasOpenSession = Boolean(openedAt) && !isClosed;
   const statusLabel = isClosed ? "Fechado" : hasOpenSession ? "Aberto" : "Não aberto";
@@ -69,7 +71,7 @@ export function CaixaStatusCard({
     : hasOpenSession
     ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
     : "border-amber-500/20 bg-amber-500/10 text-amber-700";
-  const balance = summary?.actual_total ?? 0;
+  const balance = isClosed ? 0 : summary?.actual_total ?? 0;
 
   return (
     <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm md:p-6">
@@ -89,7 +91,20 @@ export function CaixaStatusCard({
                 {statusLabel}
               </span>
             </div>
-            {openedAt ? (
+
+            {isClosed && closedAt ? (
+              <div className="mt-2 space-y-0.5">
+                <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                  <Lock className="size-4" />
+                  Fechado em {formatTime(closedAt)}
+                </p>
+                {closedBy && (
+                  <p className="text-sm text-muted-foreground">
+                    Fechado por: <span className="font-medium text-foreground">{closedBy}</span>
+                  </p>
+                )}
+              </div>
+            ) : openedAt ? (
               <div className="mt-2 space-y-0.5">
                 <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
                   <Clock className="size-4" />
@@ -112,7 +127,7 @@ export function CaixaStatusCard({
         <div className="flex flex-col gap-3 md:text-right">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Saldo atual
+              {isClosed ? "Saldo final" : "Saldo atual"}
             </p>
             <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
               {formatCurrency(balance)}
@@ -129,6 +144,18 @@ export function CaixaStatusCard({
               >
                 <PlusCircle className="mr-1.5 size-4" />
                 Abrir caixa
+              </Button>
+            )}
+            {isClosed && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] rounded-full"
+                onClick={onOpenCash}
+              >
+                <RotateCcw className="mr-1.5 size-4" />
+                Reabrir caixa
               </Button>
             )}
             {hasOpenSession && (
