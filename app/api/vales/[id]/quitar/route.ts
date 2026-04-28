@@ -89,7 +89,7 @@ export async function POST(
   if (updateError) return NextResponse.json({ error: "internal_error" }, { status: 500 });
 
   if (parsed.data.settlementType === "commission") {
-    await adminClient.from("employee_commissions").insert({
+    const { error: commError } = await adminClient.from("employee_commissions").insert({
       salon_id: auth.profile.salon_id,
       employee_id: vale.employee_id,
       cashier_ticket_id: null,
@@ -97,6 +97,7 @@ export async function POST(
       amount: -vale.amount,
       commission_rate_snapshot: 0,
     });
+    if (commError) return NextResponse.json({ error: "commission_insert_failed" }, { status: 500 });
   }
 
   await adminClient.from("financial_audit_log").insert({
