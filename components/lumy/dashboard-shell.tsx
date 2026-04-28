@@ -37,8 +37,9 @@ const navItems = [
   { href: "/dashboard", label: "Visão geral", icon: ClipboardList },
   { href: "/agenda", label: "Agenda", icon: Calendar },
   { href: "/comandas", label: "Comandas", icon: ClipboardList },
+  { href: "/caixa", label: "Caixa", icon: Wallet },
   { href: "/clientes", label: "Clientes", icon: Users },
-  { href: "/funcionarios", label: "Funcionários", icon: User },
+  { href: "/funcionarios", label: "Colaboradores", icon: User },
   { href: "/services", label: "Serviços", icon: Scissors },
 ];
 
