@@ -134,7 +134,8 @@ export async function GET() {
     };
 
     return NextResponse.json(response, { status: 200 });
-  } catch {
-    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  } catch (err: unknown) {
+    console.error("[summary-today] RPC error:", err);
+    return NextResponse.json({ error: "internal_error", details: String(err) }, { status: 500 });
   }
 }

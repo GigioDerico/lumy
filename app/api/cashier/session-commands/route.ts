@@ -73,7 +73,7 @@ export async function GET() {
         id,
         public_id,
         status,
-        customer:customers!cashier_tickets_customer_id_fkey(id, public_id, name, phone),
+        customer:customers!cashier_tickets_customer_id_fkey(id, name, phone),
         open_time,
         close_time,
         total_amount,
@@ -92,7 +92,7 @@ export async function GET() {
       status: String(cmd.status),
         customer: cmd.customer && typeof cmd.customer === "object" && cmd.customer !== null
         ? {
-            id: String((cmd.customer as Record<string, unknown>).public_id ?? ""),
+            id: String((cmd.customer as Record<string, unknown>).id ?? ""),
             name: String((cmd.customer as Record<string, unknown>).name ?? ""),
             phone: String((cmd.customer as Record<string, unknown>).phone ?? "") || null,
           }
@@ -108,7 +108,8 @@ export async function GET() {
     };
 
     return NextResponse.json(response, { status: 200 });
-  } catch {
-    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  } catch (err: unknown) {
+    console.error("[session-commands] Error:", err);
+    return NextResponse.json({ error: "internal_error", details: String(err) }, { status: 500 });
   }
 }
