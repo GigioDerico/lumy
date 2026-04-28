@@ -1,13 +1,20 @@
 "use client";
 
-import { useCashierSummaryToday } from "@/features/commands";
+import { useCashierSummaryToday, useOpenCommands } from "@/features/commands";
 
 import { CaixaKpiCards } from "./caixa-kpi-cards";
 import { CaixaStatusCard } from "./caixa-status-card";
+import { ComandasCaixaList } from "./comandas-caixa-list";
 import { ResumoPagamentoCards } from "./resumo-pagamento-cards";
 
 export function CaixaPage() {
   const summaryQuery = useCashierSummaryToday();
+  const commandsQuery = useOpenCommands();
+
+  function handleCommandClosed() {
+    void summaryQuery.refetch();
+    void commandsQuery.refetch();
+  }
 
   return (
     <div className="space-y-6">
@@ -35,6 +42,14 @@ export function CaixaPage() {
         summary={summaryQuery.data}
         isLoading={summaryQuery.isLoading}
         isError={summaryQuery.isError}
+      />
+
+      <ComandasCaixaList
+        data={commandsQuery.data}
+        isLoading={commandsQuery.isLoading}
+        isError={commandsQuery.isError}
+        onRetry={() => void commandsQuery.refetch()}
+        onCommandClosed={handleCommandClosed}
       />
     </div>
   );
