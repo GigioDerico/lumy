@@ -24,6 +24,8 @@ export function useCloseCash() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: closeCash,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cashier-summary-today"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cashier", "summary-today"] });
+    },
   });
 }

@@ -25,6 +25,8 @@ export function useCashWithdrawal() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createWithdrawal,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cashier-summary-today"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cashier", "summary-today"] });
+    },
   });
 }

@@ -1,8 +1,8 @@
 // features/caixa/components/abrir-caixa-dialog.tsx
 "use client";
 
-import { useState } from "react";
-import { X, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,13 @@ export function AbrirCaixaDialog({ open, onOpenChange }: AbrirCaixaDialogProps) 
   const [amount, setAmount] = useState("");
   const openCash = useOpenCash();
 
+  // Reset amount when dialog opens
+  useEffect(() => {
+    if (open) {
+      setAmount("");
+    }
+  }, [open]);
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const amountCents = parseMonetaryInput(amount);
@@ -50,10 +57,15 @@ export function AbrirCaixaDialog({ open, onOpenChange }: AbrirCaixaDialogProps) 
           onOpenChange(false);
         },
         onError: (err: Error) => {
+          console.error("Erro ao abrir caixa:", err.message);
           if (err.message === "already_open") {
             toast.error("O caixa já está aberto para hoje.");
+          } else if (err.message === "unauthorized") {
+            toast.error("Sessão expirada. Faça login novamente.");
+          } else if (err.message === "forbidden") {
+            toast.error("Você não tem permissão para abrir o caixa.");
           } else {
-            toast.error(err.message ?? "Erro ao abrir caixa.");
+            toast.error(err.message || "Erro ao abrir caixa. Tente novamente.");
           }
         },
       }
@@ -62,40 +74,44 @@ export function AbrirCaixaDialog({ open, onOpenChange }: AbrirCaixaDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92vh] max-w-[calc(100vw-1rem)] flex-col rounded-2xl p-0 sm:max-w-md">
-        <DialogHeader className="border-b border-border/60 px-5 py-4">
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Wallet className="size-5 text-primary" />
             Abrir Caixa
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-5 py-4">
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div>
-            <label className="mb-1 block text-sm font-medium">Valor de abertura (R$)</label>
+            <label className="mb-1.5 block text-sm font-medium">
+              Valor de abertura (R$)
+            </label>
             <input
               type="text"
               inputMode="decimal"
               placeholder="0,00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
             />
-            <p className="mt-1 text-xs text-muted-foreground">Deixe em branco ou 0 se não houver dinheiro no caixa.</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Deixe em branco ou 0 se não houver dinheiro no caixa.
+            </p>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
-              variant="ghost"
-              className="min-h-[44px] rounded-full"
+              variant="outline"
+              className="min-h-[44px] rounded-lg"
               onClick={() => onOpenChange(false)}
             >
               Cancelar
             </Button>
             <Button
               type="submit"
-              className="min-h-[44px] rounded-full"
+              className="min-h-[44px] rounded-lg"
               disabled={openCash.isPending}
             >
               {openCash.isPending ? "Abrindo..." : "Abrir Caixa"}

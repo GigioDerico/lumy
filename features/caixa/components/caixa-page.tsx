@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Lock, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCashierSummaryToday, useOpenCommands } from "@/features/commands";
@@ -20,6 +21,10 @@ export function CaixaPage() {
 
   const [showOpenDialog, setShowOpenDialog] = useState(false);
   const [showSangriaDialog, setShowSangriaDialog] = useState(false);
+
+  const isCashOpen =
+    summaryQuery.data?.cash_open != null && !summaryQuery.data?.closed;
+  const isCashClosed = summaryQuery.data?.closed === true;
 
   function handleCommandClosed() {
     void summaryQuery.refetch();
@@ -67,25 +72,61 @@ export function CaixaPage() {
         onSangria={() => setShowSangriaDialog(true)}
       />
 
-      <CaixaKpiCards
-        summary={summaryQuery.data}
-        isLoading={summaryQuery.isLoading}
-        isError={summaryQuery.isError}
-      />
+      {!summaryQuery.isLoading && !isCashOpen && (
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/50 bg-muted/30 px-4 py-16 text-center">
+          <span className="flex size-14 items-center justify-center rounded-full bg-muted">
+            {isCashClosed ? (
+              <Lock className="size-7 text-muted-foreground" />
+            ) : (
+              <Wallet className="size-7 text-muted-foreground" />
+            )}
+          </span>
+          <p className="mt-4 text-base font-semibold text-foreground">
+            {isCashClosed
+              ? "Caixa fechado"
+              : "Caixa não aberto"}
+          </p>
+          <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+            {isCashClosed
+              ? "O caixa do dia já foi fechado. Nenhuma operação pode ser realizada."
+              : "É necessário abrir o caixa para visualizar os dados e realizar operações."}
+          </p>
+          {!isCashClosed && (
+            <button
+              type="button"
+              onClick={() => setShowOpenDialog(true)}
+              className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-6 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Wallet className="size-4" />
+              Abrir caixa agora
+            </button>
+          )}
+        </div>
+      )}
 
-      <ResumoPagamentoCards
-        summary={summaryQuery.data}
-        isLoading={summaryQuery.isLoading}
-        isError={summaryQuery.isError}
-      />
+      {isCashOpen && (
+        <>
+          <CaixaKpiCards
+            summary={summaryQuery.data}
+            isLoading={summaryQuery.isLoading}
+            isError={summaryQuery.isError}
+          />
 
-      <ComandasCaixaList
-        data={commandsQuery.data}
-        isLoading={commandsQuery.isLoading}
-        isError={commandsQuery.isError}
-        onRetry={() => void commandsQuery.refetch()}
-        onCommandClosed={handleCommandClosed}
-      />
+          <ResumoPagamentoCards
+            summary={summaryQuery.data}
+            isLoading={summaryQuery.isLoading}
+            isError={summaryQuery.isError}
+          />
+
+          <ComandasCaixaList
+            data={commandsQuery.data}
+            isLoading={commandsQuery.isLoading}
+            isError={commandsQuery.isError}
+            onRetry={() => void commandsQuery.refetch()}
+            onCommandClosed={handleCommandClosed}
+          />
+        </>
+      )}
 
       <AbrirCaixaDialog open={showOpenDialog} onOpenChange={setShowOpenDialog} />
       <SangriaCaixaDialog open={showSangriaDialog} onOpenChange={setShowSangriaDialog} />

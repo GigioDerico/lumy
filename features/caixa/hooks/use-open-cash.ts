@@ -24,6 +24,8 @@ export function useOpenCash() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: openCash,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cashier-summary-today"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["cashier", "summary-today"] });
+    },
   });
 }
