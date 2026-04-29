@@ -8,6 +8,7 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   const buffer = await buildImportTemplateBuffer();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return new NextResponse(buffer as any, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

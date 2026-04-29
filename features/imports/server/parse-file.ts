@@ -51,6 +51,7 @@ export async function parseImportBuffer(input: ParseImportInput): Promise<RawImp
   }
 
   const workbook = new ExcelJS.Workbook();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await workbook.xlsx.load(input.buffer as any);
   const rows: RawImportRow[] = [];
 
