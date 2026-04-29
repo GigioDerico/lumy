@@ -37,6 +37,10 @@ const protectedRoutePrefixes = [
 ];
 
 const authRoutes = new Set(["/login", "/register", "/forgot-password"]);
+const mobileAuthRoutes = new Set([
+  "/mobile/login",
+  "/mobile/forgot-password",
+]);
 
 const roleRedirectMap: Record<UserRole, string> = {
   admin: "/dashboard",
@@ -44,10 +48,17 @@ const roleRedirectMap: Record<UserRole, string> = {
   receptionist: "/recepcao",
 };
 
-const isProtectedRoute = (pathname: string) =>
-  protectedRoutePrefixes.some(
+const MOBILE_HOME = "/mobile/comandas";
+
+const isMobilePath = (pathname: string) =>
+  pathname === "/mobile" || pathname.startsWith("/mobile/");
+
+const isProtectedRoute = (pathname: string) => {
+  if (mobileAuthRoutes.has(pathname)) return false;
+  return protectedRoutePrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+};
 
 const getRoleRedirectPath = async (
   supabase: ReturnType<typeof createSupabaseServerClient>,
@@ -111,10 +122,17 @@ export const updateSession = async (request: NextRequest) => {
 
   if (!user && isProtectedRoute(pathname)) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
+    loginUrl.pathname = isMobilePath(pathname) ? "/mobile/login" : "/login";
     loginUrl.search = "";
     loginUrl.searchParams.set("redirectTo", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (user && mobileAuthRoutes.has(pathname)) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = MOBILE_HOME;
+    redirectUrl.search = "";
+    return NextResponse.redirect(redirectUrl);
   }
 
   if (user && authRoutes.has(pathname)) {
