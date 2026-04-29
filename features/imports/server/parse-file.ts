@@ -51,7 +51,7 @@ export async function parseImportBuffer(input: ParseImportInput): Promise<RawImp
   }
 
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(input.buffer);
+  await workbook.xlsx.load(input.buffer as any);
   const rows: RawImportRow[] = [];
 
   for (const worksheet of workbook.worksheets) {
