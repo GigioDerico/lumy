@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ClipboardList,
   CreditCard,
+  DatabaseZap,
   Grid3X3,
   List,
   Menu,
@@ -54,6 +55,7 @@ const catalogNavItems = [
 
 const adminNavItems = [
   { href: "/usuarios", label: "Usuários", icon: Settings },
+  { href: "/importar-dados", label: "Importar dados", icon: DatabaseZap },
 ];
 
 const financeNavItems = [
