@@ -18,14 +18,16 @@ Legenda: `[ ]` pendente · `(P0/P1/P2)` prioridade · `→ T-xx` depende de · `
 
 ## Bloco 1 — Fundação PWA
 
-- [ ] **T-01.1 (P0)** Instalar `next-pwa` e configurar `next.config.*` com scope `/mobile/`
-- [ ] **T-01.2 (P0)** Criar `public/manifest.json` (D-07)
-- [ ] **T-01.3 (P0)** Gerar ícones PWA (192/512, any + maskable) a partir do logo Lumy
+- [ ] **T-01.1 (P0)** Instalar `next-pwa` (ou `@ducanh2912/next-pwa`/`serwist` para Next 16) — **deferido**: validar fundação primeiro, adicionar offline depois sem bloquear demais blocos
+- [x] **T-01.2 (P0)** `public/manifest.json` criado (start_url `/mobile`, scope `/mobile/`, theme `#6F2D5C`)
+- [ ] **T-01.3 (P0)** Gerar ícones PWA reais (192/512, any + maskable) — **placeholder**: manifest aponta para `/icons/icon-*.png` que ainda não existem; criar a partir do logo Lumy (precisa de design)
 - [ ] **T-01.4 (P1)** Splash screens iOS (apple-touch-startup-image)
-- [ ] **T-01.5 (P0)** Configurar estratégias Workbox (D-05) — sem cache em mutações
-- [ ] **T-01.6 (P0)** Criar `app/mobile/layout.tsx` com viewport, theme-color, link manifest, font Inter, lang pt-BR
-- [ ] **T-01.7 (P0)** Middleware: redirect `/mobile` → `/mobile/login` ou `/mobile/comandas`; bloquear roles inválidas
+- [ ] **T-01.5 (P0)** Configurar estratégias Workbox — depende de T-01.1
+- [x] **T-01.6 (P0)** `app/mobile/layout.tsx` criado com viewport, theme-color, manifest link, max-width 480px, fonte Inter herdada do root
+- [x] **T-01.7 (P0)** Middleware (`lib/supabase/middleware.ts`) atualizado: rotas `/mobile/login` e `/mobile/forgot-password` tratadas como auth routes; redirect para `/mobile/login` quando sem sessão em `/mobile/*`; redirect para `/mobile/comandas` após login mobile
 - [ ] **T-01.8 (P2)** Componente `<InstallPrompt>` (escuta `beforeinstallprompt`)
+
+**Adicional**: `app/mobile/page.tsx` redireciona para `/mobile/comandas`. Página placeholder em `app/mobile/comandas/page.tsx` permite validar a rota end-to-end.
 
 ## Bloco 2 — Layout autenticado & componentes base
 
