@@ -1,5 +1,5 @@
--- Seed da feature de login.
--- Pré-requisito: existir ao menos 1 salão em public.salons.
+-- Seed das features de autenticação.
+-- Cria usuários de teste e um salão base quando necessário.
 
 create extension if not exists pgcrypto;
 
@@ -10,14 +10,16 @@ declare
   v_professional_id uuid := '10000000-0000-0000-0000-000000000002';
   v_inactive_id uuid := '10000000-0000-0000-0000-000000000003';
 begin
-  select id into v_salon_id
+  select id
+  into v_salon_id
   from public.salons
-  order by created_at nulls last, id
+  where name = 'Salão Seed'
   limit 1;
 
   if v_salon_id is null then
-    raise exception
-      'Nenhum salão encontrado em public.salons. Crie ao menos um salão antes de rodar o seed.';
+    insert into public.salons (name)
+    values ('Salão Seed')
+    returning id into v_salon_id;
   end if;
 
   insert into auth.users (

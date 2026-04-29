@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -10,7 +11,11 @@ import { signIn } from "../actions/sign-in";
 import { LoginSchema, type LoginInput } from "../schemas/login.schema";
 import { errorMessages } from "../types";
 
-export function LoginForm() {
+type LoginFormProps = {
+  redirectTo?: string;
+};
+
+export function LoginForm({ redirectTo }: LoginFormProps) {
   const form = useForm<LoginInput>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
@@ -23,7 +28,7 @@ export function LoginForm() {
     form.clearErrors("root");
 
     try {
-      const result = await signIn(values);
+      const result = await signIn(values, redirectTo);
 
       if (result?.success === false) {
         form.setError("root", {
@@ -75,6 +80,11 @@ export function LoginForm() {
             {form.formState.errors.password.message}
           </p>
         ) : null}
+        <p className="text-right text-xs">
+          <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+            Esqueci minha senha
+          </Link>
+        </p>
       </div>
 
       {form.formState.errors.root?.message ? (
@@ -89,6 +99,13 @@ export function LoginForm() {
       <Button type="submit" className="h-11 w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
       </Button>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Ainda não tem conta?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline">
+          Criar conta
+        </Link>
+      </p>
     </form>
   );
 }

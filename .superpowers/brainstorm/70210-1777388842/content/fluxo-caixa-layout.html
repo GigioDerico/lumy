@@ -1,0 +1,107 @@
+<h2>Design — Seção 2: Layout da Página /fluxo-caixa</h2>
+<p class="subtitle">Estrutura proposta para a página principal. Clique para selecionar se estiver de acordo.</p>
+
+<div class="cards">
+  <div class="card" data-choice="layout-a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="font-family:Inter,sans-serif;font-size:12px;background:#faf9f7;padding:16px;border-radius:8px;color:#333;">
+
+        <!-- Header -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#1a1a1a;">Fluxo de Caixa</div>
+            <div style="color:#888;font-size:11px;">Acompanhe entradas e saídas financeiras.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:5px 10px;font-size:11px;display:flex;align-items:center;gap:4px;">📅 Período</div>
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:5px 10px;font-size:11px;display:flex;align-items:center;gap:4px;">🔽 Filtros</div>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;">
+            <div style="font-size:10px;color:#888;margin-bottom:4px;">Saldo (Período)</div>
+            <div style="font-size:15px;font-weight:700;color:#1a1a1a;">R$ 24.300</div>
+            <div style="font-size:10px;color:#16a34a;margin-top:2px;">+8% vs. anterior</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;">
+            <div style="font-size:10px;color:#888;margin-bottom:4px;">Entradas</div>
+            <div style="font-size:15px;font-weight:700;color:#16a34a;">R$ 42.500</div>
+            <div style="font-size:10px;color:#16a34a;margin-top:2px;">+9% vs. anterior</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;">
+            <div style="font-size:10px;color:#888;margin-bottom:4px;">Saídas</div>
+            <div style="font-size:15px;font-weight:700;color:#dc2626;">R$ 18.200</div>
+            <div style="font-size:10px;color:#dc2626;margin-top:2px;">+10% vs. anterior</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;">
+            <div style="font-size:10px;color:#888;margin-bottom:4px;">Margem</div>
+            <div style="font-size:15px;font-weight:700;color:#1a1a1a;">57%</div>
+            <div style="font-size:10px;color:#dc2626;margin-top:2px;">-1% vs. anterior</div>
+          </div>
+        </div>
+
+        <!-- Resumo -->
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-weight:600;font-size:12px;margin-bottom:10px;">Resumo por Período</div>
+          <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:4px;font-size:11px;">
+            <div style="color:#888;font-size:10px;">Mês</div>
+            <div style="color:#888;font-size:10px;text-align:right;">Entradas</div>
+            <div style="color:#888;font-size:10px;text-align:right;">Saídas</div>
+            <div style="color:#888;font-size:10px;text-align:right;">Saldo</div>
+            <div style="font-weight:500;padding:6px 0;border-top:1px solid #f3f4f6;">Abril</div>
+            <div style="color:#16a34a;font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 42.500</div>
+            <div style="color:#dc2626;font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 18.200</div>
+            <div style="font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 24.300</div>
+            <div style="font-weight:500;padding:6px 0;border-top:1px solid #f3f4f6;">Março</div>
+            <div style="color:#16a34a;font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 38.900</div>
+            <div style="color:#dc2626;font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 16.500</div>
+            <div style="font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 22.400</div>
+            <div style="font-weight:500;padding:6px 0;border-top:1px solid #f3f4f6;">Fevereiro</div>
+            <div style="color:#16a34a;font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 35.200</div>
+            <div style="color:#dc2626;font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 15.800</div>
+            <div style="font-weight:600;text-align:right;padding:6px 0;border-top:1px solid #f3f4f6;">R$ 19.400</div>
+          </div>
+        </div>
+
+        <!-- Movimentações Recentes -->
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-weight:600;font-size:12px;">Movimentações Recentes</div>
+            <div style="font-size:10px;color:#7c3aed;cursor:pointer;">Ver todas →</div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 70px 60px 70px;gap:4px;font-size:10px;color:#888;margin-bottom:6px;">
+            <div>Data</div><div>Descrição</div><div>Categoria</div><div>Tipo</div><div style="text-align:right;">Valor</div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 70px 60px 70px;gap:4px;font-size:10px;border-top:1px solid #f3f4f6;padding:5px 0;align-items:center;">
+            <div style="color:#888;">26 Abr</div>
+            <div>Vendas do dia</div>
+            <div><span style="background:#f0fdf4;color:#16a34a;padding:2px 5px;border-radius:4px;">Receita</span></div>
+            <div><span style="background:#f0fdf4;color:#16a34a;padding:2px 5px;border-radius:4px;font-size:9px;">↗ Entrada</span></div>
+            <div style="text-align:right;color:#16a34a;font-weight:600;">R$ 1.250</div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 70px 60px 70px;gap:4px;font-size:10px;border-top:1px solid #f3f4f6;padding:5px 0;align-items:center;">
+            <div style="color:#888;">26 Abr</div>
+            <div>Compra de produtos</div>
+            <div><span style="background:#fef3c7;color:#92400e;padding:2px 5px;border-radius:4px;">Estoque</span></div>
+            <div><span style="background:#fef2f2;color:#dc2626;padding:2px 5px;border-radius:4px;font-size:9px;">↙ Saída</span></div>
+            <div style="text-align:right;color:#dc2626;font-weight:600;">R$ 450</div>
+          </div>
+          <div style="display:grid;grid-template-columns:40px 1fr 70px 60px 70px;gap:4px;font-size:10px;border-top:1px solid #f3f4f6;padding:5px 0;align-items:center;">
+            <div style="color:#888;">25 Abr</div>
+            <div>Aluguel da unidade</div>
+            <div><span style="background:#f3f4f6;color:#374151;padding:2px 5px;border-radius:4px;">Despesa Fixa</span></div>
+            <div><span style="background:#fef2f2;color:#dc2626;padding:2px 5px;border-radius:4px;font-size:9px;">↙ Saída</span></div>
+            <div style="text-align:right;color:#dc2626;font-weight:600;">R$ 2.500</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Layout proposto</h3>
+      <p>4 KPI cards → Resumo por período (dinâmico) → Movimentações Recentes (últimas 6) com "Ver todas"</p>
+    </div>
+  </div>
+</div>
