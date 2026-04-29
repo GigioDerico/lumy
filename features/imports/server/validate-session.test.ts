@@ -24,4 +24,10 @@ assert.equal(invalid.errorCount, 4);
 assert.equal(invalid.previewRows[0].status, "error");
 assert.equal(invalid.summary.services.errors, 1);
 
+const relationErrors = buildPreviewRows([
+  { entityType: "packages", sheetName: "Pacotes", rowNumber: 2, payload: { nome: "Combo", servicos_nomes: "Servico inexistente", preco: "100" } },
+]);
+assert.equal(relationErrors.previewRows[0].status, "error");
+assert.equal(relationErrors.previewRows[0].messages.some((m) => m.field === "servicos_nomes"), true);
+
 console.log("validate-session ok");

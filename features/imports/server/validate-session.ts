@@ -68,6 +68,42 @@ export function buildPreviewRows(rawRows: RawImportRow[]) {
     }
   }
 
+  const categoryNames = new Set(
+    previewRows
+      .filter((row) => row.entity_type === "categories" && row.status !== "error")
+      .map((row) => normalizeNameKey((row.normalized_payload as { name?: string }).name))
+  );
+  const serviceNames = new Set(
+    previewRows
+      .filter((row) => row.entity_type === "services" && row.status !== "error")
+      .map((row) => normalizeNameKey((row.normalized_payload as { name?: string }).name))
+  );
+
+  for (const row of previewRows) {
+    if (row.entity_type === "services" && row.status !== "error") {
+      const payload = row.normalized_payload as { category_name?: string | null };
+      if (payload.category_name && !categoryNames.has(normalizeNameKey(payload.category_name))) {
+        row.status = "error";
+        row.messages.push({ severity: "error", entityType: "services", sheetName: row.sheet_name, rowNumber: row.row_number, field: "categoria_nome", reason: "Categoria nao existe no arquivo; sera validada tambem contra o banco na confirmacao" });
+        summary.services.errors += 1;
+        summary.services.valid = Math.max(0, summary.services.valid - 1);
+        errorCount += 1;
+      }
+    }
+
+    if (row.entity_type === "packages" && row.status !== "error") {
+      const payload = row.normalized_payload as { service_names?: string[] };
+      const missing = (payload.service_names ?? []).filter((name) => !serviceNames.has(normalizeNameKey(name)));
+      if (missing.length > 0) {
+        row.status = "error";
+        row.messages.push({ severity: "error", entityType: "packages", sheetName: row.sheet_name, rowNumber: row.row_number, field: "servicos_nomes", reason: `Servicos nao encontrados no arquivo: ${missing.join(", ")}` });
+        summary.packages.errors += 1;
+        summary.packages.valid = Math.max(0, summary.packages.valid - 1);
+        errorCount += 1;
+      }
+    }
+  }
+
   return { previewRows, summary, errorCount, warningCount };
 }
 
