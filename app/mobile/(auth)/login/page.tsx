@@ -1,0 +1,94 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+
+import { signIn } from "@/features/auth/actions/sign-in";
+import type { LoginInput } from "@/features/auth/schemas/login.schema";
+
+const errorMessages: Record<string, string> = {
+  INVALID_CREDENTIALS: "Dados inválidos.",
+  UNAUTHORIZED: "E-mail ou senha incorretos.",
+  USER_NOT_FOUND: "Usuária não encontrada.",
+  USER_INACTIVE: "Conta desativada. Fale com o administrador.",
+  SERVER_ERROR: "Erro interno. Tente novamente.",
+};
+
+export default function MobileLoginPage() {
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+
+    const formData = new FormData(event.currentTarget);
+    const input: LoginInput = {
+      email: String(formData.get("email") ?? "").trim(),
+      password: String(formData.get("password") ?? ""),
+    };
+
+    startTransition(async () => {
+      const result = await signIn(input, "/mobile/comandas");
+      if (!result.success) {
+        setError(errorMessages[result.error] ?? "Erro ao entrar.");
+      }
+    });
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col justify-center">
+      <div className="mb-10 text-center">
+        <span className="text-3xl font-bold tracking-tight text-[#6F2D5C]">lumy</span>
+      </div>
+
+      <div className="mb-8 space-y-2 text-center">
+        <h1 className="text-2xl font-semibold text-[#1F2937]">Bem-vinda de volta</h1>
+        <p className="text-sm text-[#667085]">Entre com suas credenciais</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="email" className="block text-sm font-medium text-[#1F2937]">
+            E-mail
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="flex h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-4 text-sm text-[#1F2937] placeholder:text-[#667085] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+            placeholder="seu@email.com"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="password" className="block text-sm font-medium text-[#1F2937]">
+            Senha
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="flex h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-4 text-sm text-[#1F2937] placeholder:text-[#667085] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+            placeholder="••••••••"
+          />
+        </div>
+
+        {error ? (
+          <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="flex h-12 w-full items-center justify-center rounded-xl bg-[#6F2D5C] text-sm font-semibold text-white disabled:opacity-60"
+        >
+          {isPending ? "Entrando..." : "Entrar"}
+        </button>
+      </form>
+    </div>
+  );
+}
