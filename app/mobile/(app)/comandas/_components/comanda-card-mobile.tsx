@@ -20,6 +20,14 @@ function StatusBadge({ status }: { status: ComandaCard["status"] }) {
     );
   }
 
+  if (status === "finalizada") {
+    return (
+      <span className="inline-flex rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-[11px] font-medium text-[#667085]">
+        Finalizada
+      </span>
+    );
+  }
+
   return (
     <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
       Aguardando

@@ -1,4 +1,5 @@
 type ByDay = { date: string; attendances: number; total: number };
+type Period = "today" | "week" | "month" | "custom";
 
 const DAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -15,7 +16,7 @@ export function GanhosBarChart({
   period,
 }: {
   byDay: ByDay[];
-  period: "week" | "month";
+  period: Period;
 }) {
   if (byDay.length === 0) {
     return (

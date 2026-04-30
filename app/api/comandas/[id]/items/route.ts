@@ -28,6 +28,36 @@ async function getAuthenticatedProfile() {
   return { profile, unauthorized: false as const };
 }
 
+async function recomputeTicketTotal(
+  adminClient: ReturnType<typeof createServiceRoleClient>,
+  ticketId: string,
+  salonId: string
+) {
+  const { data: items, error: itemsError } = await adminClient
+    .from("cashier_ticket_items")
+    .select("price, quantity")
+    .eq("cashier_ticket_id", ticketId)
+    .eq("salon_id", salonId)
+    .is("deleted_at", null)
+    .returns<Array<{ price: number | null; quantity: number | null }>>();
+
+  if (itemsError) throw itemsError;
+
+  const newTotal = (items ?? []).reduce(
+    (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
+    0
+  );
+
+  const { error: updateError } = await adminClient
+    .from("cashier_tickets")
+    .update({ total_amount: newTotal })
+    .eq("id", ticketId)
+    .eq("salon_id", salonId);
+
+  if (updateError) throw updateError;
+  return newTotal;
+}
+
 // POST /api/comandas/[id]/items — adiciona um serviço à comanda
 export async function POST(
   request: NextRequest,
@@ -60,44 +90,54 @@ export async function POST(
       .maybeSingle<{ id: string; status: string; total_amount: number }>();
 
     if (!ticket) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    if (ticket.status === "finalizada") {
-      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
+    if (["finalizada", "cancelada"].includes(ticket.status)) {
+      return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
-    const [{ data: employee }, { data: service }] = await Promise.all([
+    const [
+      { data: employee, error: employeeError },
+      { data: service, error: serviceError },
+    ] = await Promise.all([
       adminClient
         .from("employees")
         .select("id")
         .eq("public_id", parsed.data.employeePublicId)
         .eq("salon_id", auth.profile.salon_id)
+        .is("deleted_at", null)
         .maybeSingle<{ id: string }>(),
       adminClient
         .from("services")
         .select("id, price, name")
         .eq("public_id", parsed.data.servicePublicId)
         .eq("salon_id", auth.profile.salon_id)
+        .eq("active", true)
+        .is("deleted_at", null)
         .maybeSingle<{ id: string; price: number; name: string }>(),
     ]);
 
+    if (employeeError || serviceError) {
+      throw employeeError ?? serviceError;
+    }
     if (!employee) return NextResponse.json({ error: "employee_not_found" }, { status: 404 });
     if (!service) return NextResponse.json({ error: "service_not_found" }, { status: 404 });
 
-    await adminClient.from("cashier_ticket_items").insert({
+    const { error: insertError } = await adminClient.from("cashier_ticket_items").insert({
+      salon_id: auth.profile.salon_id,
       cashier_ticket_id: id,
       service_id: service.id,
       employee_id: employee.id,
+      executor_employee_id: employee.id,
       price: service.price,
       quantity: 1,
     });
 
-    const newTotal = ticket.total_amount + service.price;
-    await adminClient
-      .from("cashier_tickets")
-      .update({ total_amount: newTotal })
-      .eq("id", id);
+    if (insertError) throw insertError;
+
+    const newTotal = await recomputeTicketTotal(adminClient, id, auth.profile.salon_id);
 
     return NextResponse.json({ success: true, newTotal }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("[api/comandas/:id/items] post", error);
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }
@@ -128,29 +168,35 @@ export async function DELETE(
       .maybeSingle<{ id: string; status: string; total_amount: number }>();
 
     if (!ticket) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    if (ticket.status === "finalizada") {
-      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
+    if (["finalizada", "cancelada"].includes(ticket.status)) {
+      return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
-    const { data: item } = await adminClient
+    const { data: item, error: itemError } = await adminClient
       .from("cashier_ticket_items")
       .select("id, price")
       .eq("id", itemId)
       .eq("cashier_ticket_id", id)
+      .eq("salon_id", auth.profile.salon_id)
       .maybeSingle<{ id: string; price: number }>();
 
+    if (itemError) throw itemError;
     if (!item) return NextResponse.json({ error: "item_not_found" }, { status: 404 });
 
-    await adminClient.from("cashier_ticket_items").delete().eq("id", itemId);
+    const { error: deleteError } = await adminClient
+      .from("cashier_ticket_items")
+      .delete()
+      .eq("id", itemId)
+      .eq("cashier_ticket_id", id)
+      .eq("salon_id", auth.profile.salon_id);
 
-    const newTotal = Math.max(0, ticket.total_amount - item.price);
-    await adminClient
-      .from("cashier_tickets")
-      .update({ total_amount: newTotal })
-      .eq("id", id);
+    if (deleteError) throw deleteError;
+
+    const newTotal = await recomputeTicketTotal(adminClient, id, auth.profile.salon_id);
 
     return NextResponse.json({ success: true, newTotal });
-  } catch {
+  } catch (error) {
+    console.error("[api/comandas/:id/items] delete", error);
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }

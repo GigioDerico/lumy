@@ -65,11 +65,15 @@ export async function POST(request: NextRequest) {
   }
 
   const { customerId, servicePublicIds, employeePublicId, scheduledTime, appointmentId } = parsed.data;
+  if (servicePublicIds.length > 0 && !employeePublicId) {
+    return NextResponse.json({ error: "employee_required" }, { status: 400 });
+  }
+
   const adminClient = createServiceRoleClient();
 
   try {
     // Verificar cliente
-    const { data: customer } = await adminClient
+    const { data: customer, error: customerError } = await adminClient
       .from("customers")
       .select("id")
       .eq("id", customerId)
@@ -77,8 +81,45 @@ export async function POST(request: NextRequest) {
       .is("deleted_at", null)
       .maybeSingle<{ id: string }>();
 
+    if (customerError) throw customerError;
     if (!customer) {
       return NextResponse.json({ error: "customer_not_found" }, { status: 404 });
+    }
+
+    let itemServices: Array<{ id: string; price: number }> = [];
+    let itemEmployee: { id: string } | null = null;
+
+    // Validar serviços antes de criar a comanda para evitar criação parcial.
+    if (servicePublicIds.length > 0 && employeePublicId) {
+      const { data: employee, error: employeeError } = await adminClient
+        .from("employees")
+        .select("id")
+        .eq("public_id", employeePublicId)
+        .eq("salon_id", auth.profile.salon_id)
+        .is("deleted_at", null)
+        .maybeSingle<{ id: string }>();
+
+      if (employeeError) throw employeeError;
+      if (!employee) {
+        return NextResponse.json({ error: "employee_not_found" }, { status: 404 });
+      }
+
+      const { data: services, error: servicesError } = await adminClient
+        .from("services")
+        .select("id, price")
+        .in("public_id", servicePublicIds)
+        .eq("salon_id", auth.profile.salon_id)
+        .eq("active", true)
+        .is("deleted_at", null)
+        .returns<Array<{ id: string; price: number }>>();
+
+      if (servicesError) throw servicesError;
+      if (!services || services.length !== servicePublicIds.length) {
+        return NextResponse.json({ error: "service_not_found" }, { status: 404 });
+      }
+
+      itemEmployee = employee;
+      itemServices = services;
     }
 
     // Criar comanda
@@ -102,39 +143,31 @@ export async function POST(request: NextRequest) {
     }
 
     // Adicionar itens somente se serviço + profissional foram informados
-    if (servicePublicIds.length > 0 && employeePublicId) {
-      const { data: employee } = await adminClient
-        .from("employees")
-        .select("id")
-        .eq("public_id", employeePublicId)
-        .eq("salon_id", auth.profile.salon_id)
-        .is("deleted_at", null)
-        .maybeSingle<{ id: string }>();
+    if (itemEmployee && itemServices.length > 0) {
+      const items = itemServices.map((s) => ({
+        salon_id: auth.profile.salon_id,
+        cashier_ticket_id: ticket.id,
+        service_id: s.id,
+        employee_id: itemEmployee.id,
+        executor_employee_id: itemEmployee.id,
+        price: s.price,
+        quantity: 1,
+      }));
 
-      const { data: services } = await adminClient
-        .from("services")
-        .select("id, price")
-        .in("public_id", servicePublicIds)
-        .eq("salon_id", auth.profile.salon_id)
-        .is("deleted_at", null);
+      const { error: insertItemsError } = await adminClient
+        .from("cashier_ticket_items")
+        .insert(items);
 
-      if (employee && services && services.length > 0) {
-        const items = services.map((s: { id: string; price: number }) => ({
-          cashier_ticket_id: ticket.id,
-          service_id: s.id,
-          employee_id: employee.id,
-          price: s.price,
-          quantity: 1,
-        }));
+      if (insertItemsError) throw insertItemsError;
 
-        await adminClient.from("cashier_ticket_items").insert(items);
+      const total = itemServices.reduce((sum, s) => sum + s.price, 0);
+      const { error: updateTotalError } = await adminClient
+        .from("cashier_tickets")
+        .update({ total_amount: total })
+        .eq("id", ticket.id)
+        .eq("salon_id", auth.profile.salon_id);
 
-        const total = services.reduce((sum: number, s: { price: number }) => sum + s.price, 0);
-        await adminClient
-          .from("cashier_tickets")
-          .update({ total_amount: total })
-          .eq("id", ticket.id);
-      }
+      if (updateTotalError) throw updateTotalError;
     }
 
     const cmdNumber = `CMD-${ticket.public_id.toString().padStart(4, "0")}`;
@@ -143,7 +176,8 @@ export async function POST(request: NextRequest) {
       { id: ticket.id, publicId: ticket.public_id, cmdNumber },
       { status: 201 }
     );
-  } catch {
+  } catch (error) {
+    console.error("[api/comandas] post", error);
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }
