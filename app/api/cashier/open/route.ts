@@ -42,12 +42,12 @@ export async function POST(request: NextRequest) {
 
   const adminClient = createServiceRoleClient();
 
-  // Verificar se já existe sessão aberta hoje
+  // Verificar se já existe sessão aberta (qualquer data)
   const { data: existing } = await adminClient
     .from("cashier_day_sessions")
     .select("id, closed_at")
     .eq("salon_id", auth.profile.salon_id)
-    .eq("business_date", new Date().toISOString().split("T")[0])
+    .is("closed_at", null)
     .maybeSingle();
 
   if (existing && !existing.closed_at) {

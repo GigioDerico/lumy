@@ -40,23 +40,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
 
-  const today = new Date().toISOString().split("T")[0];
   const adminClient = createServiceRoleClient();
 
-  // Verificar se existe sessão aberta
+  // Verificar se existe sessão aberta (qualquer data)
   const { data: existing } = await adminClient
     .from("cashier_day_sessions")
     .select("id, closed_at")
     .eq("salon_id", auth.profile.salon_id)
-    .eq("business_date", today)
+    .is("closed_at", null)
     .maybeSingle();
 
   if (!existing) {
     return NextResponse.json({ error: "not_opened" }, { status: 409 });
-  }
-
-  if (existing.closed_at) {
-    return NextResponse.json({ error: "already_closed" }, { status: 409 });
   }
 
   // Buscar email do usuário
