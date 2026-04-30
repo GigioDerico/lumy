@@ -51,7 +51,8 @@ export async function GET(
         cashier_ticket_items!cashier_ticket_id (
           id, price,
           services!service_id ( id, name, public_id ),
-          employees!employee_id ( id, name, public_id )
+          employees!employee_id ( id, name, public_id ),
+          executor:employees!cashier_ticket_items_executor_employee_id_fkey ( id, name, public_id )
         )
       `)
       .eq("id", id)
@@ -137,6 +138,7 @@ export async function PATCH(
           cashier_ticket_id: id,
           service_id: s.id,
           employee_id: employee.id,
+          executor_employee_id: employee.id,
           price: s.price,
           quantity: 1,
         }));

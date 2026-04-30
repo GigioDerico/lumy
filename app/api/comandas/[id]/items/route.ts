@@ -60,8 +60,8 @@ export async function POST(
       .maybeSingle<{ id: string; status: string; total_amount: number }>();
 
     if (!ticket) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    if (ticket.status === "finalizada") {
-      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
+    if (["finalizada", "cancelada"].includes(ticket.status)) {
+      return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
     const [{ data: employee }, { data: service }] = await Promise.all([
@@ -86,6 +86,7 @@ export async function POST(
       cashier_ticket_id: id,
       service_id: service.id,
       employee_id: employee.id,
+      executor_employee_id: employee.id,
       price: service.price,
       quantity: 1,
     });
@@ -128,8 +129,8 @@ export async function DELETE(
       .maybeSingle<{ id: string; status: string; total_amount: number }>();
 
     if (!ticket) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    if (ticket.status === "finalizada") {
-      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
+    if (["finalizada", "cancelada"].includes(ticket.status)) {
+      return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
     const { data: item } = await adminClient

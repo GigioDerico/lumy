@@ -71,6 +71,13 @@ export async function PATCH(
       return NextResponse.json({ error: "not_found" }, { status: 404 });
     }
 
+    if (
+      (newStatus === "finalizada" || ticket.status === "finalizada") &&
+      auth.profile.role === "professional"
+    ) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+
     const allowed = VALID_TRANSITIONS[ticket.status] ?? [];
     if (!allowed.includes(newStatus)) {
       return NextResponse.json(
