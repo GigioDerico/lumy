@@ -41,6 +41,14 @@ function mapCard(row: TicketRow): ComandaCard {
   };
 }
 
+function formatCurrency(centavos: number) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 0,
+  }).format(centavos / 100);
+}
+
 export default async function MobileComandasPage() {
   const session = await getMobileSession();
   if (!session) redirect("/mobile/login");
@@ -77,7 +85,7 @@ export default async function MobileComandasPage() {
   const comandas = (data ?? []).map(mapCard);
   const openComandas = comandas.filter((comanda) => comanda.status !== "finalizada");
   const openCount = openComandas.length;
-  const totalCount = comandas.length;
+  const totalOpen = openComandas.reduce((sum, comanda) => sum + comanda.totalAmount, 0);
 
   return (
     <div>
@@ -89,9 +97,9 @@ export default async function MobileComandasPage() {
             <p className="text-lg font-bold text-[#1F2937]">{openCount}</p>
             <p className="text-[10px] text-[#667085]">Disponíveis</p>
           </div>
-          <div className="min-h-[72px] rounded-2xl border border-[#E7E1DC] bg-white p-3 text-center">
-            <p className="text-lg font-bold text-[#1F2937]">{totalCount}</p>
-            <p className="text-[10px] text-[#667085]">Total</p>
+          <div className="min-h-[72px] min-w-0 rounded-2xl border border-[#E7E1DC] bg-white p-3 text-center">
+            <p className="truncate text-sm font-bold text-[#1F2937]">{formatCurrency(totalOpen)}</p>
+            <p className="text-[10px] text-[#667085]">Total aberto</p>
           </div>
         </section>
 
