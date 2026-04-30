@@ -17,7 +17,7 @@ ALTER TABLE public.employees
 
 ALTER TABLE public.employee_advances
   ADD COLUMN IF NOT EXISTS requested_by_employee_id uuid REFERENCES public.employees(id) ON DELETE SET NULL,
-  ADD COLUMN IF NOT EXISTS reviewed_by_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS reviewed_by_user_id uuid CONSTRAINT employee_advances_reviewed_by_user_fk REFERENCES auth.users(id) ON DELETE SET NULL,
   ADD COLUMN IF NOT EXISTS reviewed_at timestamptz,
   ADD COLUMN IF NOT EXISTS rejection_reason text;
 
@@ -42,7 +42,7 @@ SET public = EXCLUDED.public,
     file_size_limit = EXCLUDED.file_size_limit,
     allowed_mime_types = EXCLUDED.allowed_mime_types;
 
--- Redefine the latest close_cashier_ticket body after executor_employee_id exists.
+-- Based on migration 068_link_tickets_to_session with executor_employee_id commission override.
 CREATE OR REPLACE FUNCTION public.close_cashier_ticket(
   p_ticket_id uuid,
   p_salon_id  uuid,
