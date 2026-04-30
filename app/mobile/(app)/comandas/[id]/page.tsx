@@ -4,13 +4,14 @@ import { MobileHeader } from "@/components/mobile/mobile-header";
 import { getMobileSession } from "@/lib/mobile/auth";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
-import { ItemActions } from "./_components/item-actions";
+import { AddServicePanel } from "./_components/add-service-panel";
 
 type TicketItem = {
   id: string;
   price: number;
   services: { id: string; name: string; public_id: number } | null;
   employees: { id: string; name: string; public_id: number } | null;
+  executor: { id: string; name: string; public_id: number } | null;
 };
 
 type TicketDetail = {
@@ -64,7 +65,8 @@ export default async function MobileComandaDetailPage({
         id,
         price,
         services!service_id ( id, name, public_id ),
-        employees!employee_id ( id, name, public_id )
+        employees!employee_id ( id, name, public_id ),
+        executor:employees!cashier_ticket_items_executor_employee_id_fkey ( id, name, public_id )
       )
     `
     )
@@ -77,7 +79,7 @@ export default async function MobileComandaDetailPage({
     console.error("[mobile/comandas/:id]", error);
   }
 
-  if (!data) {
+  if (!data || data.status === "cancelada") {
     notFound();
   }
 
@@ -115,7 +117,7 @@ export default async function MobileComandaDetailPage({
                       {item.services?.name ?? "Serviço"}
                     </p>
                     <p className="truncate text-xs text-[#667085]">
-                      {item.employees?.name ?? "Profissional não informada"}
+                      {item.executor?.name ?? item.employees?.name ?? "Executor não informado"}
                     </p>
                   </div>
                   <span className="shrink-0 text-sm font-semibold text-[#1F2937]">
@@ -134,7 +136,7 @@ export default async function MobileComandaDetailPage({
           </div>
         </section>
 
-        <ItemActions comandaId={data.id} status={data.status} />
+        <AddServicePanel comandaId={data.id} status={data.status} />
       </div>
     </div>
   );
