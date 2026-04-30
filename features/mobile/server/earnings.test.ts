@@ -24,6 +24,11 @@ assert.throws(
   /invalid_period/
 );
 
+assert.throws(
+  () => parseMobileGanhosQuery(new URLSearchParams("period=custom&start=2026-02-31&end=2026-03-01")),
+  /invalid_period/
+);
+
 const week = getMobilePeriodRange({ period: "week", start: null, end: null }, fixedNow);
 assert.equal(week.from.toISOString(), "2026-04-27T03:00:00.000Z");
 assert.equal(week.to.toISOString(), "2026-05-04T03:00:00.000Z");

@@ -20,6 +20,11 @@ export type ForecastInput = {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+function isValidSpDate(date: string) {
+  if (!DATE_RE.test(date)) return false;
+  return new Date(`${date}T00:00:00-03:00`).toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" }) === date;
+}
+
 export function parseMobileGanhosQuery(params: URLSearchParams): ParsedMobileGanhosQuery {
   const rawPeriod = params.get("period") ?? "week";
   if (!["today", "week", "month", "custom"].includes(rawPeriod)) {
@@ -31,7 +36,7 @@ export function parseMobileGanhosQuery(params: URLSearchParams): ParsedMobileGan
   const end = params.get("end");
 
   if (period !== "custom") return { period, start: null, end: null };
-  if (!start || !end || !DATE_RE.test(start) || !DATE_RE.test(end) || start > end) {
+  if (!start || !end || !isValidSpDate(start) || !isValidSpDate(end) || start > end) {
     throw new Error("invalid_period");
   }
 
