@@ -177,9 +177,9 @@ export default async function MobileGanhosPage({
               </p>
             </div>
           </div>
-
-          <RequestValeDialog />
         </section>
+
+        <RequestValeDialog />
 
         <section className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
