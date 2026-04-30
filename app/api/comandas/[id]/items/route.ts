@@ -97,21 +97,30 @@ export async function POST(
       return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
-    const [{ data: employee }, { data: service }] = await Promise.all([
+    const [
+      { data: employee, error: employeeError },
+      { data: service, error: serviceError },
+    ] = await Promise.all([
       adminClient
         .from("employees")
         .select("id")
         .eq("public_id", parsed.data.employeePublicId)
         .eq("salon_id", auth.profile.salon_id)
+        .is("deleted_at", null)
         .maybeSingle<{ id: string }>(),
       adminClient
         .from("services")
         .select("id, price, name")
         .eq("public_id", parsed.data.servicePublicId)
         .eq("salon_id", auth.profile.salon_id)
+        .eq("active", true)
+        .is("deleted_at", null)
         .maybeSingle<{ id: string; price: number; name: string }>(),
     ]);
 
+    if (employeeError || serviceError) {
+      throw employeeError ?? serviceError;
+    }
     if (!employee) return NextResponse.json({ error: "employee_not_found" }, { status: 404 });
     if (!service) return NextResponse.json({ error: "service_not_found" }, { status: 404 });
 

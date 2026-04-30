@@ -65,6 +65,10 @@ export async function POST(request: NextRequest) {
   }
 
   const { customerId, servicePublicIds, employeePublicId, scheduledTime, appointmentId } = parsed.data;
+  if (servicePublicIds.length > 0 && !employeePublicId) {
+    return NextResponse.json({ error: "employee_required" }, { status: 400 });
+  }
+
   const adminClient = createServiceRoleClient();
 
   try {
