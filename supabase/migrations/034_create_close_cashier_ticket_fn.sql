@@ -99,7 +99,7 @@ BEGIN
   )
   SELECT
     cti.salon_id,
-    COALESCE(cti.executor_employee_id, cti.employee_id),
+    cti.employee_id,
     p_ticket_id,
     cti.id,
     ROUND((COALESCE(cti.price, 0)::numeric * COALESCE(s.commission_rate, 0)::numeric / 100.0))::integer,
@@ -109,7 +109,7 @@ BEGIN
   WHERE cti.cashier_ticket_id = p_ticket_id
     AND cti.salon_id = p_salon_id
     AND cti.deleted_at IS NULL
-    AND COALESCE(cti.executor_employee_id, cti.employee_id) IS NOT NULL;
+    AND cti.employee_id IS NOT NULL;
 
   INSERT INTO public.payment_records (
     salon_id,
