@@ -133,6 +133,9 @@ export async function PATCH(
     if (ticket.status === "finalizada") {
       return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
     }
+    if (ticket.status === "cancelada") {
+      return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
+    }
 
     const updates: Record<string, unknown> = {};
     if (parsed.data.customerId) {
