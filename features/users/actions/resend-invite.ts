@@ -1,6 +1,7 @@
 "use server";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 import type { ActionResult, ResendInviteError } from "../types";
 
 export async function resendInvite(
@@ -48,8 +49,12 @@ export async function resendInvite(
     return { success: false, error: "INVITE_NOT_PENDING" };
   }
 
+  const siteUrl = await getSiteUrl();
+  const redirectTo = `${siteUrl}/auth/callback?next=/login`;
+
   const { error: inviteError } = await serviceRole.auth.admin.inviteUserByEmail(
-    authUser.user.email ?? ""
+    authUser.user.email ?? "",
+    { redirectTo }
   );
 
   if (inviteError) {

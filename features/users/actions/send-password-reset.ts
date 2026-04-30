@@ -1,31 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
-
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
 import type { ActionResult, SendPasswordResetError } from "../types";
-
-const getSiteUrl = async () => {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL;
-  if (siteUrl) {
-    return siteUrl.replace(/\/$/, "");
-  }
-
-  const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin");
-  if (origin) {
-    return origin.replace(/\/$/, "");
-  }
-
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  if (!host) {
-    throw new Error("Unable to resolve site URL for password reset.");
-  }
-
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  return `${protocol}://${host}`;
-};
 
 export async function sendPasswordReset(
   publicId: number

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirme seu e-mail</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .container { max-width: 480px; margin: 40px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .header { background: #7c3aed; padding: 32px 24px; text-align: center; }
+    .header h1 { color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; }
+    .header p { color: #e9d5ff; margin: 8px 0 0; font-size: 14px; }
+    .content { padding: 32px 24px; }
+    .content p { color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px; }
+    .button { display: inline-block; background: #7c3aed; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; margin: 8px 0 24px; }
+    .divider { border-top: 1px solid #e5e7eb; margin: 24px 0; }
+    .footer { padding: 24px; text-align: center; background: #f9fafb; }
+    .footer p { margin: 0; font-size: 12px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Confirme seu e-mail</h1>
+      <p>Lumy - Plataforma para salões de beleza</p>
+    </div>
+    <div class="content">
+      <p>Olá,</p>
+      <p>Obrigado por criar uma conta no <strong>Lumy</strong>. Para ativar sua conta e começar a usar a plataforma, confirme seu endereço de e-mail clicando no botão abaixo:</p>
+      <a href="{{ .ConfirmationURL }}" class="button">Confirmar meu e-mail</a>
+      <div class="divider"></div>
+      <p style="font-size: 13px; color: #6b7280;">Se você não criou esta conta, pode ignorar este e-mail com segurança.</p>
+    </div>
+    <div class="footer">
+      <p>&copy; Lumy. Todos os direitos reservados.</p>
+    </div>
+  </div>
+</body>
+</html>

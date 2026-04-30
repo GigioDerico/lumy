@@ -1,6 +1,7 @@
 "use server";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 import { CreateUserSchema } from "../schemas/create-user.schema";
 import type { ActionResult, CreateUserError, CreateUserInput } from "../types";
 
@@ -74,10 +75,14 @@ export async function createUser(
     employeeToLink = existingEmployee ?? null;
   }
 
+  const siteUrl = await getSiteUrl();
+  const redirectTo = `${siteUrl}/auth/callback?next=/login`;
+
   // Invite via Supabase Auth Admin API — creates auth user and sends email
   const { data: inviteData, error: inviteError } =
     await serviceRole.auth.admin.inviteUserByEmail(email, {
       data: { name, role, salon_id: salonId },
+      redirectTo,
     });
 
   if (inviteError || !inviteData?.user) {
