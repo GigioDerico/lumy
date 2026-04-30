@@ -42,7 +42,7 @@ SET public = EXCLUDED.public,
     file_size_limit = EXCLUDED.file_size_limit,
     allowed_mime_types = EXCLUDED.allowed_mime_types;
 
--- Based on migration 068_link_tickets_to_session with executor_employee_id commission override.
+-- Based on migration 068_link_tickets_to_session with status finalizada and executor_employee_id commission override.
 CREATE OR REPLACE FUNCTION public.close_cashier_ticket(
   p_ticket_id uuid,
   p_salon_id  uuid,
@@ -132,6 +132,7 @@ BEGIN
 
   UPDATE public.cashier_tickets
   SET is_paid                = true,
+      status                 = 'finalizada',
       close_time             = now(),
       payment_method         = COALESCE(v_primary_method, payment_method),
       cashier_day_session_id = v_session_id
