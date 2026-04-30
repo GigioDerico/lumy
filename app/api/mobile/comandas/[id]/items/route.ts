@@ -20,6 +20,36 @@ type ServiceRow = {
   active: boolean;
 };
 
+async function recomputeTicketTotal(
+  admin: ReturnType<typeof createServiceRoleClient>,
+  ticketId: string,
+  salonId: string
+) {
+  const { data: items, error: itemsError } = await admin
+    .from("cashier_ticket_items")
+    .select("price, quantity")
+    .eq("cashier_ticket_id", ticketId)
+    .eq("salon_id", salonId)
+    .is("deleted_at", null)
+    .returns<Array<{ price: number | null; quantity: number | null }>>();
+
+  if (itemsError) throw itemsError;
+
+  const newTotal = (items ?? []).reduce(
+    (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
+    0
+  );
+
+  const { error: updateError } = await admin
+    .from("cashier_tickets")
+    .update({ total_amount: newTotal })
+    .eq("id", ticketId)
+    .eq("salon_id", salonId);
+
+  if (updateError) throw updateError;
+  return newTotal;
+}
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -86,14 +116,7 @@ export async function POST(
       return NextResponse.json({ error: "internal_error" }, { status: 500 });
     }
 
-    const newTotal = ticket.total_amount + service.price;
-    const { error: updateError } = await admin
-      .from("cashier_tickets")
-      .update({ total_amount: newTotal })
-      .eq("id", ticket.id)
-      .eq("salon_id", auth.session.salonId);
-
-    if (updateError) throw updateError;
+    const newTotal = await recomputeTicketTotal(admin, ticket.id, auth.session.salonId);
 
     return NextResponse.json({ success: true, newTotal }, { status: 201 });
   } catch (error) {
