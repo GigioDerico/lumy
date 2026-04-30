@@ -1,47 +1,41 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { MobileHeader } from "@/components/mobile/mobile-header";
-import { getMobileSession } from "@/lib/mobile/auth";
+import {
+  buildEarningsSummary,
+  getMobilePeriodRange,
+  parseMobileGanhosQuery,
+} from "@/features/mobile/server/earnings";
+import { getRequiredMobileEmployeeSession } from "@/features/mobile/server/session";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
 import { GanhosBarChart } from "./_components/ganhos-bar-chart";
 import { GanhosDetail } from "./_components/ganhos-detail";
+import { PeriodFilter } from "./_components/period-filter";
+import { RequestValeDialog } from "./_components/request-vale-dialog";
 
-type Period = "week" | "month";
+type SearchParams = {
+  period?: string;
+  start?: string;
+  end?: string;
+};
 
 type CommissionRow = {
   amount: number;
   created_at: string;
   cashier_ticket_items: {
-    services: { name: string } | null;
+    services: { name: string | null } | null;
   } | null;
 };
 
-type EmployeeRow = { id: string };
-
-type ByDay = { date: string; attendances: number; total: number };
-
-function getPeriodRange(period: Period): { from: Date; to: Date } {
-  const spNow = new Date(
-    new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })
-  );
-
-  if (period === "week") {
-    const day = spNow.getDay();
-    const mondayOffset = day === 0 ? -6 : 1 - day;
-    const from = new Date(spNow);
-    from.setDate(spNow.getDate() + mondayOffset);
-    from.setHours(0, 0, 0, 0);
-    const to = new Date(from);
-    to.setDate(from.getDate() + 7);
-    return { from, to };
-  }
-
-  const from = new Date(spNow.getFullYear(), spNow.getMonth(), 1, 0, 0, 0, 0);
-  const to = new Date(spNow.getFullYear(), spNow.getMonth() + 1, 1, 0, 0, 0, 0);
-  return { from, to };
-}
+type ForecastRow = {
+  start_time: string;
+  services: {
+    name: string | null;
+    price: number;
+    commission_rate: number | string | null;
+  } | null;
+};
 
 function formatCurrency(centavos: number) {
   return new Intl.NumberFormat("pt-BR", {
@@ -51,26 +45,23 @@ function formatCurrency(centavos: number) {
   }).format(centavos / 100);
 }
 
+function buildSearchParams(input: SearchParams) {
+  const params = new URLSearchParams();
+  if (input.period) params.set("period", input.period);
+  if (input.start) params.set("start", input.start);
+  if (input.end) params.set("end", input.end);
+  return params;
+}
+
 export default async function MobileGanhosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const session = await getMobileSession();
-  if (!session) redirect("/mobile/login");
+  const auth = await getRequiredMobileEmployeeSession();
+  if (!auth.ok) {
+    if (auth.status === 401) redirect("/mobile/login");
 
-  const { period: rawPeriod } = await searchParams;
-  const period: Period = rawPeriod === "month" ? "month" : "week";
-
-  const admin = createServiceRoleClient();
-  const { data: employee } = await admin
-    .from("employees")
-    .select("id")
-    .eq("user_id", session.userId)
-    .is("deleted_at", null)
-    .maybeSingle<EmployeeRow>();
-
-  if (!employee) {
     return (
       <div>
         <MobileHeader title="Meus Ganhos" />
@@ -83,119 +74,138 @@ export default async function MobileGanhosPage({
     );
   }
 
-  const { from, to } = getPeriodRange(period);
-  const { data: rows, error } = await admin
-    .from("employee_commissions")
-    .select(
+  const rawSearchParams = await searchParams;
+  let query;
+  try {
+    query = parseMobileGanhosQuery(buildSearchParams(rawSearchParams));
+  } catch {
+    query = { period: "week" as const, start: null, end: null };
+  }
+
+  const { from, to } = getMobilePeriodRange(query);
+  const admin = createServiceRoleClient();
+  const [commissionsResult, forecastResult] = await Promise.all([
+    admin
+      .from("employee_commissions")
+      .select(
+        `
+        amount,
+        created_at,
+        cashier_ticket_items!cashier_ticket_item_id (
+          services!service_id ( name )
+        )
       `
-      amount,
-      created_at,
-      cashier_ticket_items!cashier_ticket_item_id (
-        services!service_id ( name )
       )
-    `
-    )
-    .eq("salon_id", session.salonId)
-    .eq("employee_id", employee.id)
-    .gt("amount", 0)
-    .gte("created_at", from.toISOString())
-    .lt("created_at", to.toISOString())
-    .order("created_at", { ascending: true })
-    .returns<CommissionRow[]>();
+      .eq("salon_id", auth.session.salonId)
+      .eq("employee_id", auth.session.employeeId)
+      .gt("amount", 0)
+      .gte("created_at", from.toISOString())
+      .lt("created_at", to.toISOString())
+      .order("created_at", { ascending: true })
+      .returns<CommissionRow[]>(),
+    admin
+      .from("appointments")
+      .select(
+        `
+        start_time,
+        services!service_id ( name, price, commission_rate )
+      `
+      )
+      .eq("salon_id", auth.session.salonId)
+      .eq("employee_id", auth.session.employeeId)
+      .eq("status", "Confirmado")
+      .gte("start_time", new Date().toISOString())
+      .gte("start_time", from.toISOString())
+      .lt("start_time", to.toISOString())
+      .order("start_time", { ascending: true })
+      .returns<ForecastRow[]>(),
+  ]);
 
-  if (error) {
-    console.error("[mobile/ganhos]", error);
+  if (commissionsResult.error) {
+    console.error("[mobile/ganhos] commissions", commissionsResult.error);
   }
 
-  const commissions = rows ?? [];
-  const total = commissions.reduce((sum, row) => sum + row.amount, 0);
-  const attendances = commissions.length;
-  const ticketMedio = attendances > 0 ? Math.round(total / attendances) : 0;
-
-  const byDayMap = new Map<string, { attendances: number; total: number }>();
-  const serviceCount = new Map<string, number>();
-
-  for (const row of commissions) {
-    const day = new Date(row.created_at).toLocaleDateString("sv", {
-      timeZone: "America/Sao_Paulo",
-    });
-    const current = byDayMap.get(day) ?? { attendances: 0, total: 0 };
-    byDayMap.set(day, {
-      attendances: current.attendances + 1,
-      total: current.total + row.amount,
-    });
-
-    const serviceName = row.cashier_ticket_items?.services?.name ?? "Outros";
-    serviceCount.set(serviceName, (serviceCount.get(serviceName) ?? 0) + 1);
+  if (forecastResult.error) {
+    console.error("[mobile/ganhos] forecast", forecastResult.error);
   }
 
-  let topServico: { name: string; count: number } | null = null;
-  for (const [name, count] of serviceCount.entries()) {
-    if (!topServico || count > topServico.count) {
-      topServico = { name, count };
-    }
-  }
+  const summary = buildEarningsSummary({
+    commissions: (commissionsResult.data ?? []).map((row) => ({
+      amount: Number(row.amount),
+      created_at: row.created_at,
+      serviceName: row.cashier_ticket_items?.services?.name ?? "Outros",
+    })),
+    forecastItems: (forecastResult.data ?? []).map((row) => {
+      const service = row.services;
+      const price = Number(service?.price ?? 0);
+      const commissionRate = Number(service?.commission_rate ?? 0);
 
-  const byDay: ByDay[] = Array.from(byDayMap.entries())
-    .map(([date, values]) => ({
-      date,
-      attendances: values.attendances,
-      total: values.total,
-    }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+      return {
+        estimatedAmount: Math.round((price * commissionRate) / 100),
+        start_time: row.start_time,
+        serviceName: service?.name ?? "Serviço",
+      };
+    }),
+  });
 
   return (
     <div>
       <MobileHeader title="Meus Ganhos" />
 
       <div className="space-y-4 px-4 pb-4">
-        <div className="flex rounded-xl border border-[#E7E1DC] bg-white p-1">
-          <Link
-            href="/mobile/ganhos?period=week"
-            className={`min-h-11 flex flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium ${
-              period === "week" ? "bg-[#6F2D5C] text-white" : "text-[#667085]"
-            }`}
-          >
-            Semana
-          </Link>
-          <Link
-            href="/mobile/ganhos?period=month"
-            className={`min-h-11 flex flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium ${
-              period === "month" ? "bg-[#6F2D5C] text-white" : "text-[#667085]"
-            }`}
-          >
-            Mês
-          </Link>
-        </div>
+        <PeriodFilter period={query.period} start={query.start} end={query.end} />
 
-        <section className="rounded-2xl border border-[#E7E1DC] bg-white p-5 text-center">
-          <p className="text-xs text-[#667085]">Total do período</p>
-          <p className="mt-1 text-3xl font-bold text-[#6F2D5C]">{formatCurrency(total)}</p>
+        <section className="space-y-4 rounded-2xl border border-[#E7E1DC] bg-white p-5">
+          <div className="text-center">
+            <p className="text-xs text-[#667085]">Ganhos realizados</p>
+            <p className="mt-1 break-words text-3xl font-bold text-[#6F2D5C]">
+              {formatCurrency(summary.realizedTotal)}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-[#F8F3F6] p-4">
+              <p className="text-xs font-medium text-[#667085]">Previsão no período</p>
+              <p className="mt-1 break-words text-xl font-bold text-[#1F2937]">
+                {formatCurrency(summary.forecastTotal)}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#F8F3F6] p-4">
+              <p className="text-xs font-medium text-[#667085]">Agenda futura</p>
+              <p className="mt-1 break-words text-xl font-bold text-[#1F2937]">
+                {formatCurrency(summary.estimatedFutureTotal)}
+              </p>
+            </div>
+          </div>
+
+          <RequestValeDialog />
         </section>
 
-        <section className="grid grid-cols-3 gap-2">
-          <div className="flex min-h-[72px] flex-col items-center justify-center rounded-2xl border border-[#E7E1DC] bg-white px-2 py-3">
-            <span className="text-sm font-bold text-[#1F2937]">{attendances}</span>
-            <span className="text-center text-[9px] text-[#667085]">Atendimentos</span>
+        <section className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
+            <span className="text-sm font-bold text-[#1F2937]">{summary.attendances}</span>
+            <span className="text-xs text-[#667085]">Atendimentos</span>
           </div>
-          <div className="flex min-h-[72px] flex-col items-center justify-center rounded-2xl border border-[#E7E1DC] bg-white px-2 py-3">
-            <span className="text-sm font-bold text-[#1F2937]">{formatCurrency(ticketMedio)}</span>
-            <span className="text-center text-[9px] text-[#667085]">Ticket médio</span>
-          </div>
-          <div className="flex min-h-[72px] flex-col items-center justify-center rounded-2xl border border-[#E7E1DC] bg-white px-2 py-3">
-            <span className="max-w-full truncate text-sm font-bold text-[#1F2937]">
-              {topServico?.name ?? "—"}
+          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
+            <span className="break-words text-sm font-bold text-[#1F2937]">
+              {formatCurrency(summary.ticketMedio)}
             </span>
-            <span className="text-center text-[9px] text-[#667085]">Mais frequente</span>
+            <span className="text-xs text-[#667085]">Ticket médio</span>
+          </div>
+          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
+            <span className="truncate text-sm font-bold text-[#1F2937]">
+              {summary.topServico?.name ?? "—"}
+            </span>
+            <span className="text-xs text-[#667085]">Mais frequente</span>
           </div>
         </section>
 
         <section className="rounded-2xl border border-[#E7E1DC] bg-white p-4">
           <p className="mb-3 text-sm font-semibold text-[#1F2937]">Evolução</p>
-          <GanhosBarChart byDay={byDay} period={period} />
+          <GanhosBarChart byDay={summary.byDay} period={query.period} />
         </section>
 
-        <GanhosDetail byDay={byDay} />
+        <GanhosDetail byDay={summary.byDay} />
       </div>
     </div>
   );
