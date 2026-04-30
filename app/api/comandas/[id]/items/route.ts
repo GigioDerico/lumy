@@ -90,10 +90,7 @@ export async function POST(
       .maybeSingle<{ id: string; status: string; total_amount: number }>();
 
     if (!ticket) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    if (ticket.status === "finalizada") {
-      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
-    }
-    if (ticket.status === "cancelada") {
+    if (["finalizada", "cancelada"].includes(ticket.status)) {
       return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
@@ -171,10 +168,7 @@ export async function DELETE(
       .maybeSingle<{ id: string; status: string; total_amount: number }>();
 
     if (!ticket) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    if (ticket.status === "finalizada") {
-      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
-    }
-    if (ticket.status === "cancelada") {
+    if (["finalizada", "cancelada"].includes(ticket.status)) {
       return NextResponse.json({ error: "comanda_locked" }, { status: 422 });
     }
 
