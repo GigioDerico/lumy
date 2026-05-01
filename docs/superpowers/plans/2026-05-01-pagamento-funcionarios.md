@@ -267,7 +267,6 @@ BEGIN
   WHERE ec.salon_id = p_salon_id
     AND ec.employee_id = v_employee_id
     AND ec.closure_id IS NULL
-    AND ec.deleted_at IS NULL
     AND ct.deleted_at IS NULL
     AND ct.is_paid = true
     AND ct.close_time IS NOT NULL
