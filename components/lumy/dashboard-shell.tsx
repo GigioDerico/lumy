@@ -60,6 +60,7 @@ const adminNavItems = [
 
 const financeNavItems = [
   { href: "/vendas",        label: "Vendas",        icon: ShoppingBag    },
+  { href: "/pagamento",     label: "Pagamento",     icon: CreditCard     },
   { href: "/pagamentos",    label: "Pagamentos",    icon: CreditCard     },
   { href: "/fluxo-caixa",   label: "Fluxo de Caixa", icon: ArrowLeftRight },
   { href: "/despesas",      label: "Despesas",      icon: TrendingDown   },
