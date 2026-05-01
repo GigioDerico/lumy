@@ -1,4 +1,6 @@
+export { ClosuresList } from "./components/closures-list";
 export { ComissoesTable } from "./components/comissoes-table";
+export { EmployeePaymentsPage } from "./components/employee-payments-page";
 export { FecharPagamentoModal } from "./components/fechar-pagamento-modal";
 export { FazerPagamentoModal } from "./components/fazer-pagamento-modal";
 export { KpiCards } from "./components/kpi-cards";
