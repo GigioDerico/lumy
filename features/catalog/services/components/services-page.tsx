@@ -12,12 +12,13 @@ import { useCreateService } from "../../../services/hooks/use-create-service";
 import { useUpdateService } from "../../../services/hooks/use-update-service";
 import { useDeleteService } from "../../../services/hooks/use-delete-service";
 import type { ServiceItem } from "../types";
+import { EditServiceModal } from "./edit-service-modal";
 
 function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function ServiceCard({ service, onToggle, onDelete }: { service: ServiceItem; onToggle: () => void; onDelete: () => void }) {
+function ServiceCard({ service, onToggle, onDelete, onEdit }: { service: ServiceItem; onToggle: () => void; onDelete: () => void; onEdit: () => void }) {
   const badgeClass = service.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -29,7 +30,7 @@ function ServiceCard({ service, onToggle, onDelete }: { service: ServiceItem; on
           <h3 className="text-sm font-semibold text-foreground">{service.name}</h3>
           <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"}</p>
         </div>
-        <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} />
+        <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} onEdit={onEdit} />
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -47,7 +48,7 @@ function ServiceCard({ service, onToggle, onDelete }: { service: ServiceItem; on
   );
 }
 
-function ServiceListItem({ service, onToggle, onDelete }: { service: ServiceItem; onToggle: () => void; onDelete: () => void }) {
+function ServiceListItem({ service, onToggle, onDelete, onEdit }: { service: ServiceItem; onToggle: () => void; onDelete: () => void; onEdit: () => void }) {
   const badgeClass = service.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -64,7 +65,7 @@ function ServiceListItem({ service, onToggle, onDelete }: { service: ServiceItem
         <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"} · {service.duration_minutes} min</p>
       </div>
       <span className="shrink-0 text-sm font-semibold">{formatCurrency(service.price)}</span>
-      <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} />
+      <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} onEdit={onEdit} />
     </div>
   );
 }
@@ -74,6 +75,7 @@ export function ServicesPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [editingService, setEditingService] = useState<ServiceItem | null>(null);
 
   const { data, isLoading } = useServices({
     search: search.trim() || undefined,
@@ -161,7 +163,7 @@ export function ServicesPage() {
       {!isLoading && services.length > 0 && view === "grid" && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (
-            <ServiceCard key={s.id} service={s} onToggle={() => handleToggle(s)} onDelete={() => handleDelete(s)} />
+            <ServiceCard key={s.id} service={s} onToggle={() => handleToggle(s)} onDelete={() => handleDelete(s)} onEdit={() => setEditingService(s)} />
           ))}
         </div>
       )}
@@ -169,12 +171,18 @@ export function ServicesPage() {
       {!isLoading && services.length > 0 && view === "list" && (
         <div className="space-y-3">
           {services.map((s) => (
-            <ServiceListItem key={s.id} service={s} onToggle={() => handleToggle(s)} onDelete={() => handleDelete(s)} />
+            <ServiceListItem key={s.id} service={s} onToggle={() => handleToggle(s)} onDelete={() => handleDelete(s)} onEdit={() => setEditingService(s)} />
           ))}
         </div>
       )}
 
       {showModal && <NewServiceModal onClose={() => setShowModal(false)} />}
+      {editingService && (
+        <EditServiceModal
+          service={editingService}
+          onClose={() => setEditingService(null)}
+        />
+      )}
     </div>
   );
 }
