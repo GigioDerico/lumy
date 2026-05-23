@@ -34,10 +34,10 @@ const CreateServiceSchema = z.object({
     .gt(0, "price deve ser maior que zero")
     .refine(hasAtMostTwoDecimals, "price deve ter no máximo 2 casas decimais"),
   duration_minutes: z.number().int().gt(0, "duration_minutes deve ser maior que zero"),
-  commission_rate: z
+  commission_plus: z
     .number()
-    .min(0, "commission_rate deve ser no mínimo 0")
-    .max(100, "commission_rate deve ser no máximo 100"),
+    .min(0, "commission_plus deve ser no mínimo 0")
+    .max(100, "commission_plus deve ser no máximo 100"),
   category_id: z.number().int().min(1).optional(),
   active: z.boolean().optional(),
 });
@@ -54,7 +54,7 @@ type RawServiceRow = {
   description: string | null;
   price: number;
   duration_minutes: number;
-  commission_rate: number;
+  commission_plus: number;
   category: {
     id: number;
     name: string;
@@ -78,7 +78,7 @@ type CreatedServiceRow = {
   description: string | null;
   price: number;
   duration_minutes: number;
-  commission_rate: number;
+  commission_plus: number;
   category_id: number | null;
   active: boolean;
   created_at: string;
@@ -150,12 +150,12 @@ export async function POST(request: NextRequest) {
         description: payload.description ?? null,
         price: Math.round(payload.price * 100),
         duration_minutes: payload.duration_minutes,
-        commission_rate: payload.commission_rate,
+        commission_plus: payload.commission_plus,
         category_id: payload.category_id ?? null,
         active: payload.active ?? true,
       })
       .select(
-        "public_id, name, description, price, duration_minutes, commission_rate, category_id, active, created_at"
+        "public_id, name, description, price, duration_minutes, commission_plus, category_id, active, created_at"
       )
       .maybeSingle<CreatedServiceRow>();
 
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
       description: createdService.description ?? null,
       price: Number(createdService.price) / 100,
       duration_minutes: Number(createdService.duration_minutes),
-      commission_rate: Number(createdService.commission_rate),
+      commission_plus: Number(createdService.commission_plus),
       category_id: createdService.category_id ?? null,
       active: Boolean(createdService.active),
       created_at: createdService.created_at,
@@ -244,7 +244,7 @@ export async function GET(request: NextRequest) {
       description: row.description ?? null,
       price: Number(row.price),
       duration_minutes: Number(row.duration_minutes),
-      commission_rate: Number(row.commission_rate),
+      commission_plus: Number(row.commission_plus),
       category: row.category
         ? {
             id: Number(row.category.id),

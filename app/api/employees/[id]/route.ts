@@ -25,10 +25,11 @@ const UpdateEmployeeSchema = z
       .string()
       .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "telefone inválido")
       .optional(),
+    commission_rate: z.coerce.number().min(0).max(100).optional(),
   })
   .refine(
     (payload) =>
-      payload.name !== undefined || payload.email !== undefined || payload.phone !== undefined,
+      payload.commission_rate !== undefined || payload.name !== undefined || payload.email !== undefined || payload.phone !== undefined,
     {
       message: "informe ao menos um campo para atualizar",
     }
@@ -49,6 +50,7 @@ type UpdatedEmployeeRow = {
   name: string;
   email: string | null;
   phone: string | null;
+  commission_rate: number;
   updated_at: string;
 };
 
@@ -60,6 +62,7 @@ type RawEmployeeDetailRow = {
   user_id: number | null;
   total_services: number;
   total_commissions: number;
+  commission_rate: number;
   created_at: string;
 };
 
@@ -126,6 +129,7 @@ export async function GET(
       user_id: row.user_id === null ? null : Number(row.user_id),
       total_services: Number(row.total_services),
       total_commissions: Number(row.total_commissions) / 100,
+      commission_rate: Number(row.commission_rate),
       created_at: row.created_at,
     };
 
@@ -206,7 +210,7 @@ export async function PUT(
   }
 
   try {
-    const updateData: Record<string, string> = {};
+    const updateData: Record<string, unknown> = {};
     if (payload.name !== undefined) {
       updateData.name = payload.name;
     }
@@ -216,6 +220,9 @@ export async function PUT(
     if (payload.phone !== undefined) {
       updateData.phone = payload.phone;
     }
+    if (payload.commission_rate !== undefined) {
+      updateData.commission_rate = payload.commission_rate;
+    }
 
     const { data: updatedEmployee, error: updateError } = await adminClient
       .from("employees")
@@ -223,7 +230,7 @@ export async function PUT(
       .eq("public_id", employeeId)
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
-      .select("public_id, name, email, phone, updated_at")
+      .select("public_id, name, email, phone, commission_rate, updated_at")
       .maybeSingle<UpdatedEmployeeRow>();
 
     if (updateError) {
@@ -243,6 +250,7 @@ export async function PUT(
       name: updatedEmployee.name,
       email: updatedEmployee.email ?? null,
       phone: updatedEmployee.phone ?? null,
+      commission_rate: updatedEmployee.commission_rate,
       updated_at: updatedEmployee.updated_at,
     };
 

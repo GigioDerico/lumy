@@ -27,6 +27,7 @@ const CreateEmployeeSchema = z.object({
     .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "telefone inválido")
     .optional(),
   user_id: z.number().int().min(1).optional(),
+  commission_rate: z.number().min(0).max(100).default(0),
 });
 
 type ProfileRow = {
@@ -42,6 +43,7 @@ type RawEmployee = {
   phone: string | null;
   total_services: number;
   total_commissions: number;
+  commission_rate: number;
   created_at: string;
 };
 
@@ -63,6 +65,7 @@ type CreatedEmployeeRow = {
   name: string;
   email: string | null;
   phone: string | null;
+  commission_rate: number;
   created_at: string;
 };
 
@@ -181,8 +184,9 @@ export async function POST(request: NextRequest) {
         email: payload.email ?? null,
         phone: payload.phone ?? null,
         user_id: resolvedUserId,
+        commission_rate: payload.commission_rate,
       })
-      .select("public_id, name, email, phone, created_at")
+      .select("public_id, name, email, phone, commission_rate, created_at")
       .maybeSingle<CreatedEmployeeRow>();
 
     if (insertError) {
@@ -202,6 +206,7 @@ export async function POST(request: NextRequest) {
       name: createdEmployee.name,
       email: createdEmployee.email ?? null,
       phone: createdEmployee.phone ?? null,
+      commission_rate: createdEmployee.commission_rate,
       created_at: createdEmployee.created_at,
     };
 
@@ -314,6 +319,7 @@ export async function GET(request: NextRequest) {
           invite_pending: authUser?.last_sign_in_at == null,
           total_services: Number(stats?.total_services ?? 0),
           total_commissions: Number(stats?.total_commissions ?? 0) / 100,
+          commission_rate: Number(stats?.commission_rate ?? 0),
           created_at: row.created_at,
         };
       })

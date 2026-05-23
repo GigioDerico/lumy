@@ -20,14 +20,14 @@ const UpdateServiceSchema = z
       .gt(0, "price deve ser maior que zero")
       .refine(hasAtMostTwoDecimals, "price deve ter no máximo 2 casas decimais")
       .optional(),
-    commission_rate: z
+    commission_plus: z
       .number()
-      .min(0, "commission_rate deve ser no mínimo 0")
-      .max(100, "commission_rate deve ser no máximo 100")
+      .min(0, "commission_plus deve ser no mínimo 0")
+      .max(100, "commission_plus deve ser no máximo 100")
       .optional(),
     active: z.boolean().optional(),
   })
-  .refine((payload) => payload.price !== undefined || payload.commission_rate !== undefined || payload.active !== undefined, {
+  .refine((payload) => payload.price !== undefined || payload.commission_plus !== undefined || payload.active !== undefined, {
     message: "informe ao menos um campo para atualizar",
   });
 
@@ -45,7 +45,7 @@ type UpdatedServiceRow = {
   public_id: number;
   name: string;
   price: number;
-  commission_rate: number;
+  commission_plus: number;
   active: boolean;
   updated_at: string;
 };
@@ -120,8 +120,8 @@ export async function PUT(
     if (payload.price !== undefined) {
       updateData.price = Math.round(payload.price * 100);
     }
-    if (payload.commission_rate !== undefined) {
-      updateData.commission_rate = payload.commission_rate;
+    if (payload.commission_plus !== undefined) {
+      updateData.commission_plus = payload.commission_plus;
     }
     if (payload.active !== undefined) {
       updateData.active = payload.active;
@@ -133,7 +133,7 @@ export async function PUT(
       .eq("public_id", serviceId)
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
-      .select("public_id, name, price, commission_rate, active, updated_at")
+      .select("public_id, name, price, commission_plus, active, updated_at")
       .maybeSingle<UpdatedServiceRow>();
 
     if (updateError) {
@@ -152,7 +152,7 @@ export async function PUT(
       id: Number(updatedService.public_id),
       name: updatedService.name,
       price: Number(updatedService.price) / 100,
-      commission_rate: Number(updatedService.commission_rate),
+      commission_plus: Number(updatedService.commission_plus),
       active: Boolean(updatedService.active),
       updated_at: updatedService.updated_at,
     };
