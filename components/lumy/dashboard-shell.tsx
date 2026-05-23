@@ -7,7 +7,6 @@ import {
   ArrowLeftRight,
   Bell,
   Calendar,
-  ChevronDown,
   ClipboardList,
   CreditCard,
   DatabaseZap,
@@ -240,14 +239,6 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="hidden items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted sm:inline-flex"
-            >
-              Trocar unidade
-              <ChevronDown className="size-3.5" />
-            </button>
-
             <button
               type="button"
               className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
