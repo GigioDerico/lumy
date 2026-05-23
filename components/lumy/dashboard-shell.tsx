@@ -10,6 +10,7 @@ import {
   ClipboardList,
   CreditCard,
   DatabaseZap,
+  DollarSign,
   Grid3X3,
   List,
   Menu,
@@ -59,7 +60,7 @@ const adminNavItems = [
 const financeNavItems = [
   { href: "/vendas",        label: "Vendas",        icon: ShoppingBag    },
   { href: "/caixa",         label: "Caixa",         icon: Wallet         },
-  { href: "/pagamento",     label: "Pagamento",     icon: CreditCard     },
+  { href: "/pagamento",     label: "Comissões",     icon: DollarSign     },
   { href: "/pagamentos",    label: "Pagamentos",    icon: CreditCard     },
   { href: "/fluxo-caixa",   label: "Fluxo de Caixa", icon: ArrowLeftRight },
   { href: "/despesas",      label: "Despesas",      icon: TrendingDown   },
