@@ -30,7 +30,7 @@ export interface ServiceItem {
   description: string | null;
   price: number;
   duration_minutes: number;
-  commission_rate: number;
+  commission_plus: number;
   category: ServiceCategorySummary | null;
   active: boolean;
   created_at: string;
@@ -56,7 +56,7 @@ export interface CreateServicePayload {
   description?: string | null;
   price: number;
   duration_minutes: number;
-  commission_rate: number;
+  commission_plus: number;
   category_id?: number;
   active?: boolean;
 }
@@ -67,7 +67,7 @@ export interface CreatedService {
   description: string | null;
   price: number;
   duration_minutes: number;
-  commission_rate: number;
+  commission_plus: number;
   category_id: number | null;
   active: boolean;
   created_at: string;
@@ -75,7 +75,7 @@ export interface CreatedService {
 
 export interface UpdateServicePayload {
   price?: number;
-  commission_rate?: number;
+  commission_plus?: number;
   active?: boolean;
 }
 
@@ -83,7 +83,7 @@ export interface UpdatedService {
   id: number;
   name: string;
   price: number;
-  commission_rate: number;
+  commission_plus: number;
   active: boolean;
   updated_at: string;
 }

@@ -8,6 +8,7 @@ export interface Employee {
   invite_pending?: boolean;
   total_services: number;
   total_commissions: number;
+  commission_rate: number;
   created_at: string;
 }
 
@@ -30,6 +31,7 @@ export interface CreateEmployeePayload {
   email?: string;
   phone?: string;
   user_id?: number;
+  commission_rate: number;
 }
 
 export interface CreatedEmployee {
@@ -44,6 +46,7 @@ export interface UpdateEmployeePayload {
   name?: string;
   email?: string;
   phone?: string;
+  commission_rate?: number;
 }
 
 export interface UpdatedEmployee {
@@ -62,5 +65,6 @@ export interface EmployeeDetail {
   user_id: number | null;
   total_services: number;
   total_commissions: number;
+  commission_rate: number;
   created_at: string;
 }
