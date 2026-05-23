@@ -19,6 +19,7 @@ type EmployeeRow = {
   name: string;
   email: string | null;
   phone: string | null;
+  commission_rate: number;
 };
 
 export async function GET() {
@@ -63,7 +64,7 @@ export async function GET() {
   const { data: employees, error: employeesError } = userIds.length
     ? await serviceRole
         .from("employees")
-        .select("public_id, user_id, name, email, phone")
+        .select("public_id, user_id, name, email, phone, commission_rate")
         .eq("salon_id", viewerProfile.salon_id)
         .in("user_id", userIds)
         .is("deleted_at", null)
@@ -99,6 +100,7 @@ export async function GET() {
             name: employee.name,
             email: employee.email,
             phone: employee.phone,
+            commission_rate: employee.commission_rate,
           }
         : null,
     };

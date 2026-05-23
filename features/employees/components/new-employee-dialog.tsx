@@ -29,6 +29,7 @@ const schema = z.object({
     .optional()
     .or(z.literal("")),
   user_id: z.number().int("ID do Usuário deve ser inteiro").min(1, "ID do Usuário inválido").optional(),
+  commission_rate: z.number().min(0).max(100),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -69,6 +70,7 @@ export function NewEmployeeDialog() {
       email: "",
       phone: "",
       user_id: undefined,
+      commission_rate: 0,
     },
   });
 
@@ -79,6 +81,7 @@ export function NewEmployeeDialog() {
         email: values.email || undefined,
         phone: values.phone || undefined,
         user_id: values.user_id,
+        commission_rate: values.commission_rate,
       },
       {
         onSuccess: () => {
@@ -155,6 +158,22 @@ export function NewEmployeeDialog() {
               })}
             />
             {errors.user_id && <p className="text-xs text-destructive">{errors.user_id.message}</p>}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="employee-commission">Comissão padrão (%)</Label>
+            <Input
+              id="employee-commission"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={100}
+              step={0.01}
+              placeholder="0"
+              {...register("commission_rate", { valueAsNumber: true })}
+            />
+            {errors.commission_rate && <p className="text-xs text-destructive">{errors.commission_rate.message}</p>}
+            <p className="text-xs text-muted-foreground">Percentual aplicado a todos os serviços executados pelo colaborador.</p>
           </div>
 
           {errors.root?.message && <p className="text-xs text-destructive">{errors.root.message}</p>}

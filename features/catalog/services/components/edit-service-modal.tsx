@@ -18,7 +18,7 @@ export function EditServiceModal({ service, onClose }: EditServiceModalProps) {
   const [description, setDescription] = useState(service.description ?? "");
   const [price, setPrice] = useState(String(service.price));
   const [duration, setDuration] = useState(String(service.duration_minutes));
-  const [commissionPlus, setCommissionPlus] = useState(String(service.commission_rate));
+  const [commissionPlus, setCommissionPlus] = useState(String(service.commission_plus));
   const [categoryId, setCategoryId] = useState(String(service.category?.id ?? ""));
   const [active, setActive] = useState(service.active);
 
@@ -41,7 +41,7 @@ export function EditServiceModal({ service, onClose }: EditServiceModalProps) {
     if (durationValue !== service.duration_minutes) payload.duration_minutes = durationValue;
 
     const commissionValue = Number(commissionPlus.replace(",", "."));
-    if (commissionValue !== service.commission_rate) payload.commission_rate = commissionValue;
+    if (commissionValue !== service.commission_plus) payload.commission_plus = commissionValue;
 
     const finalCategoryId = categoryId ? Number(categoryId) : null;
     if (finalCategoryId !== (service.category?.id ?? null)) payload.category_id = finalCategoryId;

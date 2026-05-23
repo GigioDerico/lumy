@@ -114,7 +114,7 @@ function ServiceRow({ service, canEdit }: { service: ServiceItem; canEdit: boole
 
             <p className="shrink-0 text-sm font-semibold tabular-nums">{formatCurrency(service.price)}</p>
             <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{service.duration_minutes} min</p>
-            <p className="hidden shrink-0 text-xs text-muted-foreground md:block">{service.commission_rate}% comissão</p>
+            <p className="hidden shrink-0 text-xs text-muted-foreground md:block">{service.commission_plus}% plus</p>
 
             <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
               {service.category?.name ?? "Sem cat."}
@@ -270,7 +270,7 @@ export function ServicesManagement({ viewerRole }: ServicesManagementProps) {
       description: description || null,
       price: priceValue,
       duration_minutes: durationValue,
-      commission_rate: commissionValue,
+      commission_plus: commissionValue,
       active: serviceActive,
       category_id: serviceCategoryId ? Number(serviceCategoryId) : undefined,
     };
@@ -415,7 +415,7 @@ export function ServicesManagement({ viewerRole }: ServicesManagementProps) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="service-commission">Comissão (%) *</Label>
+                <Label htmlFor="service-commission">Plus de comissão (%)</Label>
                 <Input
                   id="service-commission"
                   type="number"
@@ -423,10 +423,11 @@ export function ServicesManagement({ viewerRole }: ServicesManagementProps) {
                   max={100}
                   step={0.01}
                   inputMode="decimal"
-                  placeholder="30.00"
+                  placeholder="0"
                   value={serviceCommission}
                   onChange={(event) => setServiceCommission(event.target.value)}
                 />
+                <p className="text-xs text-muted-foreground">Percentual extra somado à comissão base do colaborador.</p>
               </div>
             </div>
 

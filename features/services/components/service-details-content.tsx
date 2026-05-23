@@ -55,7 +55,7 @@ function getUpdateServiceErrorMessage(errorCode?: string): string {
 function getInitialDraft(service: ServiceItem): ServiceDraft {
   return {
     price: String(service.price),
-    commissionRate: String(service.commission_rate),
+    commissionRate: String(service.commission_plus),
     active: service.active,
   };
 }
@@ -120,7 +120,7 @@ export function ServiceDetailsContent({
     const payload: UpdateServicePayload = {};
     if (price !== Number(initialDraft.price)) payload.price = price;
     if (commissionRate !== Number(initialDraft.commissionRate)) {
-      payload.commission_rate = commissionRate;
+      payload.commission_plus = commissionRate;
     }
     if (draft.active !== initialDraft.active) payload.active = draft.active;
 
@@ -176,7 +176,7 @@ export function ServiceDetailsContent({
           </div>
           <div className="rounded-xl border border-border/60 p-3">
             <p className="text-xs text-muted-foreground">Comissão</p>
-            <p className="text-base font-semibold tabular-nums">{service.commission_rate}%</p>
+            <p className="text-base font-semibold tabular-nums">{service.commission_plus}%</p>
           </div>
           <div className="rounded-xl border border-border/60 p-3">
             <p className="text-xs text-muted-foreground">Duração</p>

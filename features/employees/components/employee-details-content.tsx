@@ -24,6 +24,7 @@ type EmployeeDraft = {
   name: string;
   email: string;
   phone: string;
+  commission_rate: number;
 };
 
 const PHONE_REGEX = /^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/;
@@ -46,6 +47,7 @@ function getInitialDraft(employee: Employee): EmployeeDraft {
     name: employee.name,
     email: employee.email ?? "",
     phone: employee.phone ?? "",
+    commission_rate: employee.commission_rate ?? 0,
   };
 }
 
@@ -125,6 +127,7 @@ export function EmployeeDetailsContent({
     if (trimmedName !== initialDraft.name) payload.name = trimmedName;
     if (trimmedEmail !== initialDraft.email && trimmedEmail.length > 0) payload.email = trimmedEmail;
     if (trimmedPhone !== initialDraft.phone && trimmedPhone.length > 0) payload.phone = trimmedPhone;
+    if (draft.commission_rate !== initialDraft.commission_rate) payload.commission_rate = draft.commission_rate;
 
     if (Object.keys(payload).length === 0) {
       setError("Altere ao menos um campo antes de salvar.");
@@ -160,7 +163,7 @@ export function EmployeeDetailsContent({
       </div>
 
       {mode === "view" ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-border/60 p-3">
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Users className="size-3.5" />
@@ -180,6 +183,10 @@ export function EmployeeDetailsContent({
           <div className="rounded-xl border border-border/60 p-3">
             <p className="text-xs text-muted-foreground">Desde</p>
             <p className="text-base font-semibold">{formatDate(employee.created_at)}</p>
+          </div>
+          <div className="rounded-xl border border-border/60 p-3">
+            <p className="text-xs text-muted-foreground">Comissão padrão</p>
+            <p className="text-base font-semibold tabular-nums">{employee.commission_rate}%</p>
           </div>
         </div>
       ) : (
@@ -210,6 +217,19 @@ export function EmployeeDetailsContent({
               value={draft.phone}
               onChange={(event) => setField("phone", event.target.value)}
               placeholder="(11) 99999-8888"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`employee-edit-commission-${employee.id}`}>Comissão padrão (%)</Label>
+            <Input
+              id={`employee-edit-commission-${employee.id}`}
+              type="number"
+              min={0}
+              max={100}
+              step={0.01}
+              inputMode="decimal"
+              value={draft.commission_rate}
+              onChange={(event) => setField("commission_rate", Number(event.target.value))}
             />
           </div>
         </div>

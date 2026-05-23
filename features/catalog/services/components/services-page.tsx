@@ -192,7 +192,7 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [duration, setDuration] = useState("");
-  const [commission, setCommission] = useState("");
+  const [commissionPlus, setCommissionPlus] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [active, setActive] = useState(true);
 
@@ -201,11 +201,11 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !price || !duration || !commission) return;
+    if (!name.trim() || !price || !duration) return;
 
     const priceValue = Number(price.replace(",", "."));
     const durationValue = Number(duration);
-    const commissionValue = Number(commission.replace(",", "."));
+    const commissionValue = Number(commissionPlus.replace(",", "."));
 
     createService.mutate(
       {
@@ -213,7 +213,7 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
         description: description.trim() || null,
         price: priceValue,
         duration_minutes: durationValue,
-        commission_rate: commissionValue,
+        commission_plus: commissionValue,
         category_id: categoryId ? Number(categoryId) : undefined,
         active,
       },
@@ -288,18 +288,18 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">Comissão (%)</label>
+              <label className="mb-1 block text-sm font-medium">Plus de comissão (%)</label>
               <input
                 type="number"
                 min={0}
                 max={100}
                 step={0.01}
-                value={commission}
-                onChange={(e) => setCommission(e.target.value)}
-                placeholder="30"
+                value={commissionPlus}
+                onChange={(e) => setCommissionPlus(e.target.value)}
+                placeholder="0"
                 className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-                required
               />
+              <p className="mt-1 text-xs text-muted-foreground">Percentual extra somado à comissão base do colaborador.</p>
             </div>
           </div>
 
@@ -338,7 +338,7 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
             </button>
             <button
               type="submit"
-              disabled={createService.isPending || !name.trim() || !price || !duration || !commission}
+              disabled={createService.isPending || !name.trim() || !price || !duration}
               className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
             >
               {createService.isPending ? "Criando..." : "Criar Serviço"}

@@ -30,6 +30,7 @@ const schema = z.object({
     .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "Telefone inválido")
     .optional()
     .or(z.literal("")),
+  commission_rate: z.number().min(0).max(100),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -40,6 +41,7 @@ type EditEmployeeDialogProps = {
     name: string;
     email: string | null;
     phone: string | null;
+    commission_rate: number;
   };
   trigger?: ReactNode;
 };
@@ -49,6 +51,7 @@ function getDefaultValues(employee: EditEmployeeDialogProps["employee"]): FormVa
     name: employee.name,
     email: employee.email ?? "",
     phone: employee.phone ?? "",
+    commission_rate: employee.commission_rate ?? 0,
   };
 }
 
@@ -108,6 +111,10 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
       if (nextPhone.length > 0) {
         payload.phone = nextPhone;
       }
+    }
+
+    if (dirtyFields.commission_rate) {
+      payload.commission_rate = values.commission_rate;
     }
 
     if (Object.keys(payload).length === 0) {
@@ -185,6 +192,21 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
               {...register("phone")}
             />
             {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`edit-employee-commission-${employee.id}`}>Comissão padrão (%)</Label>
+            <Input
+              id={`edit-employee-commission-${employee.id}`}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={100}
+              step={0.01}
+              {...register("commission_rate", { valueAsNumber: true })}
+            />
+            {errors.commission_rate && <p className="text-xs text-destructive">{errors.commission_rate.message}</p>}
+            <p className="text-xs text-muted-foreground">Percentual aplicado a todos os serviços executados pelo colaborador.</p>
           </div>
 
           {errors.root?.message && (

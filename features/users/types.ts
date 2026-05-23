@@ -14,6 +14,7 @@ export type UserProfile = {
     name: string;
     email: string | null;
     phone: string | null;
+    commission_rate: number;
   } | null;
 };
 
@@ -60,6 +61,7 @@ export type ResendInviteError =
 export type SendPasswordResetError =
   | "USER_NOT_FOUND"
   | "UNAUTHORIZED"
+  | "RATE_LIMITED"
   | "SERVER_ERROR";
 
 export type ActionResult<TError extends string> =
