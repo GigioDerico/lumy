@@ -39,6 +39,7 @@ export interface CreatedEmployee {
   name: string;
   email: string | null;
   phone: string | null;
+  commission_rate: number;
   created_at: string;
 }
 
@@ -54,6 +55,7 @@ export interface UpdatedEmployee {
   name: string;
   email: string | null;
   phone: string | null;
+  commission_rate: number;
   updated_at: string;
 }
 
