@@ -11,7 +11,7 @@ export interface CreatePackagePayload {
   price: number;
   original_price: number;
   active?: boolean;
-  service_ids: string[];
+  service_ids: number[];
 }
 
 export function useCreatePackage() {

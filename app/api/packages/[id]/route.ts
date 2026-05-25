@@ -18,7 +18,7 @@ const UpdatePackageSchema = z.object({
   price: z.number().int().positive().optional(),
   original_price: z.number().int().positive().optional(),
   active: z.boolean().optional(),
-  service_ids: z.array(z.string().uuid()).optional(),
+  service_ids: z.array(z.coerce.number().int().positive()).optional(),
 });
 
 async function getAuthenticatedProfile() {
@@ -88,10 +88,18 @@ export async function PATCH(
 
   // Atualizar serviços vinculados se fornecido
   if (parsed.data.service_ids !== undefined) {
-    // Deletar existentes
+    const { data: serviceRows, error: svcLookupError } = await adminClient
+      .from("services")
+      .select("id")
+      .eq("salon_id", auth.profile.salon_id)
+      .in("public_id", parsed.data.service_ids);
+
+    if (svcLookupError || !serviceRows || serviceRows.length !== parsed.data.service_ids.length) {
+      return NextResponse.json({ error: "invalid_service_ids" }, { status: 400 });
+    }
+
     await adminClient.from("package_services").delete().eq("package_id", pkg.id);
-    // Inserir novos
-    const links = parsed.data.service_ids.map((sid) => ({ package_id: pkg.id, service_id: sid }));
+    const links = serviceRows.map((s) => ({ package_id: pkg.id, service_id: s.id }));
     const { error: linkError } = await adminClient.from("package_services").insert(links);
     if (linkError) {
       return NextResponse.json({ error: "internal_error" }, { status: 500 });

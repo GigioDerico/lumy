@@ -1,7 +1,6 @@
 "use server";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
-import { getSiteUrl } from "@/lib/site-url";
 
 import type { ActionResult, SendPasswordResetError } from "../types";
 
@@ -47,12 +46,13 @@ export async function sendPasswordReset(
   }
 
   try {
-    const siteUrl = await getSiteUrl();
-    const redirectTo = `${siteUrl}/auth/callback?next=/reset-password`;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
 
     if (error) {
-      console.error("Failed to send password reset", error);
+      console.error("Failed to send password reset", { code: error.code, status: error.status, message: error.message });
+      if (error.code === "over_email_send_rate_limit") {
+        return { success: false, error: "RATE_LIMITED" };
+      }
       return { success: false, error: "SERVER_ERROR" };
     }
 

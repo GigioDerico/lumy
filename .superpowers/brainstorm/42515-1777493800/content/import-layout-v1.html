@@ -1,0 +1,94 @@
+<h2>Interface de importação de dados</h2>
+<p class="subtitle">Fluxo proposto no padrão Lumy: seguro, responsivo e ligado ao salão do admin logado.</p>
+
+<div class="mockup">
+  <div class="mockup-header">Preview: Dados &gt; Importar dados</div>
+  <div class="mockup-body" style="background:#FAF7F5; color:#1F2937; font-family:Inter, system-ui, sans-serif;">
+    <div style="display:grid; grid-template-columns:220px 1fr; min-height:620px; border:1px solid #E7E1DC; border-radius:24px; overflow:hidden; background:#fff;">
+      <aside style="border-right:1px solid #E7E1DC; padding:20px; background:#fff;">
+        <div style="font-weight:700; color:#6F2D5C; margin-bottom:24px;">Lumy</div>
+        <div style="display:grid; gap:8px; font-size:14px;">
+          <div style="padding:10px 12px; border-radius:999px; color:#667085;">Clientes</div>
+          <div style="padding:10px 12px; border-radius:999px; color:#667085;">Serviços</div>
+          <div style="padding:10px 12px; border-radius:999px; color:#667085;">Pacotes</div>
+          <div style="padding:10px 12px; border-radius:999px; background:#F7EFF3; color:#6F2D5C; font-weight:600;">Importar dados</div>
+        </div>
+      </aside>
+
+      <main style="padding:28px; background:#FAF7F5;">
+        <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:24px;">
+          <div>
+            <h3 style="margin:0; font-size:24px;">Importar dados</h3>
+            <p style="margin:6px 0 0; color:#667085; font-size:14px;">Clientes, categorias, serviços e pacotes para este salão.</p>
+          </div>
+          <button style="height:44px; padding:0 18px; border:0; border-radius:999px; background:#6F2D5C; color:white; font-weight:600;">Baixar modelo Excel</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.1fr .9fr; gap:20px;">
+          <section style="background:#fff; border:1px solid rgba(231,225,220,.8); border-radius:24px; padding:24px; box-shadow:0 1px 3px rgba(31,41,55,.06);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px;">
+              <div>
+                <div style="font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#667085; font-weight:700;">Etapa 1</div>
+                <h4 style="margin:4px 0 0; font-size:18px;">Enviar arquivo</h4>
+              </div>
+              <span style="border:1px solid rgba(59,130,246,.2); background:rgba(59,130,246,.1); color:#3B82F6; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600;">Excel ou CSV</span>
+            </div>
+
+            <div style="border:2px dashed rgba(231,225,220,.9); border-radius:20px; min-height:150px; display:grid; place-items:center; text-align:center; background:#FAF7F5;">
+              <div>
+                <div style="width:44px; height:44px; border-radius:999px; background:#F7EFF3; margin:0 auto 10px;"></div>
+                <div style="font-weight:600;">Solte o arquivo aqui</div>
+                <div style="font-size:14px; color:#667085;">.xlsx com abas ou .csv por tipo de dado</div>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:12px; margin-top:18px;">
+              <label style="font-size:14px; font-weight:600;">Tratamento de duplicados</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span style="border:1px solid #6F2D5C; color:#6F2D5C; background:#F7EFF3; border-radius:999px; padding:10px 14px; font-size:14px; font-weight:600;">Bloquear</span>
+                <span style="border:1px solid #E7E1DC; color:#667085; background:#fff; border-radius:999px; padding:10px 14px; font-size:14px;">Ignorar</span>
+                <span style="border:1px solid #E7E1DC; color:#667085; background:#fff; border-radius:999px; padding:10px 14px; font-size:14px;">Atualizar</span>
+              </div>
+            </div>
+          </section>
+
+          <section style="background:#fff; border:1px solid rgba(231,225,220,.8); border-radius:24px; padding:24px; box-shadow:0 1px 3px rgba(31,41,55,.06);">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#667085; font-weight:700;">Etapas</div>
+            <div style="display:grid; gap:14px; margin-top:14px;">
+              <div style="display:flex; gap:12px;">
+                <strong style="color:#6F2D5C;">1</strong><span>Baixar modelo Excel com instruções.</span>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <strong style="color:#6F2D5C;">2</strong><span>Enviar arquivo e escolher regra de duplicados.</span>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <strong style="color:#6F2D5C;">3</strong><span>Validar prévia com erros, avisos e contagens.</span>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <strong style="color:#6F2D5C;">4</strong><span>Confirmar gravação no salão atual.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section style="margin-top:20px; background:#fff; border:1px solid rgba(231,225,220,.8); border-radius:24px; overflow:hidden; box-shadow:0 1px 3px rgba(31,41,55,.06);">
+          <div style="padding:18px 20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E7E1DC;">
+            <div>
+              <h4 style="margin:0; font-size:18px;">Prévia da validação</h4>
+              <p style="margin:4px 0 0; color:#667085; font-size:14px;">Nada será gravado antes da confirmação.</p>
+            </div>
+            <button style="height:44px; padding:0 18px; border:0; border-radius:999px; background:#6F2D5C; color:white; font-weight:600;">Confirmar importação</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:#E7E1DC;">
+            <div style="background:#fff; padding:16px;"><div style="color:#667085; font-size:12px;">Clientes</div><strong style="font-size:24px;">128</strong></div>
+            <div style="background:#fff; padding:16px;"><div style="color:#667085; font-size:12px;">Serviços</div><strong style="font-size:24px;">42</strong></div>
+            <div style="background:#fff; padding:16px;"><div style="color:#667085; font-size:12px;">Avisos</div><strong style="font-size:24px; color:#F59E0B;">6</strong></div>
+            <div style="background:#fff; padding:16px;"><div style="color:#667085; font-size:12px;">Erros</div><strong style="font-size:24px; color:#DC2626;">2</strong></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle">No mobile, a sidebar vira menu, os cards empilham e a prévia vira cards por linha, sem tabela horizontal.</p>

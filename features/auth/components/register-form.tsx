@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { register } from "../actions/register";
+import { rethrowNextNavigationError } from "../lib/rethrow-next-navigation-error";
 import { RegisterSchema, type RegisterInput } from "../schemas/register.schema";
 import { registerErrorMessages } from "../types";
 
@@ -43,7 +44,9 @@ export function RegisterForm() {
           message: registerErrorMessages[result.error],
         });
       }
-    } catch {
+    } catch (error) {
+      rethrowNextNavigationError(error);
+
       form.setError("root", {
         type: "server",
         message: registerErrorMessages.SERVER_ERROR,

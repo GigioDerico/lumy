@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { DashboardShell } from "@/components/lumy/dashboard-shell";
+import { RealtimeSubscriber } from "@/components/shared/realtime-subscriber";
 import { createServerClient } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({
@@ -27,9 +28,9 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("name, role")
+    .select("name, role, salon_id")
     .eq("user_id", user.id)
-    .maybeSingle<{ name: string; role: "admin" | "professional" | "receptionist" }>();
+    .maybeSingle<{ name: string; role: "admin" | "professional" | "receptionist"; salon_id: string }>();
 
   if (profile?.name) {
     displayName = profile.name;
@@ -45,8 +46,11 @@ export default async function DashboardLayout({
   }
 
   return (
-    <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={profile?.role ?? null}>
-      {children}
-    </DashboardShell>
+    <>
+      {profile?.salon_id ? <RealtimeSubscriber salonId={profile.salon_id} /> : null}
+      <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={profile?.role ?? null}>
+        {children}
+      </DashboardShell>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
+import { formatBirthday, parseBirthdayInput } from "@/features/customers/birthday";
 import type { CustomerDetailResponse, UpdatedCustomer } from "@/features/customers/types";
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 
@@ -16,6 +17,7 @@ const UpdateCustomerSchema = z.object({
   name: z.string().trim().min(3, "nome deve ter ao menos 3 caracteres").max(255, "nome muito longo"),
   email: z.string().email("e-mail inválido").nullable(),
   phone: z.string().regex(PHONE_REGEX, "telefone inválido").nullable(),
+  birthday: z.string().nullable(),
   preferences: z
     .object({
       favorite_services: z.array(z.number()).optional(),
@@ -76,6 +78,7 @@ export async function GET(
 
   return NextResponse.json({
     ...result,
+    birthday: formatBirthday(result),
     total_spent: result.total_spent / 100,
     service_history: result.service_history.map((entry) => ({
       ...entry,
@@ -133,6 +136,14 @@ export async function PUT(
 
   const customerId = parsedParams.data.id;
   const { name, email, phone, preferences } = parsedBody.data;
+  const birthday = parseBirthdayInput(parsedBody.data.birthday);
+
+  if (birthday === null) {
+    return NextResponse.json(
+      { error: "validation_error", details: "aniversário inválido" },
+      { status: 400 }
+    );
+  }
 
   const { data: existingCustomer, error: existingError } = await adminClient
     .from("customers")
@@ -175,13 +186,16 @@ export async function PUT(
       name,
       email,
       phone,
+      birth_day: birthday.birth_day,
+      birth_month: birthday.birth_month,
+      birth_year: birthday.birth_year,
       preferences,
     })
     .eq("id", customerId)
     .eq("salon_id", profile.salon_id)
     .is("deleted_at", null)
-    .select("id, name, email, phone, preferences, updated_at")
-    .maybeSingle<UpdatedCustomer>();
+    .select("id, name, email, phone, birth_day, birth_month, birth_year, preferences, updated_at")
+    .maybeSingle<Omit<UpdatedCustomer, "birthday">>();
 
   if (updateError) {
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
@@ -191,7 +205,10 @@ export async function PUT(
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  return NextResponse.json(updatedCustomer);
+  return NextResponse.json({
+    ...updatedCustomer,
+    birthday: formatBirthday(updatedCustomer),
+  });
 }
 
 export async function DELETE(

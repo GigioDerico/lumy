@@ -1,0 +1,82 @@
+<h2>Preview de importacao: resumo + listas expansíveis</h2>
+<p class="subtitle">Clique em A ou B se uma direcao parecer melhor. Ambas mantem a validacao completa, mas organizam diferente as linhas validas e invalidas.</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Opcao A - Resumo primeiro, seco e operacional</div>
+        <div class="mockup-body">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+            <div style="border:1px solid #d9d9e3;border-radius:8px;padding:10px">
+              <div style="font-size:12px;color:#667085">Total de linhas</div>
+              <div style="font-size:24px;font-weight:700">248</div>
+            </div>
+            <div style="border:1px solid #b7e4c7;background:#f0fff4;border-radius:8px;padding:10px">
+              <div style="font-size:12px;color:#16794c">Validas</div>
+              <div style="font-size:24px;font-weight:700;color:#16794c">231</div>
+            </div>
+            <div style="border:1px solid #ffc9c9;background:#fff5f5;border-radius:8px;padding:10px">
+              <div style="font-size:12px;color:#c92a2a">Nao validas</div>
+              <div style="font-size:24px;font-weight:700;color:#c92a2a">17</div>
+            </div>
+          </div>
+          <div style="border:1px solid #e5e7eb;border-radius:8px;margin-bottom:10px">
+            <div style="padding:12px;font-weight:700;display:flex;justify-content:space-between">
+              <span>Linhas nao validas</span><span>expandir</span>
+            </div>
+            <div style="padding:0 12px 12px;display:grid;gap:8px">
+              <div style="background:#fff5f5;border-radius:6px;padding:8px">Clientes - linha 14: email invalido</div>
+              <div style="background:#fff5f5;border-radius:6px;padding:8px">Servicos - linha 22: preco obrigatorio</div>
+            </div>
+          </div>
+          <div style="border:1px solid #e5e7eb;border-radius:8px">
+            <div style="padding:12px;font-weight:700;display:flex;justify-content:space-between">
+              <span>Linhas validas</span><span>expandir</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A - Resumo + acordeons</h3>
+      <p>Mais simples. Mostra contadores grandes, deixa invalidas abertas quando houver erro, validas fechadas por padrao.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Opcao B - Abas validas / nao validas</div>
+        <div class="mockup-body">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px">
+            <div style="border:1px solid #b7e4c7;background:#f0fff4;border-radius:8px;padding:10px">
+              <div style="font-size:12px;color:#16794c">Validas para importar</div>
+              <div style="font-size:24px;font-weight:700;color:#16794c">231</div>
+            </div>
+            <div style="border:1px solid #ffc9c9;background:#fff5f5;border-radius:8px;padding:10px">
+              <div style="font-size:12px;color:#c92a2a">Precisam correcao</div>
+              <div style="font-size:24px;font-weight:700;color:#c92a2a">17</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <button class="mock-button" style="background:#111827;color:white">Nao validas (17)</button>
+            <button class="mock-button">Validas (231)</button>
+          </div>
+          <div style="display:grid;gap:8px">
+            <div style="border:1px solid #ffc9c9;background:#fff5f5;border-radius:8px;padding:10px">
+              <strong>linha 14</strong> Clientes<br><span style="color:#667085">email: formato invalido</span>
+            </div>
+            <div style="border:1px solid #ffc9c9;background:#fff5f5;border-radius:8px;padding:10px">
+              <strong>linha 22</strong> Servicos<br><span style="color:#667085">preco: campo obrigatorio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B - Resumo + abas</h3>
+      <p>Mais focado em triagem. Usuario alterna entre listas; bom para muitos registros, menos direto que acordeon.</p>
+    </div>
+  </div>
+</div>

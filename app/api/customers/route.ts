@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
+import { formatBirthday, parseBirthdayInput } from "@/features/customers/birthday";
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 import type { CreatedCustomer, Customer, CustomersResponse } from "@/features/customers/types";
 
@@ -22,6 +23,9 @@ type RawCustomer = {
   name: string;
   email: string | null;
   phone: string | null;
+  birth_day: number | null;
+  birth_month: number | null;
+  birth_year: number | null;
   preferences: { favorite_services?: number[]; notes?: string | null } | null;
   created_at: string;
   total_appointments: number;
@@ -33,6 +37,7 @@ const CreateCustomerSchema = z.object({
   name:        z.string().min(3, "nome deve ter ao menos 3 caracteres").max(255).transform((s) => s.trim()),
   email:       z.string().email("e-mail inválido").optional(),
   phone:       z.string().regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "telefone inválido").optional(),
+  birthday:    z.string().optional().nullable(),
   preferences: z
     .object({
       favorite_services: z.array(z.number()).optional(),
@@ -79,6 +84,14 @@ export async function POST(request: Request) {
   }
 
   const { name, email, phone, preferences } = parsed.data;
+  const birthday = parseBirthdayInput(parsed.data.birthday);
+
+  if (birthday === null) {
+    return NextResponse.json(
+      { error: "validation_error", details: "aniversário inválido" },
+      { status: 400 }
+    );
+  }
 
   if (email) {
     const { data: existing } = await adminClient
@@ -100,14 +113,20 @@ export async function POST(request: Request) {
         name,
         email:       email ?? null,
         phone:       phone ?? null,
+        birth_day:   birthday.birth_day,
+        birth_month: birthday.birth_month,
+        birth_year:  birthday.birth_year,
         preferences: preferences ?? null,
       })
-      .select("id, name, email, phone, preferences, created_at")
-      .single<CreatedCustomer>();
+      .select("id, name, email, phone, birth_day, birth_month, birth_year, preferences, created_at")
+      .single<Omit<CreatedCustomer, "birthday">>();
 
     if (insertError) throw insertError;
 
-    return NextResponse.json(newCustomer, { status: 201 });
+    return NextResponse.json({
+      ...newCustomer,
+      birthday: formatBirthday(newCustomer),
+    }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
@@ -170,6 +189,10 @@ export async function GET(request: NextRequest) {
       name:                row.name,
       email:               row.email ?? null,
       phone:               row.phone ?? null,
+      birth_day:           row.birth_day ?? null,
+      birth_month:         row.birth_month ?? null,
+      birth_year:          row.birth_year ?? null,
+      birthday:            formatBirthday(row),
       preferences:         row.preferences ?? null,
       created_at:          row.created_at,
       total_appointments:  Number(row.total_appointments),

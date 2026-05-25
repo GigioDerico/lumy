@@ -74,16 +74,23 @@ export interface CreatedService {
 }
 
 export interface UpdateServicePayload {
+  name?: string;
+  description?: string | null;
   price?: number;
+  duration_minutes?: number;
   commission_plus?: number;
+  category_id?: number | null;
   active?: boolean;
 }
 
 export interface UpdatedService {
   id: number;
   name: string;
+  description: string | null;
   price: number;
+  duration_minutes: number;
   commission_plus: number;
+  category_id: number | null;
   active: boolean;
   updated_at: string;
 }

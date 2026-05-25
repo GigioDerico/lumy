@@ -15,21 +15,40 @@ const ParamsSchema = z.object({
 
 const UpdateServiceSchema = z
   .object({
+    name: z.string().trim().min(1, "name obrigatório").max(255, "name muito longo").optional(),
+    description: z
+      .string()
+      .trim()
+      .optional()
+      .nullable()
+      .transform((value) => (value === "" ? null : value)),
     price: z
       .number()
       .gt(0, "price deve ser maior que zero")
       .refine(hasAtMostTwoDecimals, "price deve ter no máximo 2 casas decimais")
       .optional(),
+    duration_minutes: z.number().int().gt(0, "duration_minutes deve ser maior que zero").optional(),
     commission_plus: z
       .number()
       .min(0, "commission_plus deve ser no mínimo 0")
       .max(100, "commission_plus deve ser no máximo 100")
       .optional(),
+    category_id: z.number().int().min(1).nullable().optional(),
     active: z.boolean().optional(),
   })
-  .refine((payload) => payload.price !== undefined || payload.commission_plus !== undefined || payload.active !== undefined, {
-    message: "informe ao menos um campo para atualizar",
-  });
+  .refine(
+    (payload) =>
+      payload.name !== undefined ||
+      payload.description !== undefined ||
+      payload.price !== undefined ||
+      payload.duration_minutes !== undefined ||
+      payload.commission_plus !== undefined ||
+      payload.category_id !== undefined ||
+      payload.active !== undefined,
+    {
+      message: "informe ao menos um campo para atualizar",
+    }
+  );
 
 type ProfileRow = {
   salon_id: string;
@@ -41,11 +60,18 @@ type ExistingServiceRow = {
   id: string;
 };
 
+type CategoryLookupRow = {
+  id: number;
+};
+
 type UpdatedServiceRow = {
   public_id: number;
   name: string;
+  description: string | null;
   price: number;
+  duration_minutes: number;
   commission_plus: number;
+  category_id: number | null;
   active: boolean;
   updated_at: string;
 };
@@ -115,13 +141,46 @@ export async function PUT(
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
+  if (payload.category_id !== undefined && payload.category_id !== null) {
+    const { data: category, error: categoryError } = await adminClient
+      .from("categories")
+      .select("id")
+      .eq("id", payload.category_id)
+      .eq("salon_id", profile.salon_id)
+      .is("deleted_at", null)
+      .maybeSingle<CategoryLookupRow>();
+
+    if (categoryError) {
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
+
+    if (!category) {
+      return NextResponse.json(
+        { error: "validation_error", details: "category_id inválido" },
+        { status: 400 }
+      );
+    }
+  }
+
   try {
-    const updateData: Record<string, number | boolean> = {};
+    const updateData: Record<string, string | number | boolean | null> = {};
+    if (payload.name !== undefined) {
+      updateData.name = payload.name;
+    }
+    if (payload.description !== undefined) {
+      updateData.description = payload.description ?? null;
+    }
     if (payload.price !== undefined) {
       updateData.price = Math.round(payload.price * 100);
     }
+    if (payload.duration_minutes !== undefined) {
+      updateData.duration_minutes = payload.duration_minutes;
+    }
     if (payload.commission_plus !== undefined) {
       updateData.commission_plus = payload.commission_plus;
+    }
+    if (payload.category_id !== undefined) {
+      updateData.category_id = payload.category_id;
     }
     if (payload.active !== undefined) {
       updateData.active = payload.active;
@@ -133,7 +192,7 @@ export async function PUT(
       .eq("public_id", serviceId)
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
-      .select("public_id, name, price, commission_plus, active, updated_at")
+      .select("public_id, name, description, price, duration_minutes, commission_plus, category_id, active, updated_at")
       .maybeSingle<UpdatedServiceRow>();
 
     if (updateError) {
@@ -151,8 +210,11 @@ export async function PUT(
     const response: UpdatedService = {
       id: Number(updatedService.public_id),
       name: updatedService.name,
+      description: updatedService.description ?? null,
       price: Number(updatedService.price) / 100,
+      duration_minutes: Number(updatedService.duration_minutes),
       commission_plus: Number(updatedService.commission_plus),
+      category_id: updatedService.category_id ?? null,
       active: Boolean(updatedService.active),
       updated_at: updatedService.updated_at,
     };

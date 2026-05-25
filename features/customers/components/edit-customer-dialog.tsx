@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { formatBirthday, parseBirthdayInput } from "../birthday";
 import { useUpdateCustomer } from "../hooks/use-update-customer";
 import type { Customer, CustomerPreferences } from "../types";
 
@@ -29,6 +30,11 @@ const schema = z.object({
     .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "Telefone inválido")
     .optional()
     .or(z.literal("")),
+  birthday: z
+    .string()
+    .optional()
+    .or(z.literal(""))
+    .refine((value) => parseBirthdayInput(value) !== null, "Use dd/mm/aaaa ou dd/mm"),
   notes: z.string().optional(),
 });
 
@@ -39,6 +45,7 @@ function getDefaultValues(customer: Customer): FormValues {
     name: customer.name,
     email: customer.email ?? "",
     phone: customer.phone ?? "",
+    birthday: formatBirthday(customer) ?? "",
     notes: customer.preferences?.notes ?? "",
   };
 }
@@ -94,6 +101,7 @@ export function EditCustomerDialog({ customer }: EditCustomerDialogProps) {
           name: values.name.trim(),
           email: values.email || null,
           phone: values.phone || null,
+          birthday: values.birthday || null,
           preferences: getPreferencesPayload(
             customer.preferences?.favorite_services,
             values.notes
@@ -181,6 +189,17 @@ export function EditCustomerDialog({ customer }: EditCustomerDialogProps) {
               {...register("phone")}
             />
             {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`edit-birthday-${customer.id}`}>Aniversário</Label>
+            <Input
+              id={`edit-birthday-${customer.id}`}
+              inputMode="numeric"
+              placeholder="dd/mm/aaaa ou dd/mm"
+              {...register("birthday")}
+            />
+            {errors.birthday && <p className="text-xs text-destructive">{errors.birthday.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">

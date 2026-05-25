@@ -241,7 +241,7 @@ content_path = "./templates/confirmation.html"
 
 [auth.email.template.magic_link]
 subject = "Seu link de acesso ao Lumy"
-content_path = "./templates/recovery.html"
+content_path = "./templates/confirmation.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]

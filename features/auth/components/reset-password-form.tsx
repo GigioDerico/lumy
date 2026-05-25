@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { confirmPasswordReset } from "../actions/confirm-password-reset";
+import { rethrowNextNavigationError } from "../lib/rethrow-next-navigation-error";
 import {
   ResetPasswordSchema,
   type ResetPasswordInput,
@@ -44,7 +45,9 @@ export function ResetPasswordForm() {
           message: resetPasswordErrorMessages[errorCode],
         });
       }
-    } catch {
+    } catch (error) {
+      rethrowNextNavigationError(error);
+
       form.setError("root", {
         type: "server",
         message: resetPasswordErrorMessages.SERVER_ERROR,

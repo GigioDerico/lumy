@@ -20,7 +20,7 @@ const CreatePackageSchema = z.object({
   price: z.number().int().positive(),
   original_price: z.number().int().positive(),
   active: z.boolean().optional().default(true),
-  service_ids: z.array(z.string().uuid()).min(1),
+  service_ids: z.array(z.coerce.number().int().positive()).min(1),
 });
 
 async function getAuthenticatedProfile() {
@@ -110,8 +110,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 
+  // Resolver public_ids → UUIDs internos de services
+  const { data: serviceRows, error: svcLookupError } = await adminClient
+    .from("services")
+    .select("id")
+    .eq("salon_id", auth.profile.salon_id)
+    .in("public_id", service_ids);
+
+  if (svcLookupError || !serviceRows || serviceRows.length !== service_ids.length) {
+    await adminClient.from("packages").delete().eq("id", pkg.id);
+    return NextResponse.json({ error: "invalid_service_ids" }, { status: 400 });
+  }
+
   // Vincular serviços
-  const links = service_ids.map((sid) => ({ package_id: pkg.id, service_id: sid }));
+  const links = serviceRows.map((s) => ({ package_id: pkg.id, service_id: s.id }));
   const { error: linkError } = await adminClient.from("package_services").insert(links);
 
   if (linkError) {

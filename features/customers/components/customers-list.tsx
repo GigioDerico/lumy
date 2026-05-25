@@ -19,6 +19,7 @@ import { useDebounce } from "../hooks/use-debounce";
 import { useCustomers } from "../hooks/use-customers";
 import { NewCustomerDialog } from "./new-customer-dialog";
 import { CustomerDetailsContent } from "./customer-details-content";
+import { formatBirthday } from "../birthday";
 import type { Customer } from "../types";
 
 const LIMIT = 20;
@@ -76,6 +77,8 @@ function CustomerRow({
     setIsOpen(false);
   }
 
+  const birthday = formatBirthday(customer);
+
   return (
     <li>
       <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
@@ -93,6 +96,11 @@ function CustomerRow({
               <p className="truncate text-xs text-muted-foreground">
                 {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contato"}
               </p>
+              {birthday && (
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Aniversário: {birthday}
+                </p>
+              )}
             </div>
 
             <p className="hidden shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums sm:inline-flex">
@@ -122,6 +130,14 @@ function CustomerRow({
           </DialogHeader>
 
           <CustomerDetailsContent
+            key={[
+              customer.id,
+              customer.name,
+              customer.email,
+              customer.phone,
+              customer.birthday,
+              customer.preferences?.notes,
+            ].join(":")}
             customer={customer}
             canEdit={canEdit}
             onDirtyChange={setHasUnsavedChanges}

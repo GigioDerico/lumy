@@ -2,6 +2,7 @@ import {
   MetricsGrid,
   RevenueByMethod,
   AppointmentsSummary,
+  BirthdaysCard,
   TopServicesTable,
   GeneratedAt,
 } from "@/features/dashboard";
@@ -22,6 +23,8 @@ export default function DashboardPage() {
         <RevenueByMethod />
         <AppointmentsSummary />
       </div>
+
+      <BirthdaysCard />
 
       <TopServicesTable />
 

@@ -25,6 +25,9 @@ export type NormalizedCustomer = {
   name: string;
   email: string | null;
   phone: string | null;
+  birth_day: number | null;
+  birth_month: number | null;
+  birth_year: number | null;
   notes: string | null;
 };
 

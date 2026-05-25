@@ -54,6 +54,7 @@ const updateUserErrorMessages: Record<string, string> = {
 const passwordResetErrorMessages: Record<string, string> = {
   USER_NOT_FOUND: "Usuário não encontrado.",
   UNAUTHORIZED: "Você não tem permissão para enviar redefinição de senha.",
+  RATE_LIMITED: "Limite de envio atingido. Aguarde alguns minutos antes de tentar novamente.",
   SERVER_ERROR: "Não foi possível enviar o link de nova senha agora.",
 };
 

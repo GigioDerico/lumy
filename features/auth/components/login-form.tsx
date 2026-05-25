@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { signIn } from "../actions/sign-in";
+import { rethrowNextNavigationError } from "../lib/rethrow-next-navigation-error";
 import { LoginSchema, type LoginInput } from "../schemas/login.schema";
 import { errorMessages } from "../types";
 
@@ -36,7 +37,9 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           message: errorMessages[result.error],
         });
       }
-    } catch {
+    } catch (error) {
+      rethrowNextNavigationError(error);
+
       form.setError("root", {
         type: "server",
         message: errorMessages.SERVER_ERROR,

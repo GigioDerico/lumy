@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleDollarSign, Clock, Users } from "lucide-react";
+import { Cake, CircleDollarSign, Clock, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { DetailPopupActions } from "@/components/shared/detail-popup-actions";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { hasDraftChanges, type DetailPopupMode } from "@/lib/detail-popup-edit-state";
 
+import { formatBirthday, parseBirthdayInput } from "../birthday";
 import { useUpdateCustomer } from "../hooks/use-update-customer";
 import type { Customer, CustomerPreferences, UpdateCustomerPayload } from "../types";
 
@@ -23,6 +24,7 @@ type CustomerDraft = {
   name: string;
   email: string;
   phone: string;
+  birthday: string;
   notes: string;
 };
 
@@ -62,6 +64,7 @@ function getInitialDraft(customer: Customer): CustomerDraft {
     name: customer.name,
     email: customer.email ?? "",
     phone: customer.phone ?? "",
+    birthday: formatBirthday(customer) ?? "",
     notes: customer.preferences?.notes ?? "",
   };
 }
@@ -103,13 +106,6 @@ export function CustomerDetailsContent({
     onDirtyChange(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  useEffect(() => {
-    setMode("view");
-    setDraft(getInitialDraft(customer));
-    setError(null);
-    onDirtyChange(false);
-  }, [customer, onDirtyChange]);
-
   function startEdit() {
     if (!canEdit) return;
     setMode("edit");
@@ -147,10 +143,16 @@ export function CustomerDetailsContent({
       return;
     }
 
+    if (parseBirthdayInput(draft.birthday) === null) {
+      setError("Aniversário inválido. Use dd/mm/aaaa ou dd/mm.");
+      return;
+    }
+
     const payload: UpdateCustomerPayload = {
       name: trimmedName,
       email: trimmedEmail.length > 0 ? trimmedEmail : null,
       phone: trimmedPhone.length > 0 ? trimmedPhone : null,
+      birthday: draft.birthday.trim().length > 0 ? draft.birthday.trim() : null,
       preferences: getPreferencesPayload(customer.preferences?.favorite_services, draft.notes),
     };
 
@@ -210,6 +212,13 @@ export function CustomerDetailsContent({
             </p>
           </div>
           <div className="rounded-xl border border-border/60 p-3 sm:col-span-3">
+            <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Cake className="size-3.5" />
+              Aniversário
+            </p>
+            <p className="text-sm font-medium">{formatBirthday(customer) ?? "Não informado."}</p>
+          </div>
+          <div className="rounded-xl border border-border/60 p-3 sm:col-span-3">
             <p className="text-xs text-muted-foreground">Observações</p>
             <p className="text-sm">{customer.preferences?.notes || "Sem observações."}</p>
           </div>
@@ -242,6 +251,16 @@ export function CustomerDetailsContent({
               value={draft.phone}
               onChange={(event) => setField("phone", event.target.value)}
               placeholder="(11) 99999-8888"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`customer-edit-birthday-${customer.id}`}>Aniversário</Label>
+            <Input
+              id={`customer-edit-birthday-${customer.id}`}
+              value={draft.birthday}
+              onChange={(event) => setField("birthday", event.target.value)}
+              placeholder="dd/mm/aaaa ou dd/mm"
+              inputMode="numeric"
             />
           </div>
           <div className="space-y-1.5">

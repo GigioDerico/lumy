@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { format } from "date-fns";
 
-import type { ComandaCard } from "@/features/comandas/types";
+type MobileComandaSummary = {
+  id: string;
+  customerName: string;
+  totalAmount: number;
+  status: "em_aberto" | "em_atendimento" | "finalizada";
+  openTime: string;
+  services: string[];
+};
 
 function formatCurrency(centavos: number) {
   return new Intl.NumberFormat("pt-BR", {
@@ -11,7 +18,7 @@ function formatCurrency(centavos: number) {
   }).format(centavos / 100);
 }
 
-function StatusBadge({ status }: { status: ComandaCard["status"] }) {
+function StatusBadge({ status }: { status: MobileComandaSummary["status"] }) {
   if (status === "em_atendimento") {
     return (
       <span className="inline-flex rounded-full bg-[#6F2D5C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#6F2D5C]">
@@ -56,8 +63,8 @@ function Initials({ name }: { name: string | null }) {
   );
 }
 
-export function ComandaCardMobile({ comanda }: { comanda: ComandaCard }) {
-  const time = comanda.scheduledTime ?? comanda.openTime;
+export function ComandaCardMobile({ comanda }: { comanda: MobileComandaSummary }) {
+  const time = comanda.openTime;
 
   return (
     <Link

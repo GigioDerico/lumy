@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { parseBirthdayInput } from "@/features/customers/birthday";
 import type { ImportEntityType, ImportMessage, NormalizedImportPayload } from "../types";
 import {
   isForbiddenTenantColumn,
@@ -52,12 +53,29 @@ export function normalizeImportRow(
     const email = normalizeEmail(payload.email);
     const phone = normalizePhone(payload.telefone);
     const notes = normalizeText(payload.observacoes);
+    const birthday = parseBirthdayInput(normalizeText(payload.aniversario));
     if (!name) messages.push(message(entityType, sheetName, rowNumber, "nome", "Nome obrigatorio"));
     if (email && !emailSchema.safeParse(email).success) {
       messages.push(message(entityType, sheetName, rowNumber, "email", "Email invalido"));
     }
+    if (birthday === null) {
+      messages.push(message(entityType, sheetName, rowNumber, "aniversario", "Aniversario deve estar em dd/mm/aaaa ou dd/mm"));
+    }
     if (messages.some((m) => m.severity === "error")) return { success: false, messages };
-    return { success: true, data: { name: name!, email, phone, notes }, messages };
+    if (birthday === null) return { success: false, messages };
+    return {
+      success: true,
+      data: {
+        name: name!,
+        email,
+        phone,
+        birth_day: birthday.birth_day,
+        birth_month: birthday.birth_month,
+        birth_year: birthday.birth_year,
+        notes,
+      },
+      messages,
+    };
   }
 
   if (entityType === "categories") {

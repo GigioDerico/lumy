@@ -19,6 +19,19 @@ export interface RevenueByPaymentMethod {
   [key: string]: number;
 }
 
+export type BirthdayPeriod = "week" | "today";
+
+export interface DashboardBirthday {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  birth_day: number;
+  birth_month: number;
+  birth_year: number | null;
+  occurrence_date: string;
+}
+
 export interface DashboardMetrics {
   total_sales: number;
   total_revenue: number; // em reais
@@ -30,5 +43,6 @@ export interface DashboardMetrics {
   revenue_this_month: number; // em reais
   revenue_this_week: number; // em reais
   revenue_today: number; // em reais
+  birthdays: DashboardBirthday[];
   generated_at: string; // ISO 8601 UTC
 }

@@ -3,8 +3,8 @@ import ExcelJS from "exceljs";
 const sheets = [
   {
     name: "Clientes",
-    columns: ["nome", "email", "telefone", "observacoes"],
-    example: ["Ana Silva", "ana@email.com", "11999991111", "Cliente VIP"],
+    columns: ["nome", "email", "telefone", "aniversario", "observacoes"],
+    example: ["Ana Silva", "ana@email.com", "11999991111", "10/05/1990", "Cliente VIP"],
   },
   {
     name: "Categorias",

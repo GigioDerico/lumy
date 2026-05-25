@@ -96,12 +96,12 @@ export async function confirmImportSession(input: {
         const action = duplicateAction(session.duplicate_strategy, Boolean(existing));
         if (action === "ignore") { ignoredCount += 1; continue; }
         if (action === "update" && existing) {
-          const { error } = await input.adminClient.from("customers").update({ name: payload.name, phone: payload.phone, preferences: { notes: payload.notes } }).eq("id", existing.id).eq("salon_id", input.salonId);
+          const { error } = await input.adminClient.from("customers").update({ name: payload.name, phone: payload.phone, birth_day: payload.birth_day, birth_month: payload.birth_month, birth_year: payload.birth_year, preferences: { notes: payload.notes } }).eq("id", existing.id).eq("salon_id", input.salonId);
           if (error) throw error;
           updatedCount += 1;
           continue;
         }
-        const { error } = await input.adminClient.from("customers").insert({ salon_id: input.salonId, name: payload.name, email: payload.email, phone: payload.phone, preferences: { notes: payload.notes } });
+        const { error } = await input.adminClient.from("customers").insert({ salon_id: input.salonId, name: payload.name, email: payload.email, phone: payload.phone, birth_day: payload.birth_day, birth_month: payload.birth_month, birth_year: payload.birth_year, preferences: { notes: payload.notes } });
         if (error) throw error;
         createdCount += 1;
         continue;

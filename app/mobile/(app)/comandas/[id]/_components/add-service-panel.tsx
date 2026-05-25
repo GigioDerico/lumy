@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 type ComandaStatus = "em_aberto" | "em_atendimento" | "finalizada" | "cancelada";
 
@@ -26,13 +26,13 @@ export function AddServicePanel({
   comandaId: string;
   status: ComandaStatus;
 }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const locked = status === "cancelada" || status === "finalizada";
   const [services, setServices] = useState<ServiceOption[]>([]);
   const [selectedService, setSelectedService] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(!locked);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
     if (locked) return;
@@ -76,25 +76,26 @@ export function AddServicePanel({
     if (!selectedService || isPending) return;
 
     setError(null);
+    setIsPending(true);
 
-    startTransition(async () => {
-      try {
-        const response = await fetch(`/api/mobile/comandas/${comandaId}/items`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ servicePublicId: Number(selectedService) }),
-        });
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    try {
+      const response = await fetch(`/api/mobile/comandas/${comandaId}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ servicePublicId: Number(selectedService) }),
+      });
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
-        if (!response.ok) {
-          throw new Error(payload?.error ?? "add_service_failed");
-        }
-
-        router.refresh();
-      } catch {
-        setError("Não foi possível adicionar o serviço.");
+      if (!response.ok) {
+        throw new Error(payload?.error ?? "add_service_failed");
       }
-    });
+
+      await queryClient.invalidateQueries({ queryKey: ["mobile", "comanda", comandaId] });
+    } catch {
+      setError("Não foi possível adicionar o serviço.");
+    } finally {
+      setIsPending(false);
+    }
   }
 
   if (locked) {

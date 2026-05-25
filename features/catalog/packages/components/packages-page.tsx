@@ -17,7 +17,54 @@ function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function PackageCard({ pkg, onToggle, onDelete }: { pkg: PackageItem; onToggle: () => void; onDelete: () => void }) {
+type PackageTotalsService = {
+  id: number;
+  price: number;
+  duration_minutes: number;
+};
+
+type PackageTotalsFallback = {
+  duration_minutes: number;
+  original_price: number;
+  price: number;
+};
+
+export function calculatePackageEditTotals({
+  availableServices,
+  selectedServiceIds,
+  discount,
+  fallback,
+}: {
+  availableServices: PackageTotalsService[];
+  selectedServiceIds: number[];
+  discount: number;
+  fallback: PackageTotalsFallback;
+}) {
+  const selected = availableServices.filter((service) => selectedServiceIds.includes(service.id));
+  const hasMissingSelectedServices = selected.length !== selectedServiceIds.length;
+
+  if (hasMissingSelectedServices) {
+    return {
+      totalDuration: fallback.duration_minutes,
+      originalPrice: fallback.original_price,
+      finalPrice: fallback.price,
+      hasMissingSelectedServices,
+    };
+  }
+
+  const totalDuration = selected.reduce((sum, service) => sum + service.duration_minutes, 0);
+  const originalPrice = selected.reduce((sum, service) => sum + Math.round(service.price * 100), 0);
+  const finalPrice = Math.round(originalPrice * (1 - discount / 100));
+
+  return {
+    totalDuration,
+    originalPrice,
+    finalPrice,
+    hasMissingSelectedServices,
+  };
+}
+
+function PackageCard({ pkg, onToggle, onDelete, onEdit }: { pkg: PackageItem; onToggle: () => void; onDelete: () => void; onEdit: () => void }) {
   const badgeClass = pkg.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -34,7 +81,7 @@ function PackageCard({ pkg, onToggle, onDelete }: { pkg: PackageItem; onToggle: 
             <p className="text-xs text-muted-foreground">{pkg.description ?? "Sem descrição"}</p>
           </div>
         </div>
-        <ActionMenu isActive={pkg.active} onToggleStatus={onToggle} onDelete={onDelete} />
+        <ActionMenu isActive={pkg.active} onEdit={onEdit} onToggleStatus={onToggle} onDelete={onDelete} />
       </div>
 
       <div>
@@ -72,7 +119,7 @@ function PackageCard({ pkg, onToggle, onDelete }: { pkg: PackageItem; onToggle: 
   );
 }
 
-function PackageListItem({ pkg, onToggle, onDelete }: { pkg: PackageItem; onToggle: () => void; onDelete: () => void }) {
+function PackageListItem({ pkg, onToggle, onDelete, onEdit }: { pkg: PackageItem; onToggle: () => void; onDelete: () => void; onEdit: () => void }) {
   const badgeClass = pkg.active
     ? "bg-emerald-50 text-emerald-700"
     : "bg-gray-100 text-gray-600";
@@ -97,7 +144,7 @@ function PackageListItem({ pkg, onToggle, onDelete }: { pkg: PackageItem; onTogg
         <p className="text-xs text-muted-foreground line-through">{formatCurrency(pkg.original_price)}</p>
         <p className="text-sm font-semibold">{formatCurrency(pkg.price)}</p>
       </div>
-      <ActionMenu isActive={pkg.active} onToggleStatus={onToggle} onDelete={onDelete} />
+      <ActionMenu isActive={pkg.active} onEdit={onEdit} onToggleStatus={onToggle} onDelete={onDelete} />
     </div>
   );
 }
@@ -106,6 +153,7 @@ export function PackagesPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [editingPackage, setEditingPackage] = useState<PackageItem | null>(null);
 
   const { data, isLoading } = usePackages({
     search: search.trim() || undefined,
@@ -184,7 +232,7 @@ export function PackagesPage() {
       {!isLoading && packages.length > 0 && view === "grid" && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {packages.map((pkg) => (
-            <PackageCard key={pkg.id} pkg={pkg} onToggle={() => handleToggle(pkg)} onDelete={() => handleDelete(pkg)} />
+            <PackageCard key={pkg.id} pkg={pkg} onToggle={() => handleToggle(pkg)} onDelete={() => handleDelete(pkg)} onEdit={() => setEditingPackage(pkg)} />
           ))}
         </div>
       )}
@@ -192,12 +240,160 @@ export function PackagesPage() {
       {!isLoading && packages.length > 0 && view === "list" && (
         <div className="space-y-3">
           {packages.map((pkg) => (
-            <PackageListItem key={pkg.id} pkg={pkg} onToggle={() => handleToggle(pkg)} onDelete={() => handleDelete(pkg)} />
+            <PackageListItem key={pkg.id} pkg={pkg} onToggle={() => handleToggle(pkg)} onDelete={() => handleDelete(pkg)} onEdit={() => setEditingPackage(pkg)} />
           ))}
         </div>
       )}
 
       {showModal && <NewPackageModal onClose={() => setShowModal(false)} />}
+      {editingPackage && <EditPackageModal pkg={editingPackage} onClose={() => setEditingPackage(null)} />}
+    </div>
+  );
+}
+
+function EditPackageModal({ pkg, onClose }: { pkg: PackageItem; onClose: () => void }) {
+  const [name, setName] = useState(pkg.name);
+  const [description, setDescription] = useState(pkg.description ?? "");
+  const [discount, setDiscount] = useState(pkg.discount_percent);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>(pkg.services.map((s) => s.id));
+
+  const { data: servicesData } = useServices({ limit: 100 });
+  const updatePackage = useUpdatePackage();
+
+  const availableServices = useMemo(() => servicesData?.services ?? [], [servicesData?.services]);
+
+  const { totalDuration, originalPrice, finalPrice, hasMissingSelectedServices } = useMemo(
+    () =>
+      calculatePackageEditTotals({
+        availableServices,
+        selectedServiceIds,
+        discount,
+        fallback: pkg,
+      }),
+    [selectedServiceIds, availableServices, discount, pkg]
+  );
+
+  function toggleService(id: number) {
+    setSelectedServiceIds((prev) =>
+      prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
+    );
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim() || selectedServiceIds.length === 0) return;
+
+    updatePackage.mutate(
+      {
+        id: pkg.id,
+        payload: {
+          name: name.trim(),
+          description: description.trim() || null,
+          duration_minutes: totalDuration,
+          discount_percent: discount,
+          price: finalPrice,
+          original_price: originalPrice,
+          service_ids: selectedServiceIds,
+        },
+      },
+      { onSuccess: () => onClose() }
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Editar Pacote</h2>
+            <p className="text-sm text-muted-foreground">Altere as informações do pacote.</p>
+          </div>
+          <button type="button" onClick={onClose} className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted">
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium">Nome do Pacote</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">Descrição</label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              className="min-h-[80px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium">Serviços Inclusos</label>
+            <div className="max-h-48 overflow-y-auto rounded-lg border border-border p-3 space-y-2">
+              {availableServices.length === 0 && (
+                <p className="text-sm text-muted-foreground">Nenhum serviço disponível.</p>
+              )}
+              {availableServices.map((s) => (
+                <label key={s.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedServiceIds.includes(s.id)}
+                    onChange={() => toggleService(s.id)}
+                    className="size-4 rounded border-border"
+                  />
+                  {s.name}
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{selectedServiceIds.length} serviço{selectedServiceIds.length !== 1 ? 's' : ''} selecionado{selectedServiceIds.length !== 1 ? 's' : ''}</p>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">Desconto (%)</label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={discount}
+              onChange={(e) => setDiscount(Number(e.target.value))}
+              className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+            />
+          </div>
+
+          {selectedServiceIds.length > 0 && (
+            <div className="rounded-lg bg-muted/50 p-3 text-sm">
+              <p className="text-muted-foreground">Tempo total: <span className="font-medium text-foreground">{totalDuration} min</span></p>
+              <p className="text-muted-foreground">Preço original: <span className="font-medium text-foreground">{formatCurrency(originalPrice / 100)}</span></p>
+              <p className="text-muted-foreground">Preço final: <span className="font-semibold text-primary">{formatCurrency(finalPrice / 100)}</span></p>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={updatePackage.isPending || hasMissingSelectedServices || !name.trim() || selectedServiceIds.length === 0}
+              className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            >
+              {updatePackage.isPending ? "Salvando..." : "Salvar Alterações"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
@@ -206,22 +402,22 @@ function NewPackageModal({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [discount, setDiscount] = useState(20);
-  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>([]);
 
   const { data: servicesData } = useServices({ limit: 100 });
   const createPackage = useCreatePackage();
 
-  const availableServices = servicesData?.services ?? [];
+  const availableServices = useMemo(() => servicesData?.services ?? [], [servicesData?.services]);
 
   const { totalDuration, originalPrice, finalPrice } = useMemo(() => {
-    const selected = availableServices.filter((s) => selectedServiceIds.includes(String(s.id)));
+    const selected = availableServices.filter((s) => selectedServiceIds.includes(s.id));
     const duration = selected.reduce((sum, s) => sum + s.duration_minutes, 0);
     const original = selected.reduce((sum, s) => sum + Math.round(s.price * 100), 0);
     const final = Math.round(original * (1 - discount / 100));
     return { totalDuration: duration, originalPrice: original, finalPrice: final };
   }, [selectedServiceIds, availableServices, discount]);
 
-  function toggleService(id: string) {
+  function toggleService(id: number) {
     setSelectedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
     );
@@ -294,8 +490,8 @@ function NewPackageModal({ onClose }: { onClose: () => void }) {
                 <label key={s.id} className="flex items-center gap-2 text-sm cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={selectedServiceIds.includes(String(s.id))}
-                    onChange={() => toggleService(String(s.id))}
+                    checked={selectedServiceIds.includes(s.id)}
+                    onChange={() => toggleService(s.id)}
                     className="size-4 rounded border-border"
                   />
                   {s.name}

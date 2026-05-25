@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
-import type { DashboardMetrics, RevenueByPaymentMethod, TopService } from "@/features/dashboard/types";
+import type { BirthdayPeriod, DashboardBirthday, DashboardMetrics, RevenueByPaymentMethod, TopService } from "@/features/dashboard/types";
 
 type RawTopService = {
   id: string;
@@ -23,14 +23,28 @@ type RawMetrics = {
     completed: number;
   };
   top_services_cents: RawTopService[];
+  birthdays: DashboardBirthday[];
   revenue_this_month_cents: number;
   revenue_this_week_cents: number;
   revenue_today_cents: number;
 };
 
+type RpcError = {
+  code?: string;
+  message?: string;
+};
+
 const centsToReais = (cents: number) => Math.round(cents) / 100;
 
-export async function GET() {
+function getBirthdayPeriod(request: NextRequest): BirthdayPeriod {
+  return request.nextUrl.searchParams.get("birthdayPeriod") === "today" ? "today" : "week";
+}
+
+function isMissingNewMetricsSignature(error: RpcError): boolean {
+  return error.code === "PGRST202" && (error.message ?? "").includes("p_birthday_period");
+}
+
+export async function GET(request: NextRequest) {
   const supabase = await createServerClient();
   const {
     data: { user },
@@ -58,9 +72,19 @@ export async function GET() {
   }
 
   try {
-    const { data: raw, error: rpcError } = await adminClient.rpc("get_dashboard_metrics", {
+    let { data: raw, error: rpcError } = await adminClient.rpc("get_dashboard_metrics", {
       p_salon_id: profile.salon_id,
+      p_birthday_period: getBirthdayPeriod(request),
     });
+
+    if (rpcError && isMissingNewMetricsSignature(rpcError)) {
+      const fallback = await adminClient.rpc("get_dashboard_metrics", {
+        p_salon_id: profile.salon_id,
+      });
+
+      raw = fallback.data;
+      rpcError = fallback.error;
+    }
 
     if (rpcError) throw rpcError;
 
@@ -96,6 +120,7 @@ export async function GET() {
       revenue_by_payment_method: revenueByMethod,
       today_appointments: metrics.today_appointments,
       top_services: topServices,
+      birthdays: metrics.birthdays ?? [],
       revenue_this_month: centsToReais(metrics.revenue_this_month_cents),
       revenue_this_week: centsToReais(metrics.revenue_this_week_cents),
       revenue_today: centsToReais(metrics.revenue_today_cents),
