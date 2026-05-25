@@ -48,6 +48,7 @@ export interface UpdateEmployeePayload {
   email?: string;
   phone?: string;
   commission_rate?: number;
+  user_id?: number;
 }
 
 export interface UpdatedEmployee {

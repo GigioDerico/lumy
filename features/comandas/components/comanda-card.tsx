@@ -55,15 +55,15 @@ export function ComandaCard({ comanda, onClick, dragHandleProps, onRequestPaymen
 
   return (
     <div
-      className="group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
+      className="group cursor-pointer rounded-lg border border-border bg-card p-2.5 shadow-sm transition-shadow hover:shadow-md"
       onClick={onClick}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onClick?.()}
       {...dragHandleProps}
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-xs font-mono font-medium text-muted-foreground">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <span className="text-[10px] font-mono font-medium text-muted-foreground">
           {comanda.cmdNumber}
         </span>
         {nextStatus && (
@@ -71,22 +71,22 @@ export function ComandaCard({ comanda, onClick, dragHandleProps, onRequestPaymen
             type="button"
             onClick={handleQuickAdvance}
             disabled={updateStatus.isPending}
-            className="flex items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/20 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/20 disabled:opacity-50 transition-colors"
             aria-label={`${nextLabel} comanda`}
           >
             {updateStatus.isPending ? "..." : nextLabel}
-            <ChevronRight className="size-3" />
+            <ChevronRight className="size-2.5" />
           </button>
         )}
       </div>
 
-      <h3 className="mb-3 text-base font-semibold text-foreground truncate">
+      <h3 className="mb-1.5 text-xs font-semibold text-foreground truncate">
         {comanda.customerName ?? "Cliente não informado"}
       </h3>
 
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Clock className="size-3.5 shrink-0" />
+      <div className="space-y-0.5">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Clock className="size-3 shrink-0" />
           <span>
             {timeLabel}{" "}
             {format(parseISO(displayTime), "HH:mm", { locale: ptBR })}
@@ -94,23 +94,23 @@ export function ComandaCard({ comanda, onClick, dragHandleProps, onRequestPaymen
         </div>
 
         {comanda.services.length > 0 && (
-          <div className="flex items-start gap-1.5 text-sm text-muted-foreground">
-            <Scissors className="size-3.5 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <Scissors className="size-3 shrink-0 mt-0.5" />
             <span className="truncate">{comanda.services.join(", ")}</span>
           </div>
         )}
 
         {comanda.professionalName && (
-          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <User className="size-3.5 shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <User className="size-3 shrink-0" />
             <span className="truncate">{comanda.professionalName}</span>
           </div>
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+      <div className="mt-1.5 flex items-center justify-between border-t border-border pt-1.5">
         <span className="text-xs text-muted-foreground uppercase tracking-wide">Total estimado</span>
-        <span className="text-sm font-semibold text-primary">
+        <span className="text-xs font-semibold text-primary">
           {formatCurrency(comanda.totalAmount)}
         </span>
       </div>

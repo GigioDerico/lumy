@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/shared/password-input";
 
 import { confirmPasswordReset } from "../actions/confirm-password-reset";
 import { rethrowNextNavigationError } from "../lib/rethrow-next-navigation-error";
@@ -66,9 +66,8 @@ export function ResetPasswordForm() {
         <label htmlFor="new_password" className="text-sm font-medium text-foreground">
           Nova senha
         </label>
-        <Input
+        <PasswordInput
           id="new_password"
-          type="password"
           autoComplete="new-password"
           placeholder="Nova senha"
           aria-invalid={Boolean(form.formState.errors.new_password)}
@@ -85,9 +84,8 @@ export function ResetPasswordForm() {
         <label htmlFor="confirm_password" className="text-sm font-medium text-foreground">
           Confirmar senha
         </label>
-        <Input
+        <PasswordInput
           id="confirm_password"
-          type="password"
           autoComplete="new-password"
           placeholder="Repita a nova senha"
           aria-invalid={Boolean(form.formState.errors.confirm_password)}

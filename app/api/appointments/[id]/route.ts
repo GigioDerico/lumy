@@ -170,7 +170,7 @@ export async function PUT(
       {
         error: "appointment_not_editable",
         details:
-          "agendamentos Cancelados ou Finalizados não podem ter horário, serviço ou funcionário alterados",
+          "agendamentos Cancelados ou Finalizados não podem ter horário, serviço ou colaborador alterados",
       },
       { status: 422 }
     );
@@ -237,7 +237,7 @@ export async function PUT(
 
     if (conflicts && conflicts.length > 0) {
       return NextResponse.json(
-        { error: "appointment_conflict", details: "funcionário já possui agendamento neste horário" },
+        { error: "appointment_conflict", details: "colaborador já possui agendamento neste horário" },
         { status: 409 }
       );
     }

@@ -1,5 +1,16 @@
 export type MobilePeriod = "today" | "week" | "month" | "custom";
 
+export type ServicoRealizado = {
+  serviceName: string;
+  price: number;
+  commission: number;
+  professionalName: string | null;
+  clientName: string | null;
+  cmdNumber: string;
+  date: string;
+  time: string;
+};
+
 export type ParsedMobileGanhosQuery = {
   period: MobilePeriod;
   start: string | null;

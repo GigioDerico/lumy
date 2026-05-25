@@ -178,7 +178,7 @@ export async function GET(
       case "invalid_employee_id":
       case "invalid_period":
         return NextResponse.json(
-          { error: "validation_error", details: "período ou funcionário inválido" },
+          { error: "validation_error", details: "período ou colaborador inválido" },
           { status: 400 }
         );
       default:

@@ -44,7 +44,7 @@ export type NormalizedService = {
   description: string | null;
   price: number;
   duration_minutes: number;
-  commission_rate: number;
+  commission_plus: number;
   category_name: string | null;
   active: boolean;
 };

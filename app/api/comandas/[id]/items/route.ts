@@ -35,16 +35,16 @@ async function recomputeTicketTotal(
 ) {
   const { data: items, error: itemsError } = await adminClient
     .from("cashier_ticket_items")
-    .select("price, quantity")
+    .select("price")
     .eq("cashier_ticket_id", ticketId)
     .eq("salon_id", salonId)
     .is("deleted_at", null)
-    .returns<Array<{ price: number | null; quantity: number | null }>>();
+    .returns<Array<{ price: number | null }>>();
 
   if (itemsError) throw itemsError;
 
   const newTotal = (items ?? []).reduce(
-    (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
+    (sum, item) => sum + (item.price ?? 0),
     0
   );
 
@@ -128,10 +128,17 @@ export async function POST(
       employee_id: employee.id,
       executor_employee_id: employee.id,
       price: service.price,
-      quantity: 1,
     });
 
     if (insertError) throw insertError;
+
+    if (ticket.status === "em_aberto") {
+      await adminClient
+        .from("cashier_tickets")
+        .update({ status: "em_atendimento" })
+        .eq("id", id)
+        .eq("salon_id", auth.profile.salon_id);
+    }
 
     const newTotal = await recomputeTicketTotal(adminClient, id, auth.profile.salon_id);
 

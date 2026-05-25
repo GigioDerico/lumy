@@ -68,7 +68,7 @@ if (service.success) {
   const data = service.data as NormalizedService;
   assert.equal(data.price, 80);
   assert.equal(data.duration_minutes, 45);
-  assert.equal(data.commission_rate, 30);
+  assert.equal(data.commission_plus, 30);
   assert.equal(data.category_name, "Cabelo");
 }
 

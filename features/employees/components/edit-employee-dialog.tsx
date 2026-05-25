@@ -30,6 +30,7 @@ const schema = z.object({
     .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "Telefone inválido")
     .optional()
     .or(z.literal("")),
+  user_id: z.number().int("ID deve ser inteiro").min(1, "ID inválido").optional(),
   commission_rate: z.number().min(0).max(100),
 });
 
@@ -41,6 +42,7 @@ type EditEmployeeDialogProps = {
     name: string;
     email: string | null;
     phone: string | null;
+    user_id?: number | null;
     commission_rate: number;
   };
   trigger?: ReactNode;
@@ -51,6 +53,7 @@ function getDefaultValues(employee: EditEmployeeDialogProps["employee"]): FormVa
     name: employee.name,
     email: employee.email ?? "",
     phone: employee.phone ?? "",
+    user_id: employee.user_id ?? undefined,
     commission_rate: employee.commission_rate ?? 0,
   };
 }
@@ -58,14 +61,18 @@ function getDefaultValues(employee: EditEmployeeDialogProps["employee"]): FormVa
 function getUpdateEmployeeErrorMessage(errorCode?: string): string {
   switch (errorCode) {
     case "duplicate_email":
-      return "Este e-mail já está em uso por outro funcionário do salão.";
+      return "Este e-mail já está em uso por outro colaborador do salão.";
+    case "duplicate_user":
+      return "Este usuário já está vinculado a outro colaborador.";
+    case "user_not_found":
+      return "Usuário não encontrado.";
     case "validation_error":
       return "Revise os campos e tente novamente.";
     case "not_found":
-      return "Funcionário não encontrado. Atualize a lista e tente novamente.";
+      return "Colaborador não encontrado. Atualize a lista e tente novamente.";
     case "forbidden":
     case "unauthorized":
-      return "Você não tem permissão para editar este funcionário.";
+      return "Você não tem permissão para editar este colaborador.";
     default:
       return "Não foi possível salvar as alterações.";
   }
@@ -117,6 +124,10 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
       payload.commission_rate = values.commission_rate;
     }
 
+    if (dirtyFields.user_id) {
+      payload.user_id = values.user_id;
+    }
+
     if (Object.keys(payload).length === 0) {
       setError("root", {
         message: "Altere ao menos um campo antes de salvar.",
@@ -159,7 +170,7 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
 
       <DialogContent className="max-w-full sm:max-w-md font-sans border-border">
         <DialogHeader>
-          <DialogTitle>Editar Funcionário</DialogTitle>
+          <DialogTitle>Editar Colaborador</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 py-2">
@@ -192,6 +203,26 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
               {...register("phone")}
             />
             {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`edit-employee-user-id-${employee.id}`}>ID do Usuário (opcional)</Label>
+            <Input
+              id={`edit-employee-user-id-${employee.id}`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              placeholder="Ex.: 5"
+              {...register("user_id", {
+                setValueAs: (value) => {
+                  if (value === "" || value === null || value === undefined) return undefined;
+                  const parsed = Number(value);
+                  return Number.isNaN(parsed) ? undefined : parsed;
+                },
+              })}
+            />
+            {errors.user_id && <p className="text-xs text-destructive">{errors.user_id.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">

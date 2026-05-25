@@ -32,7 +32,7 @@ export default function MobileLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-[var(--lumy-cream,#FAF7F5)] mx-auto w-full max-w-[480px]">
+    <div className="min-h-dvh bg-[var(--lumy-cream,#FAF7F5)] mx-auto w-full max-w-[480px] md:max-w-none">
       {children}
     </div>
   );

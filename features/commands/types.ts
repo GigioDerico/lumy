@@ -67,7 +67,7 @@ export interface AddServicePayload {
   customer_id: string;
   service_id?: string; // uuid do serviço
   service_public_id?: number; // public_id do serviço
-  employee_public_id?: number; // public_id do funcionário
+  employee_public_id?: number; // public_id do colaborador
   price: number; // em reais
 }
 

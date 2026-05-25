@@ -1,6 +1,7 @@
 export { ComandasPage } from "./components/comandas-page";
 export { KpiCards } from "./components/kpi-cards";
 export { ComandasKanban } from "./components/comandas-kanban";
+export { ComandasTabs } from "./components/comandas-tabs";
 export { ComandaCard } from "./components/comanda-card";
 export { PeriodSelector } from "./components/period-selector";
 export { NovaComandaDialog } from "./components/nova-comanda-dialog";

@@ -63,7 +63,7 @@ function HistoryRow({ entry }: { entry: ServiceHistoryEntry }) {
           {entry.service_name ?? <span className="italic text-muted-foreground">Serviço removido</span>}
         </p>
         <p className="text-xs text-muted-foreground">
-          {entry.employee_name ?? "Funcionário removido"} · {formatDateTime(entry.date)}
+          {entry.employee_name ?? "Colaborador removido"} · {formatDateTime(entry.date)}
         </p>
       </div>
       <p className="text-sm font-semibold tabular-nums">{formatCurrency(entry.price)}</p>

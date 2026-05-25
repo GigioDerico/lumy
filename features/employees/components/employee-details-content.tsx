@@ -24,6 +24,7 @@ type EmployeeDraft = {
   name: string;
   email: string;
   phone: string;
+  user_id: number | undefined;
   commission_rate: number;
 };
 
@@ -47,6 +48,7 @@ function getInitialDraft(employee: Employee): EmployeeDraft {
     name: employee.name,
     email: employee.email ?? "",
     phone: employee.phone ?? "",
+    user_id: undefined,
     commission_rate: employee.commission_rate ?? 0,
   };
 }
@@ -54,14 +56,18 @@ function getInitialDraft(employee: Employee): EmployeeDraft {
 function getUpdateEmployeeErrorMessage(errorCode?: string): string {
   switch (errorCode) {
     case "duplicate_email":
-      return "Este e-mail já está em uso por outro funcionário.";
+      return "Este e-mail já está em uso por outro colaborador.";
+    case "duplicate_user":
+      return "Este usuário já está vinculado a outro colaborador.";
+    case "user_not_found":
+      return "Usuário não encontrado.";
     case "validation_error":
       return "Revise os campos e tente novamente.";
     case "not_found":
-      return "Funcionário não encontrado. Atualize a lista e tente novamente.";
+      return "Colaborador não encontrado. Atualize a lista e tente novamente.";
     case "forbidden":
     case "unauthorized":
-      return "Você não tem permissão para editar este funcionário.";
+      return "Você não tem permissão para editar este colaborador.";
     default:
       return "Não foi possível salvar as alterações.";
   }
@@ -128,6 +134,7 @@ export function EmployeeDetailsContent({
     if (trimmedEmail !== initialDraft.email && trimmedEmail.length > 0) payload.email = trimmedEmail;
     if (trimmedPhone !== initialDraft.phone && trimmedPhone.length > 0) payload.phone = trimmedPhone;
     if (draft.commission_rate !== initialDraft.commission_rate) payload.commission_rate = draft.commission_rate;
+    if (draft.user_id !== initialDraft.user_id && draft.user_id) payload.user_id = draft.user_id;
 
     if (Object.keys(payload).length === 0) {
       setError("Altere ao menos um campo antes de salvar.");
@@ -217,6 +224,22 @@ export function EmployeeDetailsContent({
               value={draft.phone}
               onChange={(event) => setField("phone", event.target.value)}
               placeholder="(11) 99999-8888"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`employee-edit-user-id-${employee.id}`}>ID do Usuário (opcional)</Label>
+            <Input
+              id={`employee-edit-user-id-${employee.id}`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              placeholder="Ex.: 5"
+              value={draft.user_id ?? ""}
+              onChange={(event) => {
+                const value = event.target.value;
+                setField("user_id", value ? Number(value) : undefined);
+              }}
             />
           </div>
           <div className="space-y-1.5">

@@ -21,7 +21,7 @@ type ForecastRow = {
   services: {
     name: string | null;
     price: number;
-    commission_rate: number | string | null;
+    commission_plus: number | string | null;
   } | null;
 };
 
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
       .select(
         `
         start_time,
-        services!service_id ( name, price, commission_rate )
+        services!service_id ( name, price, commission_plus )
       `
       )
       .eq("salon_id", auth.session.salonId)
@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
     forecastItems: (forecastResult.data ?? []).map((row) => {
       const service = row.services;
       const price = Number(service?.price ?? 0);
-      const commissionRate = Number(service?.commission_rate ?? 0);
+      const commissionRate = Number(service?.commission_plus ?? 0);
 
       return {
         estimatedAmount: Math.round((price * commissionRate) / 100),

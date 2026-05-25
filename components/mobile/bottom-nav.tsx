@@ -16,7 +16,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] border-t border-[#E7E1DC] bg-white pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] md:max-w-none border-t border-[#E7E1DC] bg-white pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="flex items-stretch justify-around">
         {tabs.map(({ href, label, icon: Icon }) => {

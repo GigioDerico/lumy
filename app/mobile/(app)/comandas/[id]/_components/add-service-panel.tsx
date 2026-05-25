@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ComandaStatus = "em_aberto" | "em_atendimento" | "finalizada" | "cancelada";
 
@@ -29,10 +29,13 @@ export function AddServicePanel({
   const queryClient = useQueryClient();
   const locked = status === "cancelada" || status === "finalizada";
   const [services, setServices] = useState<ServiceOption[]>([]);
-  const [selectedService, setSelectedService] = useState("");
+  const [selectedService, setSelectedService] = useState<ServiceOption | null>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(!locked);
   const [isPending, setIsPending] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (locked) return;
@@ -54,9 +57,7 @@ export function AddServicePanel({
         }
 
         if (active) {
-          const nextServices = payload?.services ?? [];
-          setServices(nextServices);
-          setSelectedService(nextServices[0] ? String(nextServices[0].publicId) : "");
+          setServices(payload?.services ?? []);
         }
       } catch {
         if (active) setError("Não foi possível carregar os serviços.");
@@ -72,6 +73,32 @@ export function AddServicePanel({
     };
   }, [locked]);
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filtered = query.trim()
+    ? services.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()))
+    : services;
+
+  function handleSelect(service: ServiceOption) {
+    setSelectedService(service);
+    setQuery(service.name);
+    setOpen(false);
+  }
+
+  function handleInputChange(value: string) {
+    setQuery(value);
+    setSelectedService(null);
+    setOpen(true);
+  }
+
   async function handleAddService() {
     if (!selectedService || isPending) return;
 
@@ -82,7 +109,7 @@ export function AddServicePanel({
       const response = await fetch(`/api/mobile/comandas/${comandaId}/items`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ servicePublicId: Number(selectedService) }),
+        body: JSON.stringify({ servicePublicId: selectedService.publicId }),
       });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
@@ -90,6 +117,8 @@ export function AddServicePanel({
         throw new Error(payload?.error ?? "add_service_failed");
       }
 
+      setSelectedService(null);
+      setQuery("");
       await queryClient.invalidateQueries({ queryKey: ["mobile", "comanda", comandaId] });
     } catch {
       setError("Não foi possível adicionar o serviço.");
@@ -116,30 +145,56 @@ export function AddServicePanel({
         <p className="mt-1 text-xs text-[#667085]">Inclua um serviço executado nesta comanda.</p>
       </div>
 
-      <label className="block space-y-1">
+      <div className="space-y-1">
         <span className="text-xs font-medium text-[#667085]">Serviço</span>
-        <select
-          value={selectedService}
-          onChange={(event) => setSelectedService(event.target.value)}
-          disabled={isLoading || services.length === 0 || isPending}
-          className="min-h-11 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 text-sm text-[#1F2937] outline-none focus:border-[#6F2D5C] focus:ring-2 focus:ring-[#6F2D5C]/15 disabled:bg-[#F6F2EF] disabled:text-[#98A2B3]"
-        >
-          {isLoading ? <option>Carregando serviços...</option> : null}
-          {!isLoading && services.length === 0 ? <option>Nenhum serviço ativo</option> : null}
-          {services.map((service) => (
-            <option key={service.publicId} value={service.publicId}>
-              {service.name} - {formatCurrency(service.price)}
-            </option>
-          ))}
-        </select>
-      </label>
+        <div ref={containerRef} className="relative">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => handleInputChange(e.target.value)}
+            onFocus={() => setOpen(true)}
+            placeholder={isLoading ? "Carregando serviços..." : "Digite o nome do serviço"}
+            disabled={isLoading || isPending}
+            autoComplete="off"
+            className="min-h-11 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 text-sm text-[#1F2937] outline-none placeholder:text-[#98A2B3] focus:border-[#6F2D5C] focus:ring-2 focus:ring-[#6F2D5C]/15 disabled:bg-[#F6F2EF] disabled:text-[#98A2B3]"
+          />
+
+          {open && !isLoading && filtered.length > 0 && (
+            <ul className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-[#E7E1DC] bg-white shadow-lg">
+              {filtered.map((service) => (
+                <li key={service.publicId}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelect(service);
+                    }}
+                    className="flex w-full items-center justify-between px-3 py-3 text-left text-sm text-[#1F2937] hover:bg-[#F6F2EF] active:bg-[#EDE5E0]"
+                  >
+                    <span>{service.name}</span>
+                    <span className="ml-2 shrink-0 text-xs text-[#667085]">
+                      {formatCurrency(service.price)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {open && !isLoading && query.trim() !== "" && filtered.length === 0 && (
+            <div className="absolute z-10 mt-1 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 py-3 text-sm text-[#667085] shadow-lg">
+              Nenhum serviço encontrado.
+            </div>
+          )}
+        </div>
+      </div>
 
       {error ? <p className="text-sm text-[#DC3545]">{error}</p> : null}
 
       <button
         type="button"
         onClick={handleAddService}
-        disabled={!selectedService || isLoading || isPending}
+        disabled={!selectedService || isPending}
         className="flex h-12 w-full items-center justify-center rounded-xl bg-[#6F2D5C] px-4 text-sm font-semibold text-white disabled:bg-[#C9BBC4]"
       >
         {isPending ? "Adicionando..." : "Adicionar serviço"}

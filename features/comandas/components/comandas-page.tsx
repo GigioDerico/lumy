@@ -1,29 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { startOfWeek, endOfWeek } from "date-fns";
+import { startOfMonth, endOfMonth } from "date-fns";
 import { LayoutGrid, List } from "lucide-react";
 
 import { KpiCards } from "./kpi-cards";
-import { ComandasKanban } from "./comandas-kanban";
+import { ComandasTabs } from "./comandas-tabs";
 import { ComandaListView } from "./comanda-list-view";
 import { PeriodSelector } from "./period-selector";
 import { NovaComandaDialog } from "./nova-comanda-dialog";
 import { useComandasBoard } from "../hooks/use-comandas-board";
 import type { ComandasPeriod } from "../types";
 
-type ViewMode = "kanban" | "lista";
+type ViewMode = "cards" | "lista";
 
 export function ComandasPage() {
   const [period, setPeriod] = useState<ComandasPeriod>(() => {
     const now = new Date();
     return {
-      start: startOfWeek(now, { weekStartsOn: 1 }),
-      end: endOfWeek(now, { weekStartsOn: 1 }),
-      label: "semana",
+      start: startOfMonth(now),
+      end: endOfMonth(now),
+      label: "mes",
     };
   });
-  const [viewMode, setViewMode] = useState<ViewMode>("kanban");
+  const [viewMode, setViewMode] = useState<ViewMode>("cards");
 
   const { data, isLoading, error } = useComandasBoard(period);
 
@@ -59,16 +59,16 @@ export function ComandasPage() {
             <div className="flex rounded-lg border border-border overflow-hidden">
               <button
                 type="button"
-                onClick={() => setViewMode("kanban")}
+                onClick={() => setViewMode("cards")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
-                  viewMode === "kanban"
+                  viewMode === "cards"
                     ? "bg-primary text-primary-foreground"
                     : "bg-card text-muted-foreground hover:bg-muted"
                 }`}
-                aria-label="Visualização kanban"
+                aria-label="Visualização cards"
               >
                 <LayoutGrid className="size-3.5" />
-                <span className="hidden sm:inline">Kanban</span>
+                <span className="hidden sm:inline">Cards</span>
               </button>
               <button
                 type="button"
@@ -87,8 +87,8 @@ export function ComandasPage() {
           </div>
         </div>
 
-        {viewMode === "kanban" ? (
-          <ComandasKanban board={data?.board ?? emptyBoard} isLoading={isLoading} />
+        {viewMode === "cards" ? (
+          <ComandasTabs board={data?.board ?? emptyBoard} isLoading={isLoading} />
         ) : (
           <ComandaListView board={data?.board ?? emptyBoard} isLoading={isLoading} />
         )}

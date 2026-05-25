@@ -15,6 +15,7 @@ export type UserProfile = {
     email: string | null;
     phone: string | null;
     commission_rate: number;
+    user_id: number | null;
   } | null;
 };
 
