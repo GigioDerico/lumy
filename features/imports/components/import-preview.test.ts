@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { buildImportPreviewGroups, buildImportPreviewTabs } from "./import-preview";
+import { buildImportPreviewGroups, buildImportPreviewTabs, buildVisibleImportPreviewRows } from "./import-preview";
 import type { ImportSessionRow } from "../types";
 
 function row(id: string, status: ImportSessionRow["status"]): ImportSessionRow {
@@ -90,3 +90,16 @@ assert.deepEqual(
   buildImportPreviewTabs(groupedEmpty).map((tab) => tab.id),
   ["valid"],
 );
+
+const manyRows = Array.from({ length: 81 }, (_, index) => row(String(index + 9), "valid"));
+const visibleRows = buildVisibleImportPreviewRows(manyRows);
+
+assert.equal(visibleRows.rows.length, 80);
+assert.equal(visibleRows.totalCount, 81);
+assert.equal(visibleRows.isTruncated, true);
+
+const fewRows = buildVisibleImportPreviewRows(manyRows.slice(0, 2));
+
+assert.equal(fewRows.rows.length, 2);
+assert.equal(fewRows.totalCount, 2);
+assert.equal(fewRows.isTruncated, false);

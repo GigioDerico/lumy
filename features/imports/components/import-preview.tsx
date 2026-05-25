@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { ImportSessionDetail, ImportSessionRow } from "../types";
 
 type PreviewTab = "invalid" | "valid" | "warning";
+const previewRowsLimit = 80;
 
 export function buildImportPreviewGroups(rows: ImportSessionDetail["rows"]) {
   const invalidRows = rows.filter((row) => row.status === "error");
@@ -40,6 +41,14 @@ export function buildImportPreviewTabs(groups: ReturnType<typeof buildImportPrev
   }
 
   return tabs;
+}
+
+export function buildVisibleImportPreviewRows(rows: ImportSessionDetail["rows"], limit = previewRowsLimit) {
+  return {
+    rows: rows.slice(0, limit),
+    totalCount: rows.length,
+    isTruncated: rows.length > limit,
+  };
 }
 
 function SummaryCard({
@@ -102,6 +111,7 @@ function ImportPreviewContent({
   const hasErrors = groups.invalidRows.length > 0 || session.status === "failed_validation";
   const activeRows =
     activeTab === "invalid" ? groups.invalidRows : activeTab === "warning" ? groups.warningRows : groups.validRows;
+  const visibleRows = buildVisibleImportPreviewRows(activeRows);
 
   const confirm = async () => {
     setConfirming(true);
@@ -146,14 +156,20 @@ function ImportPreviewContent({
       </div>
 
       <div className="mt-5 grid gap-3">
-        {activeRows.length > 0 ? (
-          activeRows.map((row) => <PreviewRowCard key={row.id} row={row} />)
+        {visibleRows.rows.length > 0 ? (
+          visibleRows.rows.map((row) => <PreviewRowCard key={row.id} row={row} />)
         ) : (
           <p className="rounded-xl border border-dashed border-border bg-background px-4 py-6 text-sm text-muted-foreground">
             Nenhuma linha encontrada para este filtro.
           </p>
         )}
       </div>
+
+      {visibleRows.isTruncated && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Mostrando {visibleRows.rows.length} de {visibleRows.totalCount} linhas nesta categoria.
+        </p>
+      )}
 
       {error && <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
