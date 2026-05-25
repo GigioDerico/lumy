@@ -23,6 +23,24 @@ export function buildImportPreviewGroups(rows: ImportSessionDetail["rows"]) {
   };
 }
 
+export function buildImportPreviewTabs(groups: ReturnType<typeof buildImportPreviewGroups>) {
+  const primaryTabs =
+    groups.invalidRows.length > 0
+      ? [
+          { id: "invalid" as const, label: "Nao validas", count: groups.invalidRows.length },
+          { id: "valid" as const, label: "Validas", count: groups.validRows.length },
+        ]
+      : [
+          { id: "valid" as const, label: "Validas", count: groups.validRows.length },
+        ];
+
+  if (groups.warningRows.length === 0) {
+    return primaryTabs;
+  }
+
+  return [...primaryTabs, { id: "warning" as const, label: "Avisos", count: groups.warningRows.length }];
+}
+
 function SummaryCard({
   label,
   value,
@@ -60,6 +78,7 @@ export function ImportPreview({ session, onConfirmed }: Props) {
   const hasErrors = groups.invalidRows.length > 0 || session.status === "failed_validation";
   const activeRows =
     activeTab === "invalid" ? groups.invalidRows : activeTab === "warning" ? groups.warningRows : groups.validRows;
+  const previewTabs = buildImportPreviewTabs(groups);
 
   const confirm = async () => {
     setConfirming(true);
@@ -92,24 +111,15 @@ export function ImportPreview({ session, onConfirmed }: Props) {
       </div>
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row" role="tablist" aria-label="Linhas da importacao">
-        <PreviewTabButton
-          active={activeTab === "invalid"}
-          count={groups.invalidRows.length}
-          label="Nao validas"
-          onClick={() => setActiveTab("invalid")}
-        />
-        <PreviewTabButton
-          active={activeTab === "valid"}
-          count={groups.validRows.length}
-          label="Validas"
-          onClick={() => setActiveTab("valid")}
-        />
-        <PreviewTabButton
-          active={activeTab === "warning"}
-          count={groups.warningRows.length}
-          label="Avisos"
-          onClick={() => setActiveTab("warning")}
-        />
+        {previewTabs.map((tab) => (
+          <PreviewTabButton
+            key={tab.id}
+            active={activeTab === tab.id}
+            count={tab.count}
+            label={tab.label}
+            onClick={() => setActiveTab(tab.id)}
+          />
+        ))}
       </div>
 
       <div className="mt-5 grid gap-3">

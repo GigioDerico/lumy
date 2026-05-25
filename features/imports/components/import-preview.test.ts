@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { buildImportPreviewGroups } from "./import-preview";
+import { buildImportPreviewGroups, buildImportPreviewTabs } from "./import-preview";
 import type { ImportSessionRow } from "../types";
 
 function row(id: string, status: ImportSessionRow["status"]): ImportSessionRow {
@@ -58,3 +58,19 @@ assert.equal(groupedWithErrors.defaultTab, "invalid");
 const groupedWithoutErrors = buildImportPreviewGroups([row("4", "valid"), row("5", "warning")]);
 
 assert.equal(groupedWithoutErrors.defaultTab, "valid");
+
+assert.deepEqual(
+  buildImportPreviewTabs(groupedWithErrors).map((tab) => tab.id),
+  ["invalid", "valid", "warning"],
+);
+assert.deepEqual(
+  buildImportPreviewTabs(groupedWithoutErrors).map((tab) => tab.id),
+  ["valid", "warning"],
+);
+
+const groupedWithoutWarnings = buildImportPreviewGroups([row("6", "valid"), row("7", "error")]);
+
+assert.deepEqual(
+  buildImportPreviewTabs(groupedWithoutWarnings).map((tab) => tab.id),
+  ["invalid", "valid"],
+);
