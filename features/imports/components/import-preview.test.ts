@@ -74,3 +74,19 @@ assert.deepEqual(
   buildImportPreviewTabs(groupedWithoutWarnings).map((tab) => tab.id),
   ["invalid", "valid"],
 );
+
+const groupedWarningsOnly = buildImportPreviewGroups([row("8", "warning")]);
+
+assert.equal(groupedWarningsOnly.defaultTab, "warning");
+assert.deepEqual(
+  buildImportPreviewTabs(groupedWarningsOnly).map((tab) => tab.id),
+  ["warning"],
+);
+
+const groupedEmpty = buildImportPreviewGroups([]);
+
+assert.equal(groupedEmpty.defaultTab, "valid");
+assert.deepEqual(
+  buildImportPreviewTabs(groupedEmpty).map((tab) => tab.id),
+  ["valid"],
+);

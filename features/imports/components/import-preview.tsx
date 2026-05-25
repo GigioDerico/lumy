@@ -12,7 +12,8 @@ export function buildImportPreviewGroups(rows: ImportSessionDetail["rows"]) {
   const validRows = rows.filter((row) => row.status === "valid");
   const warningRows = rows.filter((row) => row.status === "warning");
 
-  const defaultTab: PreviewTab = invalidRows.length > 0 ? "invalid" : "valid";
+  const defaultTab: PreviewTab =
+    invalidRows.length > 0 ? "invalid" : validRows.length > 0 ? "valid" : warningRows.length > 0 ? "warning" : "valid";
 
   return {
     totalCount: rows.length,
@@ -24,21 +25,21 @@ export function buildImportPreviewGroups(rows: ImportSessionDetail["rows"]) {
 }
 
 export function buildImportPreviewTabs(groups: ReturnType<typeof buildImportPreviewGroups>) {
-  const primaryTabs =
-    groups.invalidRows.length > 0
-      ? [
-          { id: "invalid" as const, label: "Nao validas", count: groups.invalidRows.length },
-          { id: "valid" as const, label: "Validas", count: groups.validRows.length },
-        ]
-      : [
-          { id: "valid" as const, label: "Validas", count: groups.validRows.length },
-        ];
+  const tabs: Array<{ id: PreviewTab; label: string; count: number }> = [];
 
-  if (groups.warningRows.length === 0) {
-    return primaryTabs;
+  if (groups.invalidRows.length > 0) {
+    tabs.push({ id: "invalid", label: "Nao validas", count: groups.invalidRows.length });
   }
 
-  return [...primaryTabs, { id: "warning" as const, label: "Avisos", count: groups.warningRows.length }];
+  if (groups.validRows.length > 0 || (tabs.length === 0 && groups.warningRows.length === 0)) {
+    tabs.push({ id: "valid", label: "Validas", count: groups.validRows.length });
+  }
+
+  if (groups.warningRows.length > 0) {
+    tabs.push({ id: "warning", label: "Avisos", count: groups.warningRows.length });
+  }
+
+  return tabs;
 }
 
 function SummaryCard({
@@ -71,14 +72,36 @@ type Props = {
 };
 
 export function ImportPreview({ session, onConfirmed }: Props) {
+  const groups = buildImportPreviewGroups(session.rows);
+  const previewTabs = buildImportPreviewTabs(groups);
+  const previewKey = `${session.id}:${groups.defaultTab}:${previewTabs.map((tab) => tab.id).join(",")}`;
+
+  return (
+    <ImportPreviewContent
+      key={previewKey}
+      groups={groups}
+      onConfirmed={onConfirmed}
+      previewTabs={previewTabs}
+      session={session}
+    />
+  );
+}
+
+function ImportPreviewContent({
+  groups,
+  onConfirmed,
+  previewTabs,
+  session,
+}: Props & {
+  groups: ReturnType<typeof buildImportPreviewGroups>;
+  previewTabs: ReturnType<typeof buildImportPreviewTabs>;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const groups = buildImportPreviewGroups(session.rows);
   const [activeTab, setActiveTab] = useState<PreviewTab>(groups.defaultTab);
   const hasErrors = groups.invalidRows.length > 0 || session.status === "failed_validation";
   const activeRows =
     activeTab === "invalid" ? groups.invalidRows : activeTab === "warning" ? groups.warningRows : groups.validRows;
-  const previewTabs = buildImportPreviewTabs(groups);
 
   const confirm = async () => {
     setConfirming(true);
@@ -96,9 +119,9 @@ export function ImportPreview({ session, onConfirmed }: Props) {
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-sm md:p-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold tracking-tight">Previa da importacao</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Arquivo: {session.file_name}</p>
+          <p className="mt-1 break-words text-sm text-muted-foreground">Arquivo: {session.file_name}</p>
         </div>
         <span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{session.status}</span>
       </div>
@@ -110,7 +133,7 @@ export function ImportPreview({ session, onConfirmed }: Props) {
         <SummaryCard label="Avisos" value={groups.warningRows.length} tone="warning" />
       </div>
 
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row" role="tablist" aria-label="Linhas da importacao">
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row" aria-label="Filtros de linhas da importacao">
         {previewTabs.map((tab) => (
           <PreviewTabButton
             key={tab.id}
@@ -160,8 +183,7 @@ function PreviewTabButton({
   return (
     <button
       type="button"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       onClick={onClick}
       className={`min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold transition-colors sm:w-auto sm:flex-1 ${
         active
@@ -198,7 +220,7 @@ function PreviewRowCard({ row }: { row: ImportSessionRow }) {
       {row.messages.length > 0 && (
         <ul className="mt-3 grid gap-2">
           {row.messages.map((message, index) => (
-            <li key={`${row.id}-${index}`} className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
+            <li key={`${row.id}-${index}`} className="break-words rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
               <span className="font-semibold text-foreground">{message.field}:</span> {message.reason}
             </li>
           ))}
