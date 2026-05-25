@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+
+import { buildImportPreviewGroups } from "./import-preview";
+import type { ImportSessionRow } from "../types";
+
+function row(id: string, status: ImportSessionRow["status"]): ImportSessionRow {
+  return {
+    id,
+    entity_type: "customers",
+    sheet_name: "Clientes",
+    row_number: Number(id),
+    status,
+    payload: { nome: `Cliente ${id}` },
+    normalized_payload: {
+      name: `Cliente ${id}`,
+      email: null,
+      phone: null,
+      birth_day: null,
+      birth_month: null,
+      birth_year: null,
+      notes: null,
+    },
+    messages:
+      status === "error"
+        ? [
+            {
+              severity: "error",
+              entityType: "customers",
+              sheetName: "Clientes",
+              rowNumber: Number(id),
+              field: "email",
+              reason: "E-mail invalido",
+            },
+          ]
+        : status === "warning"
+          ? [
+              {
+                severity: "warning",
+                entityType: "customers",
+                sheetName: "Clientes",
+                rowNumber: Number(id),
+                field: "telefone",
+                reason: "Telefone ausente",
+              },
+            ]
+          : [],
+  };
+}
+
+const groupedWithErrors = buildImportPreviewGroups([row("1", "valid"), row("2", "error"), row("3", "warning")]);
+
+assert.equal(groupedWithErrors.totalCount, 3);
+assert.equal(groupedWithErrors.validRows.length, 1);
+assert.equal(groupedWithErrors.invalidRows.length, 1);
+assert.equal(groupedWithErrors.warningRows.length, 1);
+assert.equal(groupedWithErrors.defaultTab, "invalid");
+
+const groupedWithoutErrors = buildImportPreviewGroups([row("4", "valid"), row("5", "warning")]);
+
+assert.equal(groupedWithoutErrors.defaultTab, "valid");

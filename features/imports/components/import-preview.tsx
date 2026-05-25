@@ -3,9 +3,49 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
-import type { ImportSessionDetail } from "../types";
+import type { ImportSessionDetail, ImportSessionRow } from "../types";
 
-const labels = { customers: "Clientes", categories: "Categorias", services: "Servicos", packages: "Pacotes" } as const;
+type PreviewTab = "invalid" | "valid" | "warning";
+
+export function buildImportPreviewGroups(rows: ImportSessionDetail["rows"]) {
+  const invalidRows = rows.filter((row) => row.status === "error");
+  const validRows = rows.filter((row) => row.status === "valid");
+  const warningRows = rows.filter((row) => row.status === "warning");
+
+  const defaultTab: PreviewTab = invalidRows.length > 0 ? "invalid" : "valid";
+
+  return {
+    totalCount: rows.length,
+    validRows,
+    invalidRows,
+    warningRows,
+    defaultTab,
+  };
+}
+
+function SummaryCard({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: number;
+  tone: "neutral" | "success" | "danger" | "warning";
+}) {
+  const toneClasses = {
+    neutral: "border-border bg-background text-foreground",
+    success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    danger: "border-destructive/30 bg-destructive/10 text-destructive",
+    warning: "border-amber-200 bg-amber-50 text-amber-700",
+  } as const;
+
+  return (
+    <div className={`rounded-xl border p-4 ${toneClasses[tone]}`}>
+      <p className="text-sm font-semibold">{label}</p>
+      <p className="mt-2 text-2xl font-semibold">{value}</p>
+    </div>
+  );
+}
 
 type Props = {
   session: ImportSessionDetail;
@@ -15,7 +55,11 @@ type Props = {
 export function ImportPreview({ session, onConfirmed }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hasErrors = session.error_count > 0 || session.status === "failed_validation";
+  const groups = buildImportPreviewGroups(session.rows);
+  const [activeTab, setActiveTab] = useState<PreviewTab>(groups.defaultTab);
+  const hasErrors = groups.invalidRows.length > 0 || session.status === "failed_validation";
+  const activeRows =
+    activeTab === "invalid" ? groups.invalidRows : activeTab === "warning" ? groups.warningRows : groups.validRows;
 
   const confirm = async () => {
     setConfirming(true);
@@ -41,39 +85,41 @@ export function ImportPreview({ session, onConfirmed }: Props) {
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-        {Object.entries(labels).map(([key, label]) => {
-          const item = session.summary[key as keyof typeof labels];
-          return (
-            <div key={key} className="rounded-2xl border border-border bg-background p-4">
-              <p className="text-sm font-semibold">{label}</p>
-              <p className="mt-2 text-2xl font-semibold">{item?.total ?? 0}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{item?.errors ?? 0} erros · {item?.warnings ?? 0} avisos</p>
-            </div>
-          );
-        })}
+        <SummaryCard label="Total de linhas" value={groups.totalCount} tone="neutral" />
+        <SummaryCard label="Linhas validas" value={groups.validRows.length} tone="success" />
+        <SummaryCard label="Nao validas" value={groups.invalidRows.length} tone="danger" />
+        <SummaryCard label="Avisos" value={groups.warningRows.length} tone="warning" />
+      </div>
+
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row" role="tablist" aria-label="Linhas da importacao">
+        <PreviewTabButton
+          active={activeTab === "invalid"}
+          count={groups.invalidRows.length}
+          label="Nao validas"
+          onClick={() => setActiveTab("invalid")}
+        />
+        <PreviewTabButton
+          active={activeTab === "valid"}
+          count={groups.validRows.length}
+          label="Validas"
+          onClick={() => setActiveTab("valid")}
+        />
+        <PreviewTabButton
+          active={activeTab === "warning"}
+          count={groups.warningRows.length}
+          label="Avisos"
+          onClick={() => setActiveTab("warning")}
+        />
       </div>
 
       <div className="mt-5 grid gap-3">
-        {session.rows.slice(0, 80).map((row) => (
-          <article key={row.id} className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p className="text-sm font-semibold">{row.sheet_name} · linha {row.row_number}</p>
-                <p className="text-xs text-muted-foreground">Status: {row.status}</p>
-              </div>
-              {row.status === "error" ? <AlertTriangle className="size-5 text-destructive" /> : <CheckCircle2 className="size-5 text-emerald-600" />}
-            </div>
-            {row.messages.length > 0 && (
-              <ul className="mt-3 grid gap-2">
-                {row.messages.map((message, index) => (
-                  <li key={`${row.id}-${index}`} className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
-                    {message.field}: {message.reason}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
+        {activeRows.length > 0 ? (
+          activeRows.map((row) => <PreviewRowCard key={row.id} row={row} />)
+        ) : (
+          <p className="rounded-xl border border-dashed border-border bg-background px-4 py-6 text-sm text-muted-foreground">
+            Nenhuma linha encontrada para este filtro.
+          </p>
+        )}
       </div>
 
       {error && <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
@@ -87,5 +133,76 @@ export function ImportPreview({ session, onConfirmed }: Props) {
         {confirming ? "Confirmando..." : session.status === "confirmed" ? "Importacao confirmada" : "Confirmar importacao"}
       </button>
     </section>
+  );
+}
+
+function PreviewTabButton({
+  active,
+  count,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  count: number;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={`min-h-11 w-full rounded-xl border px-4 py-2 text-sm font-semibold transition-colors sm:w-auto sm:flex-1 ${
+        active
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-background text-muted-foreground hover:bg-muted"
+      }`}
+    >
+      {label} ({count})
+    </button>
+  );
+}
+
+function PreviewRowCard({ row }: { row: ImportSessionRow }) {
+  const isInvalid = row.status === "error";
+  const isWarning = row.status === "warning";
+  const statusLabel = isInvalid ? "Nao valida" : isWarning ? "Aviso" : "Valida";
+
+  return (
+    <article className="rounded-xl border border-border bg-background p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="break-words text-sm font-semibold">
+            {row.sheet_name} · linha {row.row_number}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Status: {statusLabel}</p>
+        </div>
+        {isInvalid || isWarning ? (
+          <AlertTriangle className={`size-5 shrink-0 ${isInvalid ? "text-destructive" : "text-amber-600"}`} aria-hidden="true" />
+        ) : (
+          <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
+        )}
+      </div>
+
+      {row.messages.length > 0 && (
+        <ul className="mt-3 grid gap-2">
+          {row.messages.map((message, index) => (
+            <li key={`${row.id}-${index}`} className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{message.field}:</span> {message.reason}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <details className="mt-3 rounded-xl border border-border">
+        <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 text-sm font-semibold">
+          Dados normalizados
+        </summary>
+        <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words border-t border-border p-3 text-xs text-muted-foreground">
+          {JSON.stringify(row.normalized_payload, null, 2)}
+        </pre>
+      </details>
+    </article>
   );
 }
