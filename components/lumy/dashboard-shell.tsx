@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { ModuleGuard } from "@/features/modules/components/module-guard";
 import { cn } from "@/lib/utils";
 
 type DashboardShellProps = {
@@ -38,7 +39,14 @@ type DashboardShellProps = {
   viewerRole?: "admin" | "professional" | "receptionist" | null;
 };
 
-const navItems = [
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ElementType;
+  moduleKey?: string;
+};
+
+const navItems: NavItem[] = [
   { href: "/dashboard", label: "Visão geral", icon: ClipboardList },
   { href: "/agenda", label: "Agenda", icon: Calendar },
   { href: "/comandas", label: "Comandas", icon: ClipboardList },
@@ -46,25 +54,25 @@ const navItems = [
   { href: "/funcionarios", label: "Colaboradores", icon: User },
 ];
 
-const catalogNavItems = [
+const catalogNavItems: NavItem[] = [
   { href: "/categorias", label: "Categorias", icon: Grid3X3 },
   { href: "/servicos", label: "Serviços", icon: Tag },
-  { href: "/pacotes", label: "Pacotes", icon: Package },
+  { href: "/pacotes", label: "Pacotes", icon: Package, moduleKey: "pacotes" },
 ];
 
-const adminNavItems = [
+const adminNavItems: NavItem[] = [
   { href: "/usuarios", label: "Usuários", icon: Settings },
-  { href: "/importar-dados", label: "Importar dados", icon: DatabaseZap },
+  { href: "/importar-dados", label: "Importar dados", icon: DatabaseZap, moduleKey: "importacao" },
 ];
 
-const financeNavItems = [
-  { href: "/vendas",        label: "Vendas",        icon: ShoppingBag    },
-  { href: "/caixa",         label: "Caixa",         icon: Wallet         },
-  { href: "/pagamento",     label: "Comissões",     icon: DollarSign     },
-  { href: "/pagamentos",    label: "Pagamentos",    icon: CreditCard     },
-  { href: "/fluxo-caixa",   label: "Fluxo de Caixa", icon: ArrowLeftRight },
-  { href: "/despesas",      label: "Despesas",      icon: TrendingDown   },
-  { href: "/vales",         label: "Vales",         icon: Wallet         },
+const financeNavItems: NavItem[] = [
+  { href: "/vendas",        label: "Vendas",          icon: ShoppingBag,    moduleKey: "vendas"      },
+  { href: "/caixa",         label: "Caixa",           icon: Wallet                                   },
+  { href: "/pagamento",     label: "Comissões",       icon: DollarSign,     moduleKey: "pagamentos"  },
+  { href: "/pagamentos",    label: "Pagamentos",      icon: CreditCard,     moduleKey: "pagamentos"  },
+  { href: "/fluxo-caixa",   label: "Fluxo de Caixa", icon: ArrowLeftRight, moduleKey: "fluxo-caixa" },
+  { href: "/despesas",      label: "Despesas",        icon: TrendingDown,   moduleKey: "despesas"    },
+  { href: "/vales",         label: "Vales",           icon: Wallet,         moduleKey: "vales"       },
 ];
 
 export function DashboardShell({
@@ -116,7 +124,7 @@ export function DashboardShell({
               const Icon = item.icon;
               const isActive = pathname === item.href;
 
-              return (
+              const link = (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -132,6 +140,11 @@ export function DashboardShell({
                   {item.label}
                 </Link>
               );
+              return item.moduleKey ? (
+                <ModuleGuard key={item.href} moduleKey={item.moduleKey}>
+                  {link}
+                </ModuleGuard>
+              ) : link;
             })}
           </div>
 
@@ -144,7 +157,7 @@ export function DashboardShell({
               const Icon = item.icon;
               const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-              return (
+              const link = (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -160,6 +173,11 @@ export function DashboardShell({
                   {item.label}
                 </Link>
               );
+              return item.moduleKey ? (
+                <ModuleGuard key={item.href} moduleKey={item.moduleKey}>
+                  {link}
+                </ModuleGuard>
+              ) : link;
             })}
           </div>
 
@@ -172,7 +190,7 @@ export function DashboardShell({
                 const Icon = item.icon;
                 const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-                return (
+                const link = (
                   <Link
                     key={item.href}
                     href={item.href}
@@ -188,6 +206,11 @@ export function DashboardShell({
                     {item.label}
                   </Link>
                 );
+                return item.moduleKey ? (
+                  <ModuleGuard key={item.href} moduleKey={item.moduleKey}>
+                    {link}
+                  </ModuleGuard>
+                ) : link;
               })}
             </div>
           )}
@@ -201,7 +224,7 @@ export function DashboardShell({
               const Icon = item.icon;
               const isActive =
                 pathname === item.href || pathname.startsWith(item.href + "/");
-              return (
+              const link = (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -217,6 +240,11 @@ export function DashboardShell({
                   {item.label}
                 </Link>
               );
+              return item.moduleKey ? (
+                <ModuleGuard key={item.href} moduleKey={item.moduleKey}>
+                  {link}
+                </ModuleGuard>
+              ) : link;
             })}
           </div>
         </nav>
