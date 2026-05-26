@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 
 import { DashboardShell } from "@/components/lumy/dashboard-shell";
 import { RealtimeSubscriber } from "@/components/shared/realtime-subscriber";
+import { EnabledModulesProvider } from "@/features/modules/context/enabled-modules-context";
+import { getEnabledModules } from "@/lib/admin/enabled-modules";
 import { createServerClient } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({
@@ -45,12 +47,18 @@ export default async function DashboardLayout({
           : "Recepção";
   }
 
+  const enabledModules = profile?.salon_id
+    ? Array.from(await getEnabledModules(profile.salon_id))
+    : [];
+
   return (
-    <>
-      {profile?.salon_id ? <RealtimeSubscriber salonId={profile.salon_id} /> : null}
-      <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={profile?.role ?? null}>
-        {children}
-      </DashboardShell>
-    </>
+    <EnabledModulesProvider value={enabledModules}>
+      <>
+        {profile?.salon_id ? <RealtimeSubscriber salonId={profile.salon_id} /> : null}
+        <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={profile?.role ?? null}>
+          {children}
+        </DashboardShell>
+      </>
+    </EnabledModulesProvider>
   );
 }
