@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { ToggleSalonModuleSchema } from "../schemas/toggle-salon-module.schema";
 
 const valid = ToggleSalonModuleSchema.safeParse({
-  salonId: "11111111-1111-1111-1111-111111111111",
+  salonId: "550e8400-e29b-41d4-a716-446655440000",
   moduleKey: "pacotes",
   enabled: false,
 });
