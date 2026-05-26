@@ -29,13 +29,11 @@ begin
   end if;
   raise notice 'PASS: helper defaults to true';
 
-  -- Test 2: helper returns true for core regardless of row
-  insert into public.salon_modules (salon_id, module_key, enabled)
-    values (v_salon_a, 'agenda', true);
+  -- Test 2: core always true even without a salon_modules row
   if not public.is_module_enabled(v_salon_a, 'agenda') then
     raise exception 'FAIL: core module should always be enabled';
   end if;
-  raise notice 'PASS: core module always enabled';
+  raise notice 'PASS: core module always enabled (no override row)';
 
   -- Test 3: guard rejects disabling core
   begin
@@ -54,11 +52,6 @@ begin
   end if;
   raise notice 'PASS: non-core disable works';
 
-  -- Cleanup
-  delete from public.salon_modules where salon_id in (v_salon_a, v_salon_b);
-  delete from public.profiles where user_id in (v_user_admin, v_user_regular);
-  delete from public.salons where id in (v_salon_a, v_salon_b);
-  delete from auth.users where id in (v_user_admin, v_user_regular);
 end $$;
 
 rollback;
