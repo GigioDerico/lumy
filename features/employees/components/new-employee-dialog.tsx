@@ -37,19 +37,19 @@ type FormValues = z.infer<typeof schema>;
 function getCreateEmployeeErrorMessage(errorCode?: string): string {
   switch (errorCode) {
     case "duplicate_email":
-      return "Este e-mail já está cadastrado para um funcionário deste salão.";
+      return "Este e-mail já está cadastrado para um colaborador deste salão.";
     case "duplicate_user":
-      return "Este ID de usuário já está vinculado a outro funcionário.";
+      return "Este ID de usuário já está vinculado a outro colaborador.";
     case "user_not_found":
       return "ID do Usuário não encontrado.";
     case "validation_error":
       return "Dados inválidos. Revise os campos e tente novamente.";
     case "forbidden":
-      return "Apenas administradores podem criar funcionários.";
+      return "Apenas administradores podem criar colaboradores.";
     case "unauthorized":
       return "Faça login novamente para continuar.";
     default:
-      return "Não foi possível criar o funcionário.";
+      return "Não foi possível criar o colaborador.";
   }
 }
 
@@ -107,13 +107,13 @@ export function NewEmployeeDialog() {
       <DialogTrigger asChild>
         <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
           <UserPlus className="size-4" />
-          Novo Funcionário
+          Novo Colaborador
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md font-sans border-border">
         <DialogHeader>
-          <DialogTitle>Novo Funcionário</DialogTitle>
+          <DialogTitle>Novo Colaborador</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 py-2">
@@ -183,7 +183,7 @@ export function NewEmployeeDialog() {
               Cancelar
             </Button>
             <Button type="submit" size="sm" disabled={isPending}>
-              {isPending ? "Salvando..." : "Criar funcionário"}
+              {isPending ? "Salvando..." : "Criar colaborador"}
             </Button>
           </DialogFooter>
         </form>

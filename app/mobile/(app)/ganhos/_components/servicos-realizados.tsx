@@ -1,0 +1,133 @@
+"use client";
+
+import { useState } from "react";
+import type { ServicoRealizado } from "@/features/mobile/server/earnings";
+
+function formatCurrency(centavos: number) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 2,
+  }).format(centavos / 100);
+}
+
+function groupByDate(servicos: ServicoRealizado[]) {
+  const map = new Map<string, ServicoRealizado[]>();
+  for (const s of servicos) {
+    const list = map.get(s.date) ?? [];
+    list.push(s);
+    map.set(s.date, list);
+  }
+  return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+}
+
+function formatDate(dateStr: string) {
+  return new Date(`${dateStr}T12:00:00`).toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+  });
+}
+
+export function ServicosRealizados({ servicos }: { servicos: ServicoRealizado[] }) {
+  const [expandedDays, setExpandedDays] = useState<Set<string>>(() => {
+    const groups = groupByDate(servicos);
+    return new Set(groups.slice(0, 2).map(([d]) => d));
+  });
+
+  if (servicos.length === 0) {
+    return null;
+  }
+
+  const groups = groupByDate(servicos);
+  const totalValue = servicos.reduce((sum, s) => sum + s.price, 0);
+  const totalCommission = servicos.reduce((sum, s) => sum + s.commission, 0);
+
+  function toggleDay(date: string) {
+    setExpandedDays((prev) => {
+      const next = new Set(prev);
+      if (next.has(date)) next.delete(date);
+      else next.add(date);
+      return next;
+    });
+  }
+
+  return (
+    <section className="rounded-2xl border border-[#E7E1DC] bg-white">
+      <div className="flex items-center justify-between border-b border-[#E7E1DC] px-4 py-3">
+        <p className="text-sm font-semibold text-[#1F2937]">Serviços realizados</p>
+        <span className="text-xs text-[#667085]">
+          {servicos.length} serviço{servicos.length !== 1 ? "s" : ""}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 border-b border-[#E7E1DC] px-4 py-3">
+        <div>
+          <p className="text-xs text-[#667085]">Valor total</p>
+          <p className="mt-0.5 text-sm font-bold text-[#1F2937]">{formatCurrency(totalValue)}</p>
+        </div>
+        <div>
+          <p className="text-xs text-[#667085]">Comissão total</p>
+          <p className="mt-0.5 text-sm font-bold text-[#6F2D5C]">{formatCurrency(totalCommission)}</p>
+        </div>
+      </div>
+
+      <div className="divide-y divide-[#E7E1DC]">
+        {groups.map(([date, items]) => {
+          const isExpanded = expandedDays.has(date);
+          const dayTotal = items.reduce((sum, s) => sum + s.price, 0);
+
+          return (
+            <div key={date}>
+              <button
+                type="button"
+                onClick={() => toggleDay(date)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left"
+              >
+                <div>
+                  <p className="text-sm font-medium text-[#1F2937] capitalize">{formatDate(date)}</p>
+                  <p className="text-xs text-[#667085]">
+                    {items.length} serviço{items.length !== 1 ? "s" : ""} · {formatCurrency(dayTotal)}
+                  </p>
+                </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  className={`size-4 text-[#667085] transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+
+              {isExpanded && (
+                <div className="divide-y divide-[#E7E1DC] border-t border-[#E7E1DC]">
+                  {items.map((item, i) => (
+                    <div key={i} className="px-4 py-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-[#1F2937] truncate">{item.serviceName}</p>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#667085]">
+                            <span>{item.time}</span>
+                            <span>{item.cmdNumber}</span>
+                            {item.clientName && <span className="truncate">{item.clientName}</span>}
+                            {item.professionalName && <span className="truncate">{item.professionalName}</span>}
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-sm font-semibold text-[#1F2937]">{formatCurrency(item.price)}</p>
+                          <p className="text-xs text-[#6F2D5C]">+{formatCurrency(item.commission)}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

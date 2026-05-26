@@ -80,10 +80,12 @@ export async function GET() {
     (authUsers?.users ?? []).map((u) => [u.id, u])
   );
   const employeeMap = new Map((employees ?? []).map((employee) => [employee.user_id, employee]));
+  const profileByUserId = new Map((profiles ?? []).map((p) => [p.user_id, p]));
 
   const users: UsersResponse["users"] = (profiles ?? []).map((profile) => {
     const authUser = authUserMap.get(profile.user_id);
     const employee = employeeMap.get(profile.user_id);
+    const linkedProfile = employee ? profileByUserId.get(employee.user_id) : null;
 
     return {
       id: profile.public_id,
@@ -101,6 +103,7 @@ export async function GET() {
             email: employee.email,
             phone: employee.phone,
             commission_rate: employee.commission_rate,
+            user_id: linkedProfile?.public_id ?? null,
           }
         : null,
     };

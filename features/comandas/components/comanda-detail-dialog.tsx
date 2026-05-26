@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import type { ServiceItem } from "@/features/services/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
@@ -84,12 +85,25 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
   const [isOpen, setIsOpen] = useState(Boolean(comandaId));
 
   // form de adicionar serviço
-  const [addServiceId, setAddServiceId] = useState("");
+  const [addServiceItem, setAddServiceItem] = useState<ServiceItem | null>(null);
+  const [addServiceQuery, setAddServiceQuery] = useState("");
+  const [addServiceDropdownOpen, setAddServiceDropdownOpen] = useState(false);
+  const addServiceRef = useRef<HTMLDivElement>(null);
   const [addEmployeeId, setAddEmployeeId] = useState("");
   const [addError, setAddError] = useState("");
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
 
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (addServiceRef.current && !addServiceRef.current.contains(e.target as Node)) {
+        setAddServiceDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   const updateStatus = useUpdateComandaStatus();
   const servicesQuery = useServices({ page: 1, limit: 100 });
   const employeesQuery = useEmployeeOptions();
@@ -115,7 +129,8 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["comanda-detail", comandaId] });
       void queryClient.invalidateQueries({ queryKey: ["comandas", "board"] });
-      setAddServiceId("");
+      setAddServiceItem(null);
+      setAddServiceQuery("");
       setAddEmployeeId("");
       setAddError("");
       toast.success("Serviço adicionado.");
@@ -172,10 +187,10 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
 
   function handleAddService() {
     setAddError("");
-    if (!addServiceId) { setAddError("Selecione um serviço."); return; }
+    if (!addServiceItem) { setAddError("Selecione um serviço."); return; }
     if (!addEmployeeId) { setAddError("Selecione um profissional."); return; }
     addItem.mutate({
-      servicePublicId: Number(addServiceId),
+      servicePublicId: addServiceItem.id,
       employeePublicId: Number(addEmployeeId),
     });
   }
@@ -289,27 +304,55 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
                 {!isFinalizada && (
                   <div className="mt-3 space-y-2 border-t border-border pt-3">
                     <p className="text-xs font-medium text-muted-foreground">Adicionar serviço</p>
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <div className="flex-1 space-y-1">
-                        <Label htmlFor="add-service" className="text-xs">
-                          Serviço
-                        </Label>
-                        <select
-                          id="add-service"
-                          value={addServiceId}
-                          onChange={(e) => setAddServiceId(e.target.value)}
-                          disabled={isOptionsLoading || addItem.isPending}
-                          className="h-9 w-full rounded-lg border border-border/80 bg-card px-3 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
-                        >
-                          <option value="">Selecione...</option>
-                          {(servicesQuery.data?.services ?? [])
-                            .filter((s) => s.active)
-                            .map((s) => (
-                              <option key={s.id} value={s.id}>
-                                {s.name}
-                              </option>
-                            ))}
-                        </select>
+                    <div className="flex items-end gap-2">
+                      <div className="flex-[2] space-y-1">
+                        <Label className="text-xs">Serviço</Label>
+                        <div ref={addServiceRef} className="relative">
+                          <input
+                            type="text"
+                            value={addServiceQuery}
+                            onChange={(e) => {
+                              setAddServiceQuery(e.target.value);
+                              setAddServiceItem(null);
+                              setAddServiceDropdownOpen(true);
+                            }}
+                            onFocus={() => setAddServiceDropdownOpen(true)}
+                            placeholder={servicesQuery.isLoading ? "Carregando..." : "Buscar serviço..."}
+                            disabled={isOptionsLoading || addItem.isPending}
+                            autoComplete="off"
+                            className="h-9 w-full rounded-lg border border-border/80 bg-card px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60"
+                          />
+                          {addServiceDropdownOpen && !servicesQuery.isLoading && (
+                            (() => {
+                              const filtered = (servicesQuery.data?.services ?? [])
+                                .filter((s) => s.active && (addServiceQuery.trim() === "" || s.name.toLowerCase().includes(addServiceQuery.toLowerCase())));
+                              return filtered.length > 0 ? (
+                                <ul className="absolute z-50 mt-1 max-h-44 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-md">
+                                  {filtered.map((s) => (
+                                    <li key={s.id}>
+                                      <button
+                                        type="button"
+                                        onMouseDown={(e) => {
+                                          e.preventDefault();
+                                          setAddServiceItem(s);
+                                          setAddServiceQuery(s.name);
+                                          setAddServiceDropdownOpen(false);
+                                        }}
+                                        className="w-full px-3 py-2 text-left text-sm hover:bg-muted/60"
+                                      >
+                                        {s.name}
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : addServiceQuery.trim() !== "" ? (
+                                <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground shadow-md">
+                                  Nenhum serviço encontrado.
+                                </div>
+                              ) : null;
+                            })()
+                          )}
+                        </div>
                       </div>
 
                       <div className="flex-1 space-y-1">
@@ -332,19 +375,17 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
                         </select>
                       </div>
 
-                      <div className="flex items-end">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="min-h-[36px] gap-1"
-                          disabled={isOptionsLoading || addItem.isPending}
-                          onClick={handleAddService}
-                        >
-                          <Plus className="size-3.5" />
-                          {addItem.isPending ? "..." : "Adicionar"}
-                        </Button>
-                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="min-h-[36px] shrink-0 px-2"
+                        disabled={isOptionsLoading || addItem.isPending}
+                        onClick={handleAddService}
+                        aria-label="Adicionar serviço"
+                      >
+                        {addItem.isPending ? "..." : <Plus className="size-4" />}
+                      </Button>
                     </div>
 
                     {addError && (

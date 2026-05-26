@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/shared/password-input";
 
 import { register } from "../actions/register";
 import { rethrowNextNavigationError } from "../lib/rethrow-next-navigation-error";
@@ -112,9 +113,8 @@ export function RegisterForm() {
           <label htmlFor="password" className="text-sm font-medium text-foreground">
             Senha
           </label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             placeholder="Senha forte"
             aria-invalid={Boolean(form.formState.errors.password)}
@@ -129,9 +129,8 @@ export function RegisterForm() {
           <label htmlFor="confirm_password" className="text-sm font-medium text-foreground">
             Confirmar senha
           </label>
-          <Input
+          <PasswordInput
             id="confirm_password"
-            type="password"
             autoComplete="new-password"
             placeholder="Repita a senha"
             aria-invalid={Boolean(form.formState.errors.confirm_password)}

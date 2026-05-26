@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: {
@@ -32,8 +33,17 @@ export default function MobileLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-[var(--lumy-cream,#FAF7F5)] mx-auto w-full max-w-[480px]">
-      {children}
-    </div>
+    <>
+      <Script
+        id="sw-register"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: `if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js', { scope: '/mobile' }); }`,
+        }}
+      />
+      <div className="min-h-dvh bg-[var(--lumy-cream,#FAF7F5)] mx-auto w-full max-w-[480px] md:max-w-none">
+        {children}
+      </div>
+    </>
   );
 }

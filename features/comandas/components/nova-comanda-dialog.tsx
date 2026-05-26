@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import type { ServiceItem } from "@/features/services/types";
 import { Plus, Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,10 @@ export function NovaComandaDialog() {
   const searchRef = useRef<HTMLDivElement>(null);
 
   // --- serviço / profissional (opcionais) ---
-  const [servicePublicId, setServicePublicId] = useState("");
+  const [selectedServiceItem, setSelectedServiceItem] = useState<ServiceItem | null>(null);
+  const [serviceQuery, setServiceQuery] = useState("");
+  const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false);
+  const serviceRef = useRef<HTMLDivElement>(null);
   const [employeePublicId, setEmployeePublicId] = useState("");
 
   const [rootError, setRootError] = useState("");
@@ -52,11 +56,14 @@ export function NovaComandaDialog() {
   const servicesQuery = useServices({ page: 1, limit: 100 });
   const employeesQuery = useEmployeeOptions();
 
-  // Fecha dropdown ao clicar fora
+  // Fecha dropdowns ao clicar fora
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setShowDropdown(false);
+      }
+      if (serviceRef.current && !serviceRef.current.contains(e.target as Node)) {
+        setServiceDropdownOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -67,7 +74,9 @@ export function NovaComandaDialog() {
     setCustomerSearch("");
     setSelectedCustomer(null);
     setShowDropdown(false);
-    setServicePublicId("");
+    setSelectedServiceItem(null);
+    setServiceQuery("");
+    setServiceDropdownOpen(false);
     setEmployeePublicId("");
     setRootError("");
   }
@@ -96,18 +105,8 @@ export function NovaComandaDialog() {
     }
     setRootError("");
 
-    const serviceIds = servicePublicId ? [Number(servicePublicId)] : [];
+    const serviceIds = selectedServiceItem ? [selectedServiceItem.id] : [];
     const empId = employeePublicId ? Number(employeePublicId) : undefined;
-
-    // Serviço exige profissional (e vice-versa)
-    if (serviceIds.length > 0 && !empId) {
-      setRootError("Selecione um profissional para o serviço informado.");
-      return;
-    }
-    if (empId && serviceIds.length === 0) {
-      setRootError("Selecione um serviço para o profissional informado.");
-      return;
-    }
 
     createComanda.mutate(
       {
@@ -217,26 +216,56 @@ export function NovaComandaDialog() {
 
           {/* Serviço (opcional) */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="nova-cmd-service">
+            <Label>
               Serviço{" "}
               <span className="text-xs font-normal text-muted-foreground">(opcional)</span>
             </Label>
-            <select
-              id="nova-cmd-service"
-              value={servicePublicId}
-              onChange={(e) => setServicePublicId(e.target.value)}
-              className="h-11 rounded-xl border border-border/80 bg-card px-4 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
-              disabled={servicesQuery.isLoading || createComanda.isPending}
-            >
-              <option value="">Selecione um serviço...</option>
-              {(servicesQuery.data?.services ?? [])
-                .filter((s) => s.active)
-                .map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-            </select>
+            <div ref={serviceRef} className="relative">
+              <input
+                type="text"
+                value={serviceQuery}
+                onChange={(e) => {
+                  setServiceQuery(e.target.value);
+                  setSelectedServiceItem(null);
+                  setServiceDropdownOpen(true);
+                }}
+                onFocus={() => setServiceDropdownOpen(true)}
+                placeholder={servicesQuery.isLoading ? "Carregando..." : "Digite o nome do serviço"}
+                disabled={servicesQuery.isLoading || createComanda.isPending}
+                autoComplete="off"
+                className="h-11 w-full rounded-xl border border-border/80 bg-card px-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60"
+              />
+              {serviceDropdownOpen && !servicesQuery.isLoading && (
+                (() => {
+                  const filtered = (servicesQuery.data?.services ?? [])
+                    .filter((s) => s.active && (serviceQuery.trim() === "" || s.name.toLowerCase().includes(serviceQuery.toLowerCase())));
+                  return filtered.length > 0 ? (
+                    <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-md">
+                      {filtered.map((s) => (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setSelectedServiceItem(s);
+                              setServiceQuery(s.name);
+                              setServiceDropdownOpen(false);
+                            }}
+                            className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted/60"
+                          >
+                            <span>{s.name}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : serviceQuery.trim() !== "" ? (
+                    <div className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground shadow-md">
+                      Nenhum serviço encontrado.
+                    </div>
+                  ) : null;
+                })()
+              )}
+            </div>
           </div>
 
           {/* Profissional (opcional) */}

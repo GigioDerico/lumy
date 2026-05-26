@@ -31,7 +31,7 @@ export default async function MobilePerfilPage() {
             {getInitials(employee?.name)}
           </span>
           <div className="text-center">
-            <p className="font-semibold text-[#1F2937]">{employee?.name ?? "Funcionária"}</p>
+            <p className="font-semibold text-[#1F2937]">{employee?.name ?? "Colaboradora"}</p>
             <p className="text-sm text-[#667085]">{session.email}</p>
           </div>
         </section>

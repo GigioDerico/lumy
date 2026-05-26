@@ -314,7 +314,7 @@ export function AppointmentDetailsContent({
 
           <div className="space-y-1.5">
             <label htmlFor={`appointment-employee-${appointment.id}`} className="text-sm font-medium">
-              Funcionário
+              Colaborador
             </label>
             <select
               id={`appointment-employee-${appointment.id}`}
@@ -369,7 +369,7 @@ export function AppointmentDetailsContent({
 
           {(servicesQuery.isError || employeesQuery.isError) && (
             <p className="text-xs text-destructive">
-              Não foi possível carregar opções de serviço/funcionário.
+              Não foi possível carregar opções de serviço/colaborador.
             </p>
           )}
         </div>

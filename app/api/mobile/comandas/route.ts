@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 import { getRequiredMobileEmployeeSession } from "@/features/mobile/server/session";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -18,14 +18,30 @@ type TicketRow = {
   }>;
 };
 
-export async function GET() {
+function getBrTodayRange() {
+  const now = new Date();
+  const brNow = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+  const dateStr = brNow.toISOString().slice(0, 10);
+  const start = `${dateStr}T00:00:00-03:00`;
+  const end = `${dateStr}T23:59:59-03:00`;
+  return { start, end };
+}
+
+export async function GET(request: NextRequest) {
   const auth = await getRequiredMobileEmployeeSession();
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
+  const { searchParams } = request.nextUrl;
+  const defaultRange = getBrTodayRange();
+  const startDate = searchParams.get("startDate") || defaultRange.start;
+  const endDate = searchParams.get("endDate") || defaultRange.end;
+  const statusParam = searchParams.get("status") || "em_aberto,em_atendimento";
+  const statuses = statusParam.split(",").map((s) => s.trim()).filter(Boolean);
+
   const admin = createServiceRoleClient();
-  const { data: rows, error } = await admin
+  let builder = admin
     .from("cashier_tickets")
     .select(`
       id, public_id, status, open_time, total_amount,
@@ -37,10 +53,16 @@ export async function GET() {
       )
     `)
     .eq("salon_id", auth.session.salonId)
-    .neq("status", "cancelada")
     .is("deleted_at", null)
-    .order("open_time", { ascending: false })
-    .returns<TicketRow[]>();
+    .gte("open_time", startDate)
+    .lte("open_time", endDate)
+    .order("open_time", { ascending: false });
+
+  if (statuses.length > 0) {
+    builder = builder.in("status", statuses);
+  }
+
+  const { data: rows, error } = await builder.returns<TicketRow[]>();
 
   if (error) {
     console.error("[api/mobile/comandas]", error);

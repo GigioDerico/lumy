@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { Smartphone } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/shared/password-input";
 
 import { signIn } from "../actions/sign-in";
 import { rethrowNextNavigationError } from "../lib/rethrow-next-navigation-error";
@@ -70,9 +72,8 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         <label htmlFor="password" className="text-sm font-medium text-foreground">
           Senha
         </label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           placeholder="Sua senha"
           aria-invalid={Boolean(form.formState.errors.password)}
@@ -107,6 +108,13 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         Ainda não tem conta?{" "}
         <Link href="/register" className="font-semibold text-primary hover:underline">
           Criar conta
+        </Link>
+      </p>
+
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/mobile/comandas" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
+          <Smartphone className="size-3.5" />
+          Acessar app Comanda
         </Link>
       </p>
     </form>

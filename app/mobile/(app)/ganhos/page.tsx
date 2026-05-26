@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { MobileHeader } from "@/components/mobile/mobile-header";
 import {
   buildEarningsSummary,
   getMobilePeriodRange,
   parseMobileGanhosQuery,
+  type ServicoRealizado,
 } from "@/features/mobile/server/earnings";
 import { getRequiredMobileEmployeeSession } from "@/features/mobile/server/session";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -13,6 +15,7 @@ import { GanhosBarChart } from "./_components/ganhos-bar-chart";
 import { GanhosDetail } from "./_components/ganhos-detail";
 import { PeriodFilter } from "./_components/period-filter";
 import { RequestValeDialog } from "./_components/request-vale-dialog";
+import { ServicosRealizados } from "./_components/servicos-realizados";
 
 type SearchParams = {
   period?: string;
@@ -24,7 +27,14 @@ type CommissionRow = {
   amount: number;
   created_at: string;
   cashier_ticket_items: {
+    price: number;
     services: { name: string | null } | null;
+    executor: { name: string | null } | null;
+    cashier_tickets: {
+      public_id: number;
+      customers: { name: string | null } | null;
+      open_time: string;
+    } | null;
   } | null;
 };
 
@@ -33,7 +43,7 @@ type ForecastRow = {
   services: {
     name: string | null;
     price: number;
-    commission_rate: number | string | null;
+    commission_plus: number | string | null;
   } | null;
 };
 
@@ -67,7 +77,7 @@ export default async function MobileGanhosPage({
         <MobileHeader title="Meus Ganhos" />
         <div className="px-4 pb-4">
           <div className="rounded-2xl border border-[#E7E1DC] bg-white p-6 text-center">
-            <p className="text-sm text-[#1F2937]">Funcionária não vinculada ao usuário.</p>
+            <p className="text-sm text-[#1F2937]">Colaboradora não vinculada ao usuário.</p>
           </div>
         </div>
       </div>
@@ -92,7 +102,14 @@ export default async function MobileGanhosPage({
         amount,
         created_at,
         cashier_ticket_items!cashier_ticket_item_id (
-          services!service_id ( name )
+          price,
+          services!service_id ( name ),
+          executor:employees!cashier_ticket_items_executor_employee_id_fkey ( name ),
+          cashier_tickets!cashier_ticket_id (
+            public_id,
+            open_time,
+            customers!customer_id ( name )
+          )
         )
       `
       )
@@ -108,7 +125,7 @@ export default async function MobileGanhosPage({
       .select(
         `
         start_time,
-        services!service_id ( name, price, commission_rate )
+        services!service_id ( name, price, commission_plus )
       `
       )
       .eq("salon_id", auth.session.salonId)
@@ -138,7 +155,7 @@ export default async function MobileGanhosPage({
     forecastItems: (forecastResult.data ?? []).map((row) => {
       const service = row.services;
       const price = Number(service?.price ?? 0);
-      const commissionRate = Number(service?.commission_rate ?? 0);
+      const commissionRate = Number(service?.commission_plus ?? 0);
 
       return {
         estimatedAmount: Math.round((price * commissionRate) / 100),
@@ -148,12 +165,33 @@ export default async function MobileGanhosPage({
     }),
   });
 
+  const servicosRealizados: ServicoRealizado[] = (commissionsResult.data ?? []).map((row) => {
+    const item = row.cashier_ticket_items;
+    const ticket = item?.cashier_tickets;
+    const createdAt = new Date(row.created_at);
+    const dateStr = createdAt.toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
+    const timeStr = createdAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+
+    return {
+      serviceName: item?.services?.name ?? "Serviço",
+      price: Number(item?.price ?? 0),
+      commission: Number(row.amount),
+      professionalName: item?.executor?.name ?? null,
+      clientName: ticket?.customers?.name ?? null,
+      cmdNumber: ticket ? `CMD-${String(ticket.public_id).padStart(4, "0")}` : "—",
+      date: dateStr,
+      time: timeStr,
+    };
+  });
+
   return (
     <div>
       <MobileHeader title="Meus Ganhos" />
 
       <div className="space-y-4 px-4 pb-4">
-        <PeriodFilter period={query.period} start={query.start} end={query.end} />
+        <Suspense fallback={null}>
+          <PeriodFilter period={query.period} start={query.start} end={query.end} />
+        </Suspense>
 
         <section className="space-y-4 rounded-2xl border border-[#E7E1DC] bg-white p-5">
           <div className="text-center">
@@ -204,6 +242,8 @@ export default async function MobileGanhosPage({
           <p className="mb-3 text-sm font-semibold text-[#1F2937]">Evolução</p>
           <GanhosBarChart byDay={summary.byDay} period={query.period} />
         </section>
+
+        <ServicosRealizados servicos={servicosRealizados} />
 
         <GanhosDetail byDay={summary.byDay} />
       </div>

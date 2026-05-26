@@ -3,7 +3,7 @@
   "short_name": "Lumy",
   "description": "App profissional Lumy — comandas, agenda e ganhos no seu celular.",
   "start_url": "/mobile",
-  "scope": "/mobile/",
+  "scope": "/mobile",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FAF7F5",

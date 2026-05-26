@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/features/customers";
 
 import { EmployeeDetailsContent } from "./employee-details-content";
+import { NewEmployeeDialog } from "./new-employee-dialog";
 import { useEmployees } from "../hooks/use-employees";
 import type { Employee } from "../types";
 
@@ -128,7 +129,7 @@ function EmployeeRow({ employee, canEdit }: { employee: Employee; canEdit: boole
 
         <DialogContent className="max-w-full sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Detalhes do funcionário</DialogTitle>
+            <DialogTitle>Detalhes do colaborador</DialogTitle>
             <DialogDescription>
               Consulte os dados e, se permitido, edite no mesmo popup.
             </DialogDescription>
@@ -177,10 +178,10 @@ export function EmployeesList() {
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
       <div className="flex flex-col gap-3 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6 md:py-5">
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold">Funcionários</h2>
+          <h2 className="text-lg font-semibold">Colaboradores</h2>
           {data && (
             <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {data.total} {data.total === 1 ? "funcionário" : "funcionários"}
+              {data.total} {data.total === 1 ? "colaborador" : "colaboradores"}
             </span>
           )}
         </div>
@@ -195,6 +196,7 @@ export function EmployeesList() {
               onChange={(event) => handleSearchChange(event.target.value)}
             />
           </div>
+          <NewEmployeeDialog />
         </div>
       </div>
 
@@ -208,7 +210,7 @@ export function EmployeesList() {
         </ul>
       ) : isError ? (
         <div className="px-4 py-8 text-center md:px-6">
-          <p className="text-sm text-destructive">Erro ao carregar funcionários.</p>
+          <p className="text-sm text-destructive">Erro ao carregar colaboradores.</p>
           <button
             type="button"
             onClick={() => void refetch()}
@@ -223,7 +225,7 @@ export function EmployeesList() {
             <Users className="size-5" />
           </span>
           <p className="text-sm">
-            {search ? "Nenhum funcionário encontrado" : "Nenhum funcionário cadastrado"}
+            {search ? "Nenhum colaborador encontrado" : "Nenhum colaborador cadastrado"}
           </p>
         </div>
       ) : (

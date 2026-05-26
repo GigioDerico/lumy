@@ -26,10 +26,11 @@ const UpdateEmployeeSchema = z
       .regex(/^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/, "telefone inválido")
       .optional(),
     commission_rate: z.coerce.number().min(0).max(100).optional(),
+    user_id: z.coerce.number().int().min(1).optional(),
   })
   .refine(
     (payload) =>
-      payload.commission_rate !== undefined || payload.name !== undefined || payload.email !== undefined || payload.phone !== undefined,
+      payload.commission_rate !== undefined || payload.name !== undefined || payload.email !== undefined || payload.phone !== undefined || payload.user_id !== undefined,
     {
       message: "informe ao menos um campo para atualizar",
     }
@@ -43,6 +44,10 @@ type ProfileRow = {
 
 type ExistingEmployeeRow = {
   id: string;
+};
+
+type ProfileLookupRow = {
+  user_id: string;
 };
 
 type UpdatedEmployeeRow = {
@@ -209,6 +214,42 @@ export async function PUT(
     }
   }
 
+  let resolvedUserId: string | null | undefined = undefined;
+  if (payload.user_id !== undefined) {
+    const { data: linkedProfile, error: linkedProfileError } = await adminClient
+      .from("profiles")
+      .select("user_id")
+      .eq("public_id", payload.user_id)
+      .eq("salon_id", profile.salon_id)
+      .maybeSingle<ProfileLookupRow>();
+
+    if (linkedProfileError) {
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
+
+    if (!linkedProfile) {
+      return NextResponse.json({ error: "user_not_found" }, { status: 422 });
+    }
+
+    const { data: existingByUser, error: duplicateUserError } = await adminClient
+      .from("employees")
+      .select("id")
+      .eq("user_id", linkedProfile.user_id)
+      .neq("public_id", employeeId)
+      .is("deleted_at", null)
+      .maybeSingle<ExistingEmployeeRow>();
+
+    if (duplicateUserError) {
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
+
+    if (existingByUser) {
+      return NextResponse.json({ error: "duplicate_user" }, { status: 409 });
+    }
+
+    resolvedUserId = linkedProfile.user_id;
+  }
+
   try {
     const updateData: Record<string, unknown> = {};
     if (payload.name !== undefined) {
@@ -222,6 +263,9 @@ export async function PUT(
     }
     if (payload.commission_rate !== undefined) {
       updateData.commission_rate = payload.commission_rate;
+    }
+    if (resolvedUserId !== undefined) {
+      updateData.user_id = resolvedUserId;
     }
 
     const { data: updatedEmployee, error: updateError } = await adminClient

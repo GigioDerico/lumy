@@ -114,7 +114,7 @@ export function normalizeImportRow(
         description: normalizeText(payload.descricao),
         price: price!,
         duration_minutes: duration,
-        commission_rate: commission!,
+        commission_plus: commission!,
         category_name: normalizeText(payload.categoria_nome),
         active: normalizeBoolean(payload.ativo, true),
       },

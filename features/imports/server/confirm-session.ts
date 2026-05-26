@@ -133,7 +133,7 @@ export async function confirmImportSession(input: {
         const category = payload.category_name ? maps.categoriesByName.get(normalizeNameKey(payload.category_name)) : null;
         const action = duplicateAction(session.duplicate_strategy, Boolean(existing));
         if (action === "ignore") { ignoredCount += 1; continue; }
-        const servicePayload = { salon_id: input.salonId, name: payload.name, description: payload.description, price: toCents(payload.price), duration_minutes: payload.duration_minutes, commission_rate: payload.commission_rate, category_id: category?.id ?? null, active: payload.active };
+        const servicePayload = { salon_id: input.salonId, name: payload.name, description: payload.description, price: toCents(payload.price), duration_minutes: payload.duration_minutes, commission_plus: payload.commission_plus, category_id: category?.id ?? null, active: payload.active };
         if (action === "update" && existing) {
           const { error } = await input.adminClient.from("services").update(servicePayload).eq("id", existing.id).eq("salon_id", input.salonId);
           if (error) throw error;

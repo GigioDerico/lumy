@@ -5,7 +5,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 import type { StaffServiceItem, StaffServicesTodayResponse } from "@/features/commands/types";
 
 const ParamsSchema = z.object({
-  id: z.coerce.number().int().min(1, "id de funcionário inválido"),
+  id: z.coerce.number().int().min(1, "id de colaborador inválido"),
 });
 
 type RawItem = {
@@ -40,7 +40,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const parsed = ParamsSchema.safeParse({ id: (await params).id });
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "validation_error", details: "id de funcionário inválido" },
+      { error: "validation_error", details: "id de colaborador inválido" },
       { status: 400 }
     );
   }

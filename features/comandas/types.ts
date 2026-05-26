@@ -34,7 +34,7 @@ export interface ComandasBoard {
   };
 }
 
-export type PeriodLabel = "hoje" | "semana" | "semana_anterior" | "custom";
+export type PeriodLabel = "hoje" | "semana" | "semana_anterior" | "mes" | "mes_anterior" | "custom";
 
 export interface ComandasPeriod {
   start: Date;

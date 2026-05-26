@@ -301,7 +301,7 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
                       className="h-11 justify-start gap-2"
                     >
                       <Pencil className="size-4" />
-                      Editar dados do funcionário
+                      Editar dados do colaborador
                     </Button>
                   }
                 />
