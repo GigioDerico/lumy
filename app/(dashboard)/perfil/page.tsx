@@ -1,0 +1,68 @@
+import { redirect } from "next/navigation";
+
+import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+
+import { PerfilPage } from "./_components/perfil-page";
+
+export default async function PerfilRoute() {
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const admin = createServiceRoleClient();
+
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("name, role, salon_id, avatar_url")
+    .eq("user_id", user.id)
+    .maybeSingle<{
+      name: string;
+      role: "admin" | "professional" | "receptionist";
+      salon_id: string;
+      avatar_url: string | null;
+    }>();
+
+  if (!profile) {
+    redirect("/login");
+  }
+
+  let salon: { name: string; createdAt: string } | null = null;
+
+  if (profile.role === "admin") {
+    const { data: salonData } = await admin
+      .from("salons")
+      .select("name, created_at")
+      .eq("id", profile.salon_id)
+      .maybeSingle<{ name: string; created_at: string }>();
+
+    if (salonData) {
+      salon = { name: salonData.name, createdAt: salonData.created_at };
+    }
+  } else {
+    const { data: salonData } = await admin
+      .from("salons")
+      .select("created_at")
+      .eq("id", profile.salon_id)
+      .maybeSingle<{ created_at: string }>();
+
+    if (salonData) {
+      salon = { name: "", createdAt: salonData.created_at };
+    }
+  }
+
+  return (
+    <PerfilPage
+      userId={user.id}
+      name={profile.name}
+      email={user.email ?? ""}
+      avatarUrl={profile.avatar_url}
+      role={profile.role}
+      salon={salon}
+    />
+  );
+}
