@@ -14,7 +14,7 @@ interface ComissoesTableProps {
 }
 
 export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId, onToggleAll, readOnly }: ComissoesTableProps) {
-  const allSelected = commissions.length > 0 && commissions.every((c) => selectedIds.has(c.commissionId));
+  const allSelected = commissions.length > 0 && commissions.every((c) => selectedIds.has(c.commission_id));
 
   if (isLoading) {
     return (
@@ -45,25 +45,25 @@ export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId
           {/* Mobile cards */}
           <div className="space-y-3 p-5 md:hidden">
             {commissions.map((c) => (
-              <article key={c.commissionId} className="rounded-2xl border border-border/60 bg-background/40 p-4">
+              <article key={c.commission_id} className="rounded-2xl border border-border/60 bg-background/40 p-4">
                 <div className="flex items-start gap-3">
                   {!readOnly && (
                     <label className="flex items-center gap-2 mt-0.5">
                       <input
                         type="checkbox"
                         className="size-4 accent-primary"
-                        checked={selectedIds.has(c.commissionId)}
-                        onChange={() => onToggleId(c.commissionId)}
+                        checked={selectedIds.has(c.commission_id)}
+                        onChange={() => onToggleId(c.commission_id)}
                         aria-label="Selecionar comissao"
                       />
                     </label>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-foreground">{c.serviceName}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">Cliente: {c.customerName || "N/A"}</p>
+                    <p className="text-sm font-semibold text-foreground">{c.service_name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Cliente: {c.customer_name || "N/A"}</p>
                     <div className="mt-2 flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">{c.date}</span>
-                      <span className="font-semibold">{formatCurrency(c.commissionCents)}</span>
+                      <span className="font-semibold">{formatCurrency(c.commission_cents)}</span>
                     </div>
                   </div>
                 </div>
@@ -93,23 +93,23 @@ export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId
             </div>
             <ul className="divide-y divide-border/60">
               {commissions.map((c) => (
-                <li key={c.commissionId} className={`grid ${readOnly ? "grid-cols-[1fr_1.5fr_1fr_1fr_1fr]" : "grid-cols-[2.5rem_1fr_1.5fr_1fr_1fr_1fr]"} items-center gap-4 px-6 py-4`}>
+                <li key={c.commission_id} className={`grid ${readOnly ? "grid-cols-[1fr_1.5fr_1fr_1fr_1fr]" : "grid-cols-[2.5rem_1fr_1.5fr_1fr_1fr_1fr]"} items-center gap-4 px-6 py-4`}>
                   {!readOnly && (
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         className="size-4 accent-primary"
-                        checked={selectedIds.has(c.commissionId)}
-                        onChange={() => onToggleId(c.commissionId)}
+                        checked={selectedIds.has(c.commission_id)}
+                        onChange={() => onToggleId(c.commission_id)}
                         aria-label="Selecionar comissao"
                       />
                     </label>
                   )}
-                  <span className="text-sm text-foreground">{c.serviceName}</span>
-                  <span className="text-sm text-muted-foreground">{c.customerName || "N/A"}</span>
+                  <span className="text-sm text-foreground">{c.service_name}</span>
+                  <span className="text-sm text-muted-foreground">{c.customer_name || "N/A"}</span>
                   <span className="text-sm text-muted-foreground">{c.date}</span>
-                  <span className="text-right text-sm font-semibold">{formatCurrency(c.commissionCents)}</span>
-                  <span className="text-right text-sm text-muted-foreground">{c.ticketPublicId}</span>
+                  <span className="text-right text-sm font-semibold">{formatCurrency(c.commission_cents)}</span>
+                  <span className="text-right text-sm text-muted-foreground">{c.ticket_public_id}</span>
                 </li>
               ))}
             </ul>

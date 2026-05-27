@@ -48,7 +48,7 @@ export function MetricsGrid() {
           icon: Scissors,
         },
         {
-          title: "Receita total",
+          title: "Receita do mês",
           value: formatCurrency(data.total_revenue ?? 0),
           icon: Receipt,
         },
@@ -58,7 +58,7 @@ export function MetricsGrid() {
           icon: Calendar,
         },
         {
-          title: "Receita este mês",
+          title: "Receita da semana",
           value: formatCurrency(data.revenue_this_month ?? 0),
           icon: Users,
         },

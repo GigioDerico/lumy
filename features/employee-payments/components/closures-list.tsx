@@ -39,29 +39,29 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
         <>
           <div className="space-y-3 p-5 md:hidden">
             {closures.map((c) => (
-              <article key={c.publicId} className="rounded-2xl border border-border/60 bg-background/40 p-4">
+              <article key={c.public_id} className="rounded-2xl border border-border/60 bg-background/40 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold">#{c.publicId}</span>
+                  <span className="text-sm font-semibold">#{c.public_id}</span>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                     c.status === "paid" ? "bg-emerald-500/10 text-emerald-700" : "bg-amber-500/10 text-amber-700"
                   }`}>
                     {c.status === "paid" ? "Pago" : "Pendente"}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{c.periodFrom} a {c.periodTo}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{c.period_from} a {c.period_to}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-xs text-muted-foreground">Comissao</p>
-                    <p className="font-semibold">{formatCurrency(c.totalCommissionCents)}</p>
+                    <p className="font-semibold">{formatCurrency(c.total_commission_cents)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Vales</p>
-                    <p className="font-semibold">{formatCurrency(c.totalValesCents)}</p>
+                    <p className="font-semibold">{formatCurrency(c.total_vales_cents)}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-dashed border-border pt-3">
                   <span className="text-sm text-muted-foreground">Liquido</span>
-                  <span className="font-semibold">{formatCurrency(c.netAmountCents)}</span>
+                  <span className="font-semibold">{formatCurrency(c.net_amount_cents)}</span>
                 </div>
                 {c.status === "pending" && onPay && (
                   <Button type="button" className="mt-3 min-h-[44px] w-full rounded-full" onClick={() => onPay(c)}>
@@ -83,11 +83,11 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
             </div>
             <ul className="divide-y divide-border/60">
               {closures.map((c) => (
-                <li key={c.publicId} className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_0.8fr] items-center gap-4 px-6 py-4">
-                  <span className="text-sm text-muted-foreground">{c.periodFrom} a {c.periodTo}</span>
-                  <span className="text-sm">{formatCurrency(c.totalCommissionCents)}</span>
-                  <span className="text-sm">{formatCurrency(c.totalValesCents)}</span>
-                  <span className="text-sm font-semibold">{formatCurrency(c.netAmountCents)}</span>
+                <li key={c.public_id} className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_0.8fr] items-center gap-4 px-6 py-4">
+                  <span className="text-sm text-muted-foreground">{c.period_from} a {c.period_to}</span>
+                  <span className="text-sm">{formatCurrency(c.total_commission_cents)}</span>
+                  <span className="text-sm">{formatCurrency(c.total_vales_cents)}</span>
+                  <span className="text-sm font-semibold">{formatCurrency(c.net_amount_cents)}</span>
                   <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${
                     c.status === "paid" ? "bg-emerald-500/10 text-emerald-700" : "bg-amber-500/10 text-amber-700"
                   }`}>

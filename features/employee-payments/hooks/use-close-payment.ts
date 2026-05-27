@@ -6,8 +6,8 @@ import type { ClosePaymentPayload } from "../types";
 
 interface ClosePaymentResponse {
   status: string;
-  closurePublicId?: number;
-  netAmountCents?: number;
+  closure_public_id?: number;
+  net_amount_cents?: number;
 }
 
 async function closePayment(payload: ClosePaymentPayload): Promise<ClosePaymentResponse> {

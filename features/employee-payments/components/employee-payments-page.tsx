@@ -73,15 +73,15 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
   const commissions = useMemo(() => commissionsQuery.data?.commissions ?? [], [commissionsQuery.data]);
   const closures = closuresQuery.data?.closures ?? [];
 
-  const selectedCommissions = commissions.filter((c) => selectedCommissionIds.has(c.commissionId));
-  const totalSelectedCents = selectedCommissions.reduce((sum, c) => sum + c.commissionCents, 0);
+  const selectedCommissions = commissions.filter((c) => selectedCommissionIds.has(c.commission_id));
+  const totalSelectedCents = selectedCommissions.reduce((sum, c) => sum + c.commission_cents, 0);
 
   const valesEmAberto = useMemo(() => {
     return (valesQuery.data?.vales ?? []).reduce((sum, v) => sum + v.amount, 0);
   }, [valesQuery.data]);
 
   const comissaoPeriodo = useMemo(() => {
-    return commissions.reduce((sum, c) => sum + c.commissionCents, 0);
+    return commissions.reduce((sum, c) => sum + c.commission_cents, 0);
   }, [commissions]);
 
   const totalEmAberto = comissaoPeriodo - valesEmAberto;
@@ -99,7 +99,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
 
   function toggleAllCommissions(checked?: boolean) {
     if (checked) {
-      setSelectedCommissionIds(new Set(commissions.map((c) => c.commissionId)));
+      setSelectedCommissionIds(new Set(commissions.map((c) => c.commission_id)));
     } else {
       setSelectedCommissionIds(new Set());
     }
@@ -108,7 +108,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
   function handleClosePayment(payload: { employeePublicId: number; from: string; to: string; commissionIds: string[]; valeIds: string[] }) {
     closePayment.mutate(payload, {
       onSuccess: (data) => {
-        toast.success(`Fechamento #${data.closurePublicId} criado. Valor liquido: ${formatCurrency(data.netAmountCents ?? 0)}`);
+        toast.success(`Fechamento #${data.closure_public_id} criado. Valor liquido: ${formatCurrency(data.net_amount_cents ?? 0)}`);
         setCloseModalOpen(false);
         setSelectedCommissionIds(new Set());
       },
@@ -121,7 +121,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
   function handlePayClosure(payload: { closurePublicId: number }) {
     payClosure.mutate(payload, {
       onSuccess: (data) => {
-        toast.success(`Pagamento efetuado. Despesa #${data.expensePublicId} criada.`);
+        toast.success(`Pagamento efetuado. Despesa #${data.expense_public_id} criada.`);
         setPayModalOpen(false);
         setSelectedClosure(null);
       },
@@ -249,11 +249,11 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
         <FazerPagamentoModal
           open={payModalOpen}
           onOpenChange={setPayModalOpen}
-          closurePublicId={selectedClosure.publicId}
+          closurePublicId={selectedClosure.public_id}
           employeeName={selectedEmployee?.name ?? ""}
-          netAmountCents={selectedClosure.netAmountCents}
-          periodFrom={selectedClosure.periodFrom}
-          periodTo={selectedClosure.periodTo}
+          netAmountCents={selectedClosure.net_amount_cents}
+          periodFrom={selectedClosure.period_from}
+          periodTo={selectedClosure.period_to}
           isLoading={payClosure.isPending}
           onPay={handlePayClosure}
         />

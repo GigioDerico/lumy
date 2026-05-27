@@ -1,24 +1,24 @@
 export type ClosureStatus = "pending" | "paid";
 
 export interface UnpaidCommission {
-  commissionId: string;
-  ticketPublicId: number;
-  serviceName: string;
-  customerName: string | null;
-  commissionCents: number;
+  commission_id: string;
+  ticket_public_id: number;
+  service_name: string;
+  customer_name: string | null;
+  commission_cents: number;
   date: string;
 }
 
 export interface EmployeeClosure {
-  publicId: number;
-  periodFrom: string;
-  periodTo: string;
-  totalCommissionCents: number;
-  totalValesCents: number;
-  netAmountCents: number;
+  public_id: number;
+  period_from: string;
+  period_to: string;
+  total_commission_cents: number;
+  total_vales_cents: number;
+  net_amount_cents: number;
   status: ClosureStatus;
-  createdAt: string;
-  expenseId: string | null;
+  created_at: string;
+  expense_id: string | null;
 }
 
 export interface EmployeePaymentKpis {
