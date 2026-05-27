@@ -53,6 +53,10 @@ export async function createSalonWithAdmin(
     return { success: false, error: "Erro ao criar usuário. Tente novamente." };
   }
 
+  if (!authData.user) {
+    return { success: false, error: "Erro ao criar usuário. Tente novamente." };
+  }
+
   const userId = authData.user.id;
   const supabase = await createServerClient();
 
@@ -75,6 +79,8 @@ export async function createSalonWithAdmin(
 
   if (profileError) {
     await serviceClient.auth.admin.deleteUser(userId);
+    // Note: Using session client for rollback. This works because the user has RLS access
+    // to their own newly-created salon. In production, consider service role for guaranteed cleanup.
     await supabase.from("salons").delete().eq("id", salon.id);
     return { success: false, error: "Erro ao criar perfil. Tente novamente." };
   }
@@ -98,13 +104,16 @@ export async function createSalonWithAdmin(
     );
 
     if (modulesToDisable.length > 0) {
-      await supabase.from("salon_modules").insert(
+      const { error: seedError } = await supabase.from("salon_modules").insert(
         modulesToDisable.map((m) => ({
           salon_id: salon.id,
           module_key: m.key,
           enabled: false,
         })),
       );
+      if (seedError) {
+        return { success: false, error: "Empresa criada mas módulos não configurados. Contate o suporte." };
+      }
     }
   }
 

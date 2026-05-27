@@ -11,10 +11,10 @@ export type UpdateSalonPlanError = "VALIDATION_ERROR" | "UNAUTHORIZED" | "DB_ERR
 export async function updateSalonPlan(
   input: UpdateSalonPlanInput,
 ): Promise<AdminActionResult<UpdateSalonPlanError>> {
+  if (!(await isPlatformAdmin())) return { success: false, error: "UNAUTHORIZED" };
+
   const parsed = UpdateSalonPlanSchema.safeParse(input);
   if (!parsed.success) return { success: false, error: "VALIDATION_ERROR" };
-
-  if (!(await isPlatformAdmin())) return { success: false, error: "UNAUTHORIZED" };
 
   const supabase = await createServerClient();
   const { error } = await supabase
