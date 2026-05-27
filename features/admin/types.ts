@@ -5,6 +5,7 @@ export type AdminSalonRow = {
   user_count: number;
   modules_enabled: number;
   modules_total: number;
+  plan_name: string | null;
 };
 
 export type AdminModuleRow = {
@@ -19,6 +20,14 @@ export type AdminSalonModuleRow = {
   module_key: string;
   enabled: boolean;
   updated_at: string;
+};
+
+export type AdminPlanRow = {
+  id: string;
+  name: string;
+  sort_order: number;
+  module_keys: string[];
+  salon_count: number;
 };
 
 export type AdminActionResult<E extends string = string> =
