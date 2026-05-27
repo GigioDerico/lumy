@@ -19,7 +19,6 @@ import {
   Search,
   Settings,
   ShoppingBag,
-  Sparkles,
   Tag,
   TrendingDown,
   User,
@@ -30,6 +29,7 @@ import {
 
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { ModuleGuard } from "@/features/modules/components/module-guard";
+import { LumyLogo } from "@/components/lumy/logo";
 import { cn } from "@/lib/utils";
 
 type DashboardShellProps = {
@@ -100,12 +100,7 @@ export function DashboardShell({
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-border px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Sparkles className="size-4" />
-            </span>
-            <span className="text-xl font-bold tracking-tight">Lumy</span>
-          </div>
+          <LumyLogo />
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}

@@ -6,6 +6,7 @@ import { VendasKpiCards } from "./vendas-kpi-cards";
 import { HistoricoVendasTable } from "./historico-vendas-table";
 import { ExportarButton } from "./exportar-button";
 import { useVendasKpis } from "../hooks/use-vendas-kpis";
+import { useVendas } from "../hooks/use-vendas";
 import { useVendasFuncionarios } from "../hooks/use-vendas-funcionarios";
 import type { VendasFilters } from "../types";
 
@@ -51,6 +52,7 @@ export function VendasPage() {
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerInput, setCustomerInput] = useState("");
   const [employeeId, setEmployeeId] = useState("");
+  const [page, setPage] = useState(1);
 
   const { start, end } = useMemo(
     () => getPeriod(preset, customStart, customEnd),
@@ -62,9 +64,11 @@ export function VendasPage() {
   const emptyKpis = { vendasHoje: 0, ticketMedio: 0, totalVendas: 0, valorTotal: 0, clientesAtendidos: 0 };
 
   const filters: VendasFilters = useMemo(
-    () => ({ start, end, paymentMethod: paymentMethod || undefined, customerSearch: customerSearch || undefined, employeeId: employeeId || undefined }),
-    [start, end, paymentMethod, customerSearch, employeeId]
+    () => ({ start, end, paymentMethod: paymentMethod || undefined, customerSearch: customerSearch || undefined, employeeId: employeeId || undefined, page }),
+    [start, end, paymentMethod, customerSearch, employeeId, page]
   );
+
+  const { data: vendasData, isLoading: vendasLoading } = useVendas(filters);
 
   const hasActiveFilters = paymentMethod || customerSearch || employeeId;
 
@@ -73,11 +77,13 @@ export function VendasPage() {
     setCustomerSearch("");
     setCustomerInput("");
     setEmployeeId("");
+    setPage(1);
   }, []);
 
   function handleCustomerSearch(e: React.FormEvent) {
     e.preventDefault();
     setCustomerSearch(customerInput);
+    setPage(1);
   }
 
   return (
@@ -99,7 +105,7 @@ export function VendasPage() {
             <button
               key={p.value}
               type="button"
-              onClick={() => { setPreset(p.value); setCustomStart(""); setCustomEnd(""); }}
+              onClick={() => { setPreset(p.value); setCustomStart(""); setCustomEnd(""); setPage(1); }}
               className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 preset === p.value && preset !== "custom"
                   ? "bg-primary text-primary-foreground"
@@ -149,7 +155,7 @@ export function VendasPage() {
             <label className="text-xs font-medium text-muted-foreground">Pagamento</label>
             <select
               value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value)}
+              onChange={(e) => { setPaymentMethod(e.target.value); setPage(1); }}
               className="min-h-[40px] rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
             >
               {PAYMENT_OPTIONS.map((o) => (
@@ -186,7 +192,7 @@ export function VendasPage() {
             <label className="text-xs font-medium text-muted-foreground">Funcionário</label>
             <select
               value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
+              onChange={(e) => { setEmployeeId(e.target.value); setPage(1); }}
               className="min-h-[40px] rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
             >
               <option value="">Todos</option>
@@ -213,7 +219,14 @@ export function VendasPage() {
 
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 className="mb-4 text-base font-semibold text-foreground">Histórico de Vendas</h2>
-        <HistoricoVendasTable filters={filters} />
+        <HistoricoVendasTable
+          vendas={vendasData?.vendas ?? []}
+          isLoading={vendasLoading}
+          total={vendasData?.total ?? 0}
+          page={page}
+          pageSize={20}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );

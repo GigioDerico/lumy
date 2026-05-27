@@ -1,8 +1,8 @@
 "use client";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { useVendas } from "../hooks/use-vendas";
-import type { VendasFilters } from "../types";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Venda } from "../types";
 
 function formatCurrency(centavos: number) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 }).format(centavos / 100);
@@ -19,22 +19,28 @@ function PaymentBadge({ method }: { method: string | null }) {
 }
 
 interface HistoricoVendasTableProps {
-  filters: VendasFilters;
+  vendas: Venda[];
+  isLoading: boolean;
+  total: number;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
 }
 
-export function HistoricoVendasTable({ filters }: HistoricoVendasTableProps) {
-  const { data, isLoading } = useVendas(filters);
+export function HistoricoVendasTable({ vendas, isLoading, total, page, pageSize, onPageChange }: HistoricoVendasTableProps) {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   if (isLoading) {
     return <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-14 animate-pulse rounded-lg bg-muted" />)}</div>;
   }
 
-  if (!data?.vendas.length) {
+  if (!vendas.length) {
     return <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma venda encontrada neste período</p>;
   }
 
   return (
-    <>
+    <div className="space-y-4">
+      {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
@@ -48,7 +54,7 @@ export function HistoricoVendasTable({ filters }: HistoricoVendasTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {data.vendas.map((v) => (
+            {vendas.map((v) => (
               <tr key={v.id} className="hover:bg-muted/40">
                 <td className="py-3 pr-4 text-xs text-muted-foreground">{v.vndNumber}</td>
                 <td className="py-3 pr-4 text-muted-foreground">{format(new Date(v.closeTime), "dd MMM yyyy, HH:mm", { locale: ptBR })}</td>
@@ -62,8 +68,9 @@ export function HistoricoVendasTable({ filters }: HistoricoVendasTableProps) {
         </table>
       </div>
 
+      {/* Mobile cards */}
       <div className="space-y-3 md:hidden">
-        {data.vendas.map((v) => (
+        {vendas.map((v) => (
           <div key={v.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -80,6 +87,60 @@ export function HistoricoVendasTable({ filters }: HistoricoVendasTableProps) {
           </div>
         ))}
       </div>
-    </>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between border-t border-border pt-4">
+          <p className="text-xs text-muted-foreground">
+            {((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, total)} de {total} vendas
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onPageChange(page - 1)}
+              disabled={page <= 1}
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-border text-sm transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
+              aria-label="Página anterior"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+              .reduce<(number | "…")[]>((acc, p, idx, arr) => {
+                if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push("…");
+                acc.push(p);
+                return acc;
+              }, [])
+              .map((p, idx) =>
+                p === "…" ? (
+                  <span key={`ellipsis-${idx}`} className="px-1 text-xs text-muted-foreground">…</span>
+                ) : (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => onPageChange(p as number)}
+                    className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border text-xs font-medium transition-colors ${
+                      p === page
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border hover:bg-muted"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                )
+              )}
+            <button
+              type="button"
+              onClick={() => onPageChange(page + 1)}
+              disabled={page >= totalPages}
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-border text-sm transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
+              aria-label="Próxima página"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40" width="180" height="40">
+  <rect width="40" height="40" rx="12" fill="#6F2D5C"></rect>
+  <circle cx="19" cy="20" r="10" fill="#FAF7F5"></circle>
+  <circle cx="23" cy="19" r="8.5" fill="#6F2D5C"></circle>
+  <path d="M30.5 10.5 L31.3 12.4 L33.2 13.2 L31.3 14 L30.5 15.9 L29.7 14 L27.8 13.2 L29.7 12.4 Z" fill="#FAF7F5"></path>
+  <text x="52" y="28" font-family="Fraunces, Georgia, serif" font-weight="500" font-size="28" letter-spacing="-0.015em" fill="#1F2937">lumy</text>
+</svg>

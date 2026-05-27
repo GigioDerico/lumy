@@ -1,4 +1,5 @@
-import { Calendar, Receipt, Scissors, Sparkles } from "lucide-react";
+import { Calendar, Receipt, Scissors } from "lucide-react";
+import { LumyLogo } from "@/components/lumy/logo";
 
 export default function AuthLayout({
   children,
@@ -9,14 +10,9 @@ export default function AuthLayout({
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="grid w-full max-w-5xl gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <section className="hidden rounded-3xl border border-border/80 bg-card p-10 shadow-sm lg:flex lg:flex-col">
-          <div className="mb-8 flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Sparkles className="size-5" />
-            </span>
-            <div>
-              <p className="text-xl font-bold tracking-tight">Lumy</p>
-              <p className="text-sm text-muted-foreground">Gestão para salões e estúdios</p>
-            </div>
+          <div className="mb-8">
+            <LumyLogo />
+            <p className="mt-1.5 text-sm text-muted-foreground">Gestão para salões e estúdios</p>
           </div>
 
           <h1 className="text-3xl font-semibold leading-tight tracking-tight">
