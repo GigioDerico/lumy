@@ -1,5 +1,6 @@
 "use client";
 
+import { createBrowserClient } from "@/lib/supabase/browser";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "../lib/format-currency";
@@ -9,6 +10,16 @@ interface ClosuresListProps {
   closures: EmployeeClosure[];
   isLoading: boolean;
   onPay?: (closure: EmployeeClosure) => void;
+}
+
+async function openReceipt(receiptPath: string) {
+  const supabase = createBrowserClient();
+  const { data } = await supabase.storage
+    .from("receipts")
+    .createSignedUrl(receiptPath, 300);
+  if (data?.signedUrl) {
+    window.open(data.signedUrl, "_blank");
+  }
 }
 
 export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) {
@@ -63,17 +74,29 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                   <span className="text-sm text-muted-foreground">Liquido</span>
                   <span className="font-semibold">{formatCurrency(c.net_amount_cents)}</span>
                 </div>
-                {c.status === "pending" && onPay && (
-                  <Button type="button" className="mt-3 min-h-[44px] w-full rounded-full" onClick={() => onPay(c)}>
-                    Pagar
-                  </Button>
-                )}
+                <div className="mt-3 flex gap-2">
+                  {c.status === "pending" && onPay && (
+                    <Button type="button" className="min-h-[44px] flex-1 rounded-full" onClick={() => onPay(c)}>
+                      Pagar
+                    </Button>
+                  )}
+                  {c.receipt_path && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-[44px] flex-1 rounded-full"
+                      onClick={() => openReceipt(c.receipt_path!)}
+                    >
+                      Comprovante
+                    </Button>
+                  )}
+                </div>
               </article>
             ))}
           </div>
 
           <div className="hidden md:block">
-            <div className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_0.8fr] items-center gap-4 border-b border-border/60 px-6 py-3 text-xs font-semibold text-muted-foreground">
+            <div className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_1fr] items-center gap-4 border-b border-border/60 px-6 py-3 text-xs font-semibold text-muted-foreground">
               <span>Periodo</span>
               <span>Comissao</span>
               <span>Vales</span>
@@ -83,7 +106,7 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
             </div>
             <ul className="divide-y divide-border/60">
               {closures.map((c) => (
-                <li key={c.public_id} className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_0.8fr] items-center gap-4 px-6 py-4">
+                <li key={c.public_id} className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_1fr] items-center gap-4 px-6 py-4">
                   <span className="text-sm text-muted-foreground">{c.period_from} a {c.period_to}</span>
                   <span className="text-sm">{formatCurrency(c.total_commission_cents)}</span>
                   <span className="text-sm">{formatCurrency(c.total_vales_cents)}</span>
@@ -93,13 +116,24 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                   }`}>
                     {c.status === "paid" ? "Pago" : "Pendente"}
                   </span>
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-2">
+                    {c.receipt_path && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-[44px] rounded-full"
+                        onClick={() => openReceipt(c.receipt_path!)}
+                      >
+                        Comprovante
+                      </Button>
+                    )}
                     {c.status === "pending" && onPay ? (
                       <Button type="button" size="sm" className="min-h-[44px] rounded-full" onClick={() => onPay(c)}>
                         Pagar
                       </Button>
                     ) : (
-                      <span className="text-xs text-muted-foreground">Pago</span>
+                      !c.receipt_path && <span className="text-xs text-muted-foreground">Pago</span>
                     )}
                   </div>
                 </li>

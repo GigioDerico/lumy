@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,6 +35,13 @@ export function FazerPagamentoModal({
   isLoading,
   onPay,
 }: FazerPagamentoModalProps) {
+  const [createExpense, setCreateExpense] = useState(true);
+  const [markAsPaid, setMarkAsPaid] = useState(true);
+
+  function handleConfirm() {
+    onPay({ closurePublicId, createExpense, markAsPaid });
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92vh] max-w-[calc(100vw-1rem)] flex-col rounded-2xl p-0 sm:max-w-md">
@@ -51,8 +60,47 @@ export function FazerPagamentoModal({
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Valor a Pagar</p>
               <p className="mt-1 text-2xl font-semibold text-primary">{formatCurrency(netAmountCents)}</p>
             </div>
+
+            <div className="space-y-3">
+              <label className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={createExpense}
+                  onChange={(e) => {
+                    setCreateExpense(e.target.checked);
+                    if (!e.target.checked) setMarkAsPaid(false);
+                  }}
+                />
+                <div>
+                  <p className="text-sm font-medium">Incluir nas despesas</p>
+                  <p className="text-xs text-muted-foreground">Cria registro em &quot;Folha de Pagamento&quot;</p>
+                </div>
+              </label>
+
+              <label
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl border p-3 ${
+                  createExpense
+                    ? "border-border/60 bg-background/40 cursor-pointer"
+                    : "border-border/30 bg-muted/30 cursor-not-allowed opacity-50"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={markAsPaid}
+                  disabled={!createExpense}
+                  onChange={(e) => setMarkAsPaid(e.target.checked)}
+                />
+                <div>
+                  <p className="text-sm font-medium">Registrar saída de caixa</p>
+                  <p className="text-xs text-muted-foreground">Lança o valor como saída no fluxo de caixa</p>
+                </div>
+              </label>
+            </div>
+
             <p className="text-sm text-muted-foreground">
-              Ao confirmar, sera criada uma despesa em &quot;Folha de Pagamento&quot; vinculada a este fechamento.
+              O comprovante em PDF será gerado automaticamente ao fechar o pagamento.
             </p>
           </div>
         </div>
@@ -65,7 +113,7 @@ export function FazerPagamentoModal({
             type="button"
             className="min-h-[44px] rounded-full"
             disabled={isLoading}
-            onClick={() => onPay({ closurePublicId })}
+            onClick={handleConfirm}
           >
             {isLoading ? "Processando..." : "Confirmar Pagamento"}
           </Button>

@@ -17,6 +17,7 @@ export interface EmployeeClosure {
   total_vales_cents: number;
   net_amount_cents: number;
   status: ClosureStatus;
+  receipt_path: string | null;
   created_at: string;
   expense_id: string | null;
 }
@@ -37,6 +38,8 @@ export interface ClosePaymentPayload {
 
 export interface PayClosurePayload {
   closurePublicId: number;
+  createExpense?: boolean;
+  markAsPaid?: boolean;
 }
 
 export interface OpenVale {

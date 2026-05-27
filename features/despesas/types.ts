@@ -1,6 +1,7 @@
 export const CATEGORIAS_DESPESA = [
   "Despesa Fixa",
   "Estoque",
+  "Folha de Pagamento",
   "Marketing",
   "Manutenção",
   "Serviços",

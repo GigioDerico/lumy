@@ -59,6 +59,7 @@ export const GROUPBY_MAP: Record<FluxoCaixaPeriodo, GroupBy> = {
 export const CATEGORIAS_SAIDA = [
   "Despesa Fixa",
   "Estoque",
+  "Folha de Pagamento",
   "Marketing",
   "Manutenção",
   "Serviços",

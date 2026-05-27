@@ -5,6 +5,8 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 
 const PaySchema = z.object({
   closurePublicId: z.number().int().positive(),
+  createExpense: z.boolean().default(true),
+  markAsPaid: z.boolean().default(true),
 });
 
 export async function POST(request: NextRequest) {
@@ -30,6 +32,8 @@ export async function POST(request: NextRequest) {
       p_salon_id: profile.salon_id,
       p_closure_public_id: parsed.data.closurePublicId,
       p_created_by: profile.user_id,
+      p_create_expense: parsed.data.createExpense,
+      p_mark_paid: parsed.data.markAsPaid,
     });
 
     if (error) {

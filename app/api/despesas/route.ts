@@ -6,7 +6,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
 
 const CATEGORIES = [
-  "Despesa Fixa", "Estoque", "Marketing", "Manutenção", "Serviços",
+  "Despesa Fixa", "Estoque", "Folha de Pagamento", "Marketing", "Manutenção", "Serviços",
 ] as const;
 
 const CreateDespesaSchema = z.object({

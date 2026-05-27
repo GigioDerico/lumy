@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import React from "react";
+import { renderToBuffer } from "@react-pdf/renderer";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import { ReceiptDocument } from "@/features/employee-payments/components/receipt-document";
 
 const CloseSchema = z.object({
   employeePublicId: z.number().int().positive(),
@@ -56,6 +59,40 @@ export async function POST(request: NextRequest) {
     }
     if (data.status === "invalid_vales") {
       return NextResponse.json({ error: "invalid_vales" }, { status: 422 });
+    }
+
+    const closurePublicId = data.closure_public_id;
+
+    try {
+      const { data: detail } = await admin.rpc("get_closure_detail", {
+        p_salon_id: profile.salon_id,
+        p_closure_public_id: closurePublicId,
+      });
+
+      if (detail?.status === "ok") {
+        // @ts-ignore @react-pdf/renderer types expect DocumentProps
+        const buffer = await renderToBuffer(React.createElement(ReceiptDocument, { data: detail }));
+
+        const path = `clo_${closurePublicId}/comprovante.pdf`;
+        const { error: uploadError } = await admin.storage
+          .from("receipts")
+          .upload(path, buffer, {
+            contentType: "application/pdf",
+            upsert: true,
+          });
+
+        if (uploadError) {
+          console.error("[POST /api/employee-payments/close] upload error:", uploadError);
+        } else {
+          await admin
+            .from("employee_payment_closures")
+            .update({ receipt_path: path })
+            .eq("salon_id", profile.salon_id)
+            .eq("public_id", closurePublicId);
+        }
+      }
+    } catch (pdfErr) {
+      console.error("[POST /api/employee-payments/close] PDF generation error:", pdfErr);
     }
 
     return NextResponse.json(data);
