@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "crypto";
+import type { AuthError } from "@supabase/supabase-js";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/admin/is-platform-admin";
 import { CreateSalonSchema } from "../schemas/create-salon.schema";
@@ -15,6 +16,12 @@ function generateTempPassword(): string {
   const bytes = randomBytes(16);
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }
+
+const isEmailAlreadyExistsError = (error: AuthError) =>
+  error.code === "user_already_exists" ||
+  error.code === "email_exists" ||
+  error.message.toLowerCase().includes("already registered") ||
+  error.message.toLowerCase().includes("already exists");
 
 export async function createSalonWithAdmin(
   _prev: CreateSalonState,
@@ -47,7 +54,7 @@ export async function createSalonWithAdmin(
   });
 
   if (authError) {
-    if (authError.message.includes("already registered")) {
+    if (isEmailAlreadyExistsError(authError)) {
       return { success: false, error: "E-mail já cadastrado no sistema." };
     }
     return { success: false, error: "Erro ao criar usuário. Tente novamente." };
@@ -59,43 +66,36 @@ export async function createSalonWithAdmin(
 
   const userId = authData.user.id;
 
-  // 2. Criar salon
-  const { data: salon, error: salonError } = await serviceClient
-    .from("salons")
-    .insert({ name, plan_id })
-    .select("id")
-    .single<{ id: string }>();
+  // 2. Criar salon + profile atomicamente via SECURITY DEFINER RPC (mesmo padrão do register_salon_admin)
+  const { data: rpcData, error: rpcError } = await serviceClient.rpc(
+    "register_salon_admin_by_platform",
+    { p_user_id: userId, p_salon_name: name, p_plan_id: plan_id },
+  );
 
-  if (salonError || !salon) {
-    await serviceClient.auth.admin.deleteUser(userId);
+  if (rpcError || !rpcData) {
+    try {
+      await serviceClient.auth.admin.deleteUser(userId);
+    } catch {
+      // rollback best-effort
+    }
     return { success: false, error: "Erro ao criar empresa. Tente novamente." };
   }
 
-  // 3. Criar profile
-  const { error: profileError } = await serviceClient
-    .from("profiles")
-    .insert({ user_id: userId, salon_id: salon.id, role: "admin" });
+  const salonId = (rpcData as { salon_id: string }).salon_id;
 
-  if (profileError) {
-    await serviceClient.auth.admin.deleteUser(userId);
-    // Note: Using session client for rollback. This works because the user has RLS access
-    // to their own newly-created salon. In production, consider service role for guaranteed cleanup.
-    await serviceClient.from("salons").delete().eq("id", salon.id);
-    return { success: false, error: "Erro ao criar perfil. Tente novamente." };
-  }
-
-  // 4. Seed salon_modules: desabilitar módulos fora do plano
+  // 3. Seed salon_modules: desabilitar módulos fora do plano
   if (plan_id) {
-    const { data: planModules } = await serviceClient
-      .from("plan_modules")
-      .select("module_key")
-      .eq("plan_id", plan_id)
-      .returns<{ module_key: string }[]>();
-
-    const { data: allModules } = await serviceClient
-      .from("modules")
-      .select("key, is_core")
-      .returns<{ key: string; is_core: boolean }[]>();
+    const [{ data: planModules }, { data: allModules }] = await Promise.all([
+      serviceClient
+        .from("plan_modules")
+        .select("module_key")
+        .eq("plan_id", plan_id)
+        .returns<{ module_key: string }[]>(),
+      serviceClient
+        .from("modules")
+        .select("key, is_core")
+        .returns<{ key: string; is_core: boolean }[]>(),
+    ]);
 
     const planKeys = new Set((planModules ?? []).map((m) => m.module_key));
     const modulesToDisable = (allModules ?? []).filter(
@@ -105,7 +105,7 @@ export async function createSalonWithAdmin(
     if (modulesToDisable.length > 0) {
       const { error: seedError } = await serviceClient.from("salon_modules").insert(
         modulesToDisable.map((m) => ({
-          salon_id: salon.id,
+          salon_id: salonId,
           module_key: m.key,
           enabled: false,
         })),
