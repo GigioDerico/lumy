@@ -30,11 +30,16 @@ function getMonthBounds(): { from: string; to: string } {
   return { from: formatDateInput(firstDay), to: formatDateInput(lastDay) };
 }
 
-export function EmployeePaymentsPage() {
+interface EmployeePaymentsPageProps {
+  lockedEmployeePublicId?: number;
+}
+
+export function EmployeePaymentsPage({ lockedEmployeePublicId }: EmployeePaymentsPageProps) {
+  const isLocked = lockedEmployeePublicId !== undefined;
   const { data: employeesData } = useEmployees();
   const employees = employeesData?.employees ?? [];
 
-  const [selectedEmployeePublicId, setSelectedEmployeePublicId] = useState<number>(0);
+  const [selectedEmployeePublicId, setSelectedEmployeePublicId] = useState<number>(lockedEmployeePublicId ?? 0);
   const [periodFrom, setPeriodFrom] = useState(getMonthBounds().from);
   const [periodTo, setPeriodTo] = useState(getMonthBounds().to);
   const [selectedCommissionIds, setSelectedCommissionIds] = useState<Set<string>>(new Set());
@@ -117,22 +122,24 @@ export function EmployeePaymentsPage() {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1">
-          <label className="mb-1 block text-sm font-medium">Colaborador</label>
-          <select
-            value={selectedEmployeePublicId}
-            onChange={(e) => {
-              setSelectedEmployeePublicId(Number(e.target.value));
-              setSelectedCommissionIds(new Set());
-            }}
-            className="min-h-[44px] w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-          >
-            <option value={0}>Selecione um colaborador</option>
-            {employees.map((emp) => (
-              <option key={emp.id} value={emp.id}>{emp.name}</option>
-            ))}
-          </select>
-        </div>
+        {!isLocked && (
+          <div className="flex-1">
+            <label className="mb-1 block text-sm font-medium">Colaborador</label>
+            <select
+              value={selectedEmployeePublicId}
+              onChange={(e) => {
+                setSelectedEmployeePublicId(Number(e.target.value));
+                setSelectedCommissionIds(new Set());
+              }}
+              className="min-h-[44px] w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+            >
+              <option value={0}>Selecione um colaborador</option>
+              {employees.map((emp) => (
+                <option key={emp.id} value={emp.id}>{emp.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="flex gap-2">
           <div>
             <label className="mb-1 block text-sm font-medium">De</label>
@@ -170,30 +177,33 @@ export function EmployeePaymentsPage() {
             </span>
           )}
         </div>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            className="min-h-[44px] rounded-full"
-            disabled={selectedCommissionIds.size === 0 || closePayment.isPending}
-            onClick={() => setCloseModalOpen(true)}
-          >
-            Fechar Pagamento
-          </Button>
-        </div>
+        {!isLocked && (
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              className="min-h-[44px] rounded-full"
+              disabled={selectedCommissionIds.size === 0 || closePayment.isPending}
+              onClick={() => setCloseModalOpen(true)}
+            >
+              Fechar Pagamento
+            </Button>
+          </div>
+        )}
       </div>
 
       <ComissoesTable
         commissions={commissions}
         isLoading={commissionsQuery.isLoading}
-        selectedIds={selectedCommissionIds}
-        onToggleId={toggleCommissionId}
-        onToggleAll={toggleAllCommissions}
+        selectedIds={isLocked ? new Set<string>() : selectedCommissionIds}
+        onToggleId={isLocked ? () => undefined : toggleCommissionId}
+        onToggleAll={isLocked ? () => undefined : toggleAllCommissions}
+        readOnly={isLocked}
       />
 
       <ClosuresList
         closures={closures}
         isLoading={closuresQuery.isLoading}
-        onPay={(closure) => {
+        onPay={isLocked ? undefined : (closure) => {
           setSelectedClosure(closure);
           setPayModalOpen(true);
         }}

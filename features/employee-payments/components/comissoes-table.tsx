@@ -10,9 +10,10 @@ interface ComissoesTableProps {
   selectedIds: Set<string>;
   onToggleId: (id: string) => void;
   onToggleAll: (checked?: boolean) => void;
+  readOnly?: boolean;
 }
 
-export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId, onToggleAll }: ComissoesTableProps) {
+export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId, onToggleAll, readOnly }: ComissoesTableProps) {
   const allSelected = commissions.length > 0 && commissions.every((c) => selectedIds.has(c.commissionId));
 
   if (isLoading) {
@@ -46,15 +47,17 @@ export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId
             {commissions.map((c) => (
               <article key={c.commissionId} className="rounded-2xl border border-border/60 bg-background/40 p-4">
                 <div className="flex items-start gap-3">
-                  <label className="flex items-center gap-2 mt-0.5">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-primary"
-                      checked={selectedIds.has(c.commissionId)}
-                      onChange={() => onToggleId(c.commissionId)}
-                      aria-label="Selecionar comissao"
-                    />
-                  </label>
+                  {!readOnly && (
+                    <label className="flex items-center gap-2 mt-0.5">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        checked={selectedIds.has(c.commissionId)}
+                        onChange={() => onToggleId(c.commissionId)}
+                        aria-label="Selecionar comissao"
+                      />
+                    </label>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">{c.serviceName}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">Cliente: {c.customerName || "N/A"}</p>
@@ -70,16 +73,18 @@ export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId
 
           {/* Desktop table */}
           <div className="hidden md:block">
-            <div className="grid grid-cols-[2.5rem_1fr_1.5fr_1fr_1fr_1fr] items-center gap-4 border-b border-border/60 px-6 py-3 text-xs font-semibold text-muted-foreground">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-primary"
-                  checked={allSelected}
-                  onChange={(e) => onToggleAll(e.target.checked)}
-                  aria-label="Selecionar todas comissoes"
-                />
-              </label>
+            <div className={`grid ${readOnly ? "grid-cols-[1fr_1.5fr_1fr_1fr_1fr]" : "grid-cols-[2.5rem_1fr_1.5fr_1fr_1fr_1fr]"} items-center gap-4 border-b border-border/60 px-6 py-3 text-xs font-semibold text-muted-foreground`}>
+              {!readOnly && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-primary"
+                    checked={allSelected}
+                    onChange={(e) => onToggleAll(e.target.checked)}
+                    aria-label="Selecionar todas comissoes"
+                  />
+                </label>
+              )}
               <span>Servico</span>
               <span>Cliente</span>
               <span>Data</span>
@@ -88,16 +93,18 @@ export function ComissoesTable({ commissions, isLoading, selectedIds, onToggleId
             </div>
             <ul className="divide-y divide-border/60">
               {commissions.map((c) => (
-                <li key={c.commissionId} className="grid grid-cols-[2.5rem_1fr_1.5fr_1fr_1fr_1fr] items-center gap-4 px-6 py-4">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-primary"
-                      checked={selectedIds.has(c.commissionId)}
-                      onChange={() => onToggleId(c.commissionId)}
-                      aria-label="Selecionar comissao"
-                    />
-                  </label>
+                <li key={c.commissionId} className={`grid ${readOnly ? "grid-cols-[1fr_1.5fr_1fr_1fr_1fr]" : "grid-cols-[2.5rem_1fr_1.5fr_1fr_1fr_1fr]"} items-center gap-4 px-6 py-4`}>
+                  {!readOnly && (
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        checked={selectedIds.has(c.commissionId)}
+                        onChange={() => onToggleId(c.commissionId)}
+                        aria-label="Selecionar comissao"
+                      />
+                    </label>
+                  )}
                   <span className="text-sm text-foreground">{c.serviceName}</span>
                   <span className="text-sm text-muted-foreground">{c.customerName || "N/A"}</span>
                   <span className="text-sm text-muted-foreground">{c.date}</span>

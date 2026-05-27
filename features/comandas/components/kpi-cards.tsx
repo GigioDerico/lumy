@@ -52,7 +52,7 @@ interface KpiCardsProps {
 }
 
 export function KpiCards({ kpis, faturamentoSemana, isLoading, viewerRole }: KpiCardsProps) {
-  const showFinancial = viewerRole !== "receptionist";
+  const showFinancial = viewerRole !== "receptionist" && viewerRole !== "professional";
   const cardCount = showFinancial ? 5 : 3;
 
   if (isLoading) {

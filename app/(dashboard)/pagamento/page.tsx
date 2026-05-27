@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 import { assertModuleEnabled } from "@/lib/admin/enabled-modules";
 import { getCurrentSalonId } from "@/lib/admin/current-salon-id";
@@ -14,5 +15,23 @@ export default async function PagamentoRoutePage() {
   if (!salonId) notFound();
   await assertModuleEnabled(salonId, "pagamentos");
 
-  return <EmployeePaymentsPage />;
+  // Professional: resolve their own employee public_id for locked view
+  let lockedEmployeePublicId: number | undefined;
+  if (role === "professional") {
+    const supabase = await createServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const admin = createServiceRoleClient();
+      const { data: emp } = await admin
+        .from("employees")
+        .select("public_id")
+        .eq("user_id", user.id)
+        .eq("salon_id", salonId)
+        .is("deleted_at", null)
+        .maybeSingle<{ public_id: number }>();
+      lockedEmployeePublicId = emp?.public_id ?? undefined;
+    }
+  }
+
+  return <EmployeePaymentsPage lockedEmployeePublicId={lockedEmployeePublicId} />;
 }

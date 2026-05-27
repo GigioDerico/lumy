@@ -117,7 +117,7 @@ export function DashboardShell({
           <div className="space-y-1">
             {navItems
               .filter((item) =>
-                viewerRole === "receptionist"
+                viewerRole === "receptionist" || viewerRole === "professional"
                   ? item.href !== "/funcionarios"
                   : true
               )
@@ -149,8 +149,8 @@ export function DashboardShell({
               })}
           </div>
 
-          {/* Seção CATÁLOGO — oculta para recepcionista */}
-          {viewerRole !== "receptionist" && (
+          {/* Seção CATÁLOGO — oculta para recepcionista e profissional */}
+          {viewerRole !== "receptionist" && viewerRole !== "professional" && (
             <div className="space-y-1">
               <p className="px-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                 Catálogo
@@ -224,9 +224,11 @@ export function DashboardShell({
               Financeiro
             </p>
             {financeNavItems
-              .filter((item) =>
-                viewerRole === "receptionist" ? item.href === "/caixa" : true
-              )
+              .filter((item) => {
+                if (viewerRole === "receptionist") return item.href === "/caixa";
+                if (viewerRole === "professional") return item.href === "/pagamento";
+                return true;
+              })
               .map((item) => {
               const Icon = item.icon;
               const isActive =

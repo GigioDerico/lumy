@@ -8,7 +8,7 @@ import type { EmployeeClosure } from "../types";
 interface ClosuresListProps {
   closures: EmployeeClosure[];
   isLoading: boolean;
-  onPay: (closure: EmployeeClosure) => void;
+  onPay?: (closure: EmployeeClosure) => void;
 }
 
 export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) {
@@ -63,7 +63,7 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                   <span className="text-sm text-muted-foreground">Liquido</span>
                   <span className="font-semibold">{formatCurrency(c.netAmountCents)}</span>
                 </div>
-                {c.status === "pending" && (
+                {c.status === "pending" && onPay && (
                   <Button type="button" className="mt-3 min-h-[44px] w-full rounded-full" onClick={() => onPay(c)}>
                     Pagar
                   </Button>
@@ -94,7 +94,7 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                     {c.status === "paid" ? "Pago" : "Pendente"}
                   </span>
                   <div className="flex justify-end">
-                    {c.status === "pending" ? (
+                    {c.status === "pending" && onPay ? (
                       <Button type="button" size="sm" className="min-h-[44px] rounded-full" onClick={() => onPay(c)}>
                         Pagar
                       </Button>
