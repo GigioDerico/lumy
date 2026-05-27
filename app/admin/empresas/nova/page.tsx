@@ -1,0 +1,123 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+
+import { createSalonWithAdmin } from "@/features/admin/actions/create-salon";
+import type { CreateSalonState } from "@/features/admin/actions/create-salon";
+
+const PLANS = [
+  { id: "basic",      label: "Básico" },
+  { id: "pro",        label: "Pro" },
+  { id: "enterprise", label: "Enterprise" },
+] as const;
+
+export default function NovaEmpresaPage() {
+  const [state, action, isPending] = useActionState<CreateSalonState, FormData>(
+    createSalonWithAdmin,
+    null,
+  );
+
+  if (state?.success) {
+    return (
+      <section className="mx-auto max-w-lg">
+        <div className="mb-6">
+          <Link href="/admin/empresas" className="text-sm text-[#6F2D5C]">
+            ← Empresas
+          </Link>
+        </div>
+        <div className="rounded-lg border border-green-200 bg-green-50 p-6">
+          <h2 className="mb-2 text-lg font-semibold text-green-800">
+            Empresa "{state.salonName}" criada!
+          </h2>
+          <p className="mb-4 text-sm text-green-700">
+            Guarde a senha temporária abaixo. Ela não será exibida novamente.
+          </p>
+          <div className="rounded bg-white p-3 font-mono text-sm">
+            {state.tempPassword}
+          </div>
+          <div className="mt-4">
+            <Link
+              href="/admin/empresas"
+              className="inline-block rounded-md bg-[#6F2D5C] px-4 py-2 text-sm font-medium text-white"
+            >
+              Voltar para Empresas
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-lg">
+      <div className="mb-6">
+        <Link href="/admin/empresas" className="text-sm text-[#6F2D5C]">
+          ← Empresas
+        </Link>
+      </div>
+      <h1 className="mb-6 text-2xl font-semibold text-[#6F2D5C]">Nova empresa</h1>
+
+      {state && !state.success ? (
+        <p className="mb-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+          {state.error}
+        </p>
+      ) : null}
+
+      <form action={action} className="space-y-4">
+        <div>
+          <label htmlFor="name" className="mb-1 block text-sm font-medium">
+            Nome do salão
+          </label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            minLength={2}
+            className="w-full rounded-md border border-black/20 px-3 py-2 text-sm focus:border-[#6F2D5C] focus:outline-none"
+            placeholder="Ex: Studio Aline"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="email" className="mb-1 block text-sm font-medium">
+            E-mail do admin
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            className="w-full rounded-md border border-black/20 px-3 py-2 text-sm focus:border-[#6F2D5C] focus:outline-none"
+            placeholder="admin@salao.com"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="plan_id" className="mb-1 block text-sm font-medium">
+            Plano
+          </label>
+          <select
+            id="plan_id"
+            name="plan_id"
+            className="w-full rounded-md border border-black/20 px-3 py-2 text-sm focus:border-[#6F2D5C] focus:outline-none"
+          >
+            <option value="">Nenhum</option>
+            {PLANS.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="w-full rounded-md bg-[#6F2D5C] py-2.5 text-sm font-medium text-white hover:bg-[#5a2449] disabled:opacity-60"
+        >
+          {isPending ? "Criando..." : "Criar empresa"}
+        </button>
+      </form>
+    </section>
+  );
+}
