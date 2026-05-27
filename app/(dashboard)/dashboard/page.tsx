@@ -1,7 +1,7 @@
 import {
   MetricsGrid,
   RevenueByMethod,
-  AppointmentsSummary,
+  ComandasToday,
   BirthdaysCard,
   TopServicesTable,
   GeneratedAt,
@@ -23,10 +23,9 @@ export default async function DashboardPage() {
 
       <MetricsGrid />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
-        {canViewFinancials ? <RevenueByMethod /> : null}
-        <AppointmentsSummary />
-      </div>
+      {canViewFinancials ? <RevenueByMethod /> : null}
+
+      <ComandasToday showFinancial={canViewFinancials} />
 
       <BirthdaysCard />
 
