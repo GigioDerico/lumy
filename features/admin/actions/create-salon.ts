@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "crypto";
+import { revalidatePath } from "next/cache";
 import type { AuthError } from "@supabase/supabase-js";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/admin/is-platform-admin";
@@ -137,5 +138,6 @@ export async function createSalonWithAdmin(
     }
   }
 
+  revalidatePath("/admin/empresas");
   return { success: true, tempPassword, salonName: name };
 }
