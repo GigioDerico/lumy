@@ -18,13 +18,14 @@ export default async function PerfilRoute() {
 
   const { data: profile } = await admin
     .from("profiles")
-    .select("name, role, salon_id, avatar_url")
+    .select("name, role, salon_id, avatar_url, is_platform_admin")
     .eq("user_id", user.id)
     .maybeSingle<{
       name: string;
       role: "admin" | "professional" | "receptionist";
       salon_id: string;
       avatar_url: string | null;
+      is_platform_admin: boolean;
     }>();
 
   if (!profile) {
@@ -63,6 +64,7 @@ export default async function PerfilRoute() {
       avatarUrl={profile.avatar_url}
       role={profile.role}
       salon={salon}
+      isPlatformAdmin={profile.is_platform_admin ?? false}
     />
   );
 }
