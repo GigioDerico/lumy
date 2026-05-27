@@ -13,10 +13,11 @@ export type UserRole = "admin" | "professional" | "receptionist";
 
 export type UserProfile = {
   user_id: string;
-  salon_id: string;
+  salon_id: string | null;
   name: string;
   role: UserRole;
   is_active: boolean;
+  is_platform_admin: boolean;
 };
 
 export const errorMessages: Record<LoginError, string> = {

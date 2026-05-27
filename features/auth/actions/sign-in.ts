@@ -135,7 +135,7 @@ export async function signIn(input: LoginInput, redirectTo?: string): Promise<Lo
     const adminClient = createServiceRoleClient();
     const { data: profileData, error: profileError } = await adminClient
       .from("profiles")
-      .select("user_id, salon_id, name, role, is_active")
+      .select("user_id, salon_id, name, role, is_active, is_platform_admin")
       .eq("user_id", userId)
       .maybeSingle<UserProfile>();
 
@@ -190,6 +190,10 @@ export async function signIn(input: LoginInput, redirectTo?: string): Promise<Lo
     email,
     ipAddress,
   });
+
+  if (profile.is_platform_admin) {
+    redirect("/admin");
+  }
 
   const safeRedirectTo = getSafeRedirectTo(redirectTo);
   if (safeRedirectTo) {
