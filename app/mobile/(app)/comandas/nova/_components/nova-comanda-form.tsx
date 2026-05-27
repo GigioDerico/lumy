@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 
 type CustomerOption = {
@@ -34,10 +35,33 @@ export function NovaComandaForm({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [customerId, setCustomerId] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(null);
+  const [customerQuery, setCustomerQuery] = useState("");
+  const [isCustomerOpen, setIsCustomerOpen] = useState(false);
   const [scheduledTime, setScheduledTime] = useState("");
+  const [serviceQuery, setServiceQuery] = useState("");
+  const [isServiceOpen, setIsServiceOpen] = useState(false);
   const [selectedServices, setSelectedServices] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const filteredCustomers = customerQuery.trim()
+    ? customers.filter((customer) =>
+        `${customer.name} ${customer.phone ?? ""}`
+          .toLowerCase()
+          .includes(customerQuery.toLowerCase())
+      )
+    : customers;
+
+  const selectedServiceItems = services.filter((service) =>
+    selectedServices.includes(service.id)
+  );
+
+  const filteredServices = (serviceQuery.trim()
+    ? services.filter((service) =>
+        service.name.toLowerCase().includes(serviceQuery.toLowerCase())
+      )
+    : services
+  ).filter((service) => !selectedServices.includes(service.id));
 
   const total = useMemo(() => {
     const selectedSet = new Set(selectedServices);
@@ -46,19 +70,29 @@ export function NovaComandaForm({
       .reduce((sum, service) => sum + service.priceCents, 0);
   }, [selectedServices, services]);
 
-  function toggleService(serviceId: number) {
+  function selectCustomer(customer: CustomerOption) {
+    setSelectedCustomer(customer);
+    setCustomerQuery(customer.phone ? `${customer.name} • ${customer.phone}` : customer.name);
+    setIsCustomerOpen(false);
+  }
+
+  function addService(service: ServiceOption) {
     setSelectedServices((current) =>
-      current.includes(serviceId)
-        ? current.filter((id) => id !== serviceId)
-        : [...current, serviceId]
+      current.includes(service.id) ? current : [...current, service.id]
     );
+    setServiceQuery("");
+    setIsServiceOpen(false);
+  }
+
+  function removeService(serviceId: number) {
+    setSelectedServices((current) => current.filter((id) => id !== serviceId));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    if (!customerId) {
+    if (!selectedCustomer) {
       setError("Selecione um cliente.");
       return;
     }
@@ -70,7 +104,7 @@ export function NovaComandaForm({
         employeePublicId?: number;
         scheduledTime?: string;
       } = {
-        customerId,
+        customerId: selectedCustomer.id,
       };
 
       if (selectedServices.length > 0) {
@@ -110,23 +144,51 @@ export function NovaComandaForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <section className="space-y-2 rounded-2xl border border-[#E7E1DC] bg-white p-4">
-        <label htmlFor="customer" className="text-sm font-medium text-[#1F2937]">
+        <label htmlFor="customer-search" className="text-sm font-medium text-[#1F2937]">
           Cliente
         </label>
-        <select
-          id="customer"
-          value={customerId}
-          onChange={(event) => setCustomerId(event.target.value)}
-          className="h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 text-sm text-[#1F2937] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
-        >
-          <option value="">Selecione</option>
-          {customers.map((customer) => (
-            <option key={customer.id} value={customer.id}>
-              {customer.name}
-              {customer.phone ? ` • ${customer.phone}` : ""}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#667085]" />
+          <input
+            id="customer-search"
+            type="search"
+            value={customerQuery}
+            onChange={(event) => {
+              setCustomerQuery(event.target.value);
+              setSelectedCustomer(null);
+              setIsCustomerOpen(true);
+            }}
+            onFocus={() => setIsCustomerOpen(true)}
+            placeholder="Buscar cliente"
+            autoComplete="off"
+            className="h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-9 text-sm text-[#1F2937] placeholder:text-[#667085] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+          />
+
+          {isCustomerOpen ? (
+            <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[#E7E1DC] bg-white shadow-lg">
+              {filteredCustomers.length === 0 ? (
+                <p className="px-3 py-3 text-sm text-[#667085]">Nenhum cliente encontrado.</p>
+              ) : (
+                filteredCustomers.map((customer) => (
+                  <button
+                    key={customer.id}
+                    type="button"
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      selectCustomer(customer);
+                    }}
+                    className="flex min-h-12 w-full flex-col items-start justify-center px-3 py-2 text-left active:bg-[#FAF7F5]"
+                  >
+                    <span className="text-sm font-medium text-[#1F2937]">{customer.name}</span>
+                    {customer.phone ? (
+                      <span className="text-xs text-[#667085]">{customer.phone}</span>
+                    ) : null}
+                  </button>
+                ))
+              )}
+            </div>
+          ) : null}
+        </div>
       </section>
 
       <section className="space-y-2 rounded-2xl border border-[#E7E1DC] bg-white p-4">
@@ -146,36 +208,85 @@ export function NovaComandaForm({
         <div className="border-b border-[#E7E1DC] px-4 py-3">
           <p className="text-sm font-semibold text-[#1F2937]">Serviços</p>
           <p className="mt-0.5 text-xs text-[#667085]">
-            Selecione um ou mais serviços para abrir com valores iniciais.
+            Digite o nome do serviço, selecione e adicione.
           </p>
         </div>
-        <div className="divide-y divide-[#E7E1DC]">
-          {services.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-[#667085]">Sem serviços ativos.</p>
-          ) : (
-            services.map((service) => {
-              const checked = selectedServices.includes(service.id);
-              return (
-                <label
+        <div className="space-y-3 p-4">
+          <label htmlFor="service-search" className="sr-only">
+            Buscar serviço
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#667085]" />
+            <input
+              id="service-search"
+              type="search"
+              value={serviceQuery}
+              onChange={(event) => {
+                setServiceQuery(event.target.value);
+                setIsServiceOpen(true);
+              }}
+              onFocus={() => setIsServiceOpen(true)}
+              placeholder="Buscar serviço"
+              autoComplete="off"
+              className="h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-9 text-sm text-[#1F2937] placeholder:text-[#667085] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+            />
+
+            {isServiceOpen ? (
+              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[#E7E1DC] bg-white shadow-lg">
+                {filteredServices.length === 0 ? (
+                  <p className="px-3 py-3 text-sm text-[#667085]">Nenhum serviço encontrado.</p>
+                ) : (
+                  filteredServices.map((service) => (
+                    <button
+                      key={service.id}
+                      type="button"
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        addService(service);
+                      }}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left active:bg-[#FAF7F5]"
+                    >
+                      <span className="min-w-0 text-sm font-medium text-[#1F2937]">
+                        {service.name}
+                      </span>
+                      <span className="shrink-0 text-xs text-[#667085]">
+                        {formatCurrency(service.priceCents)}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-[#667085]">Serviços selecionados</p>
+            {selectedServiceItems.length === 0 ? (
+              <p className="rounded-xl bg-[#FAF7F5] px-3 py-3 text-sm text-[#667085]">
+                Nenhum serviço adicionado.
+              </p>
+            ) : (
+              selectedServiceItems.map((service) => (
+                <div
                   key={service.id}
-                  className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-3"
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#E7E1DC] px-3 py-2"
                 >
-                  <span className="min-w-0 text-sm text-[#1F2937]">{service.name}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="shrink-0 text-xs font-medium text-[#667085]">
-                      {formatCurrency(service.priceCents)}
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleService(service.id)}
-                      className="size-5 accent-[#6F2D5C]"
-                    />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-[#1F2937]">{service.name}</p>
+                    <p className="text-xs text-[#667085]">{formatCurrency(service.priceCents)}</p>
                   </div>
-                </label>
-              );
-            })
-          )}
+                  <button
+                    type="button"
+                    onClick={() => removeService(service.id)}
+                    aria-label={`Remover ${service.name}`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-[#667085] active:bg-[#FAF7F5]"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </section>
 

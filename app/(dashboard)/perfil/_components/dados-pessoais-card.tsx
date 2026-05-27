@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfile, updateProfileSchema, type UpdateProfileInput } from "@/features/perfil";
@@ -91,12 +90,13 @@ export function DadosPessoaisCard({ userId, name, email, avatarUrl }: DadosPesso
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Dados pessoais</CardTitle>
-        <CardDescription>Seu nome e foto de perfil</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4">
+        <h2 className="text-base font-semibold text-foreground">Dados pessoais</h2>
+        <p className="text-sm text-muted-foreground">Seu nome e foto de perfil</p>
+      </div>
+
+      <div className="space-y-6">
         <div className="flex items-center gap-4">
           <div className="shrink-0">
             {currentAvatarUrl ? (
@@ -165,7 +165,7 @@ export function DadosPessoaisCard({ userId, name, email, avatarUrl }: DadosPesso
             {isLoading ? "Salvando..." : "Salvar"}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

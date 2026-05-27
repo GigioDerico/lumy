@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getRequiredMobileEmployeeSession } from "@/features/mobile/server/session";
+import { getMobileSession } from "@/lib/mobile/auth";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
 type TicketRow = {
@@ -28,9 +28,9 @@ function getBrTodayRange() {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await getRequiredMobileEmployeeSession();
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const session = await getMobileSession();
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
   const { searchParams } = request.nextUrl;
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
         executor:employees!cashier_ticket_items_executor_employee_id_fkey ( id, name, public_id )
       )
     `)
-    .eq("salon_id", auth.session.salonId)
+    .eq("salon_id", session.salonId)
     .is("deleted_at", null)
     .gte("open_time", startDate)
     .lte("open_time", endDate)

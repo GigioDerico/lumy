@@ -1,6 +1,4 @@
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 type AssinaturaCardProps = {
   salonCreatedAt: string;
@@ -14,31 +12,32 @@ export function AssinaturaCard({ salonCreatedAt }: AssinaturaCardProps) {
   }).format(new Date(salonCreatedAt));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Assinatura</CardTitle>
-        <CardDescription>Informações do seu plano Lumy</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4">
+        <h2 className="text-base font-semibold text-foreground">Assinatura</h2>
+        <p className="text-sm text-muted-foreground">Informações do seu plano Lumy</p>
+      </div>
+
+      <div className="space-y-4">
         <div className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
           <div>
-            <p className="text-sm font-medium">Plano atual</p>
+            <p className="text-sm font-medium text-foreground">Plano atual</p>
             <p className="text-xs text-muted-foreground">Ativo desde {dataFormatada}</p>
           </div>
-          <Badge variant="secondary" className="bg-primary/10 text-primary">
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             Starter
-          </Badge>
+          </span>
         </div>
 
         <div className="flex items-center gap-3">
           <Button variant="outline" size="sm" asChild>
             <a href="mailto:suporte@lumy.com.br">Gerenciar assinatura</a>
           </Button>
-          <Badge variant="outline" className="text-xs text-muted-foreground">
+          <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             Em breve
-          </Badge>
+          </span>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

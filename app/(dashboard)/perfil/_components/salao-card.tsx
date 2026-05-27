@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateSalon, updateSalonSchema, type UpdateSalonInput } from "@/features/perfil";
@@ -49,35 +48,32 @@ export function SalaoCard({ salonName, salonCreatedAt }: SalaoCardProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Salão</CardTitle>
-        <CardDescription>Dados do seu estabelecimento</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="salonName">Nome do salão</Label>
-            <Input
-              id="salonName"
-              type="text"
-              placeholder="Nome do estabelecimento"
-              {...register("name")}
-            />
-            {errors.name && (
-              <p className="text-xs text-destructive">{errors.name.message}</p>
-            )}
-          </div>
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4">
+        <h2 className="text-base font-semibold text-foreground">Salão</h2>
+        <p className="text-sm text-muted-foreground">Dados do seu estabelecimento</p>
+      </div>
 
-          <div className="text-xs text-muted-foreground">
-            Cadastrado em {dataFormatada}
-          </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="salonName">Nome do salão</Label>
+          <Input
+            id="salonName"
+            type="text"
+            placeholder="Nome do estabelecimento"
+            {...register("name")}
+          />
+          {errors.name && (
+            <p className="text-xs text-destructive">{errors.name.message}</p>
+          )}
+        </div>
 
-          <Button type="submit" disabled={isLoading} className="min-h-11">
-            {isLoading ? "Salvando..." : "Salvar"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        <p className="text-xs text-muted-foreground">Cadastrado em {dataFormatada}</p>
+
+        <Button type="submit" disabled={isLoading} className="min-h-11">
+          {isLoading ? "Salvando..." : "Salvar"}
+        </Button>
+      </form>
+    </div>
   );
 }

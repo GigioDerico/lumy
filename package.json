@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "specify",
     "test:imports": "tsx features/imports/server/normalizers.test.ts && tsx features/imports/server/schemas.test.ts && tsx features/imports/server/parse-file.test.ts && tsx features/imports/server/validate-session.test.ts && tsx features/imports/server/confirm-session.test.ts && tsx features/imports/components/import-preview.test.ts",
-    "test:mobile": "tsx features/mobile/server/earnings.test.ts && tsx features/mobile/server/profile.test.ts"
+    "test:mobile": "tsx features/mobile/server/earnings.test.ts && tsx features/mobile/server/profile.test.ts && tsx features/mobile/components/comanda-mobile-ui.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

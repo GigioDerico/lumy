@@ -13,7 +13,7 @@ type UpdateSalonResult =
 export async function updateSalon(input: UpdateSalonInput): Promise<UpdateSalonResult> {
   const parsed = updateSalonSchema.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.errors[0]?.message ?? "Dados inválidos" };
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
   const { name } = parsed.data;

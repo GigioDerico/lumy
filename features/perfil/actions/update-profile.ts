@@ -13,7 +13,7 @@ type UpdateProfileResult =
 export async function updateProfile(input: UpdateProfileInput): Promise<UpdateProfileResult> {
   const parsed = updateProfileSchema.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.errors[0]?.message ?? "Dados inválidos" };
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
   const { name, avatar_url } = parsed.data;

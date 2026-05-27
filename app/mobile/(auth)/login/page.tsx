@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Smartphone } from "lucide-react";
 
 import { signIn } from "@/features/auth/actions/sign-in";
 import type { LoginInput } from "@/features/auth/schemas/login.schema";
@@ -38,14 +38,22 @@ export default function MobileLoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col justify-center">
-      <div className="mb-10 text-center">
-        <span className="text-3xl font-bold tracking-tight text-[#6F2D5C]">lumy</span>
+    <div className="mx-auto flex min-h-dvh w-full max-w-[380px] flex-col justify-center">
+      <div className="mb-10">
+        <span className="block text-3xl font-bold tracking-tight text-[#6F2D5C]">lumy</span>
+        <span className="mt-3 inline-flex min-h-8 items-center gap-2 rounded-full border border-[#E7E1DC] bg-white px-3 text-xs font-semibold text-[#6F2D5C] shadow-sm">
+          <Smartphone className="size-4" aria-hidden="true" />
+          Comanda Mobile
+        </span>
       </div>
 
-      <div className="mb-8 space-y-2 text-center">
-        <h1 className="text-2xl font-semibold text-[#1F2937]">Bem-vinda de volta</h1>
-        <p className="text-sm text-[#667085]">Entre com suas credenciais</p>
+      <div className="mb-8 space-y-2">
+        <h1 className="max-w-[18rem] text-2xl font-semibold leading-tight text-[#1F2937]">
+          Acesso da equipe pelo celular
+        </h1>
+        <p className="max-w-[20rem] text-sm leading-5 text-[#667085]">
+          Entre para abrir, acompanhar e finalizar comandas durante o atendimento.
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -81,8 +89,7 @@ export default function MobileLoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#1F2937]"
-              tabIndex={-1}
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-[#667085] hover:text-[#1F2937]"
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -99,7 +106,7 @@ export default function MobileLoginPage() {
           disabled={isPending}
           className="flex h-12 w-full items-center justify-center rounded-xl bg-[#6F2D5C] text-sm font-semibold text-white disabled:opacity-60"
         >
-          {isPending ? "Entrando..." : "Entrar"}
+          {isPending ? "Entrando..." : "Entrar no app"}
         </button>
       </form>
     </div>

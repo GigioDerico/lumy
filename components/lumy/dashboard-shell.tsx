@@ -276,13 +276,18 @@ export function DashboardShell({
             </button>
 
             <div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex">
-              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                {userName.slice(0, 2).toUpperCase()}
-              </span>
-              <div className="leading-tight">
-                <p className="text-sm font-medium">{userName}</p>
-                <p className="text-xs text-muted-foreground">{userRole}</p>
-              </div>
+              <Link
+                href="/perfil"
+                className="flex items-center gap-3 rounded-md px-2 py-1 transition-opacity hover:opacity-75"
+              >
+                <span className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                  {userName.slice(0, 2).toUpperCase()}
+                </span>
+                <div className="leading-tight">
+                  <p className="text-sm font-medium">{userName}</p>
+                  <p className="text-xs text-muted-foreground">{userRole}</p>
+                </div>
+              </Link>
               <LogoutButton />
             </div>
           </div>
