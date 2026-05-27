@@ -38,6 +38,8 @@ create policy "plan_modules: write platform admin"
 alter table public.salons
   add column if not exists plan_id text references public.plans(id);
 
+create index if not exists salons_plan_id_idx on public.salons (plan_id);
+
 -- 4. seed plans
 insert into public.plans (id, name, sort_order) values
   ('basic',      'Básico',     1),
