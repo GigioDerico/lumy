@@ -81,6 +81,21 @@ export default function NovaEmpresaPage() {
         </div>
 
         <div>
+          <label htmlFor="admin_name" className="mb-1 block text-sm font-medium">
+            Nome do responsável
+          </label>
+          <input
+            id="admin_name"
+            name="admin_name"
+            type="text"
+            required
+            minLength={2}
+            className="w-full rounded-md border border-black/20 px-3 py-3 text-sm focus:border-[#6F2D5C] focus:outline-none"
+            placeholder="Ex: Ana Silva"
+          />
+        </div>
+
+        <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium">
             E-mail do admin
           </label>

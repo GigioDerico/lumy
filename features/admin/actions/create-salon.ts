@@ -32,6 +32,7 @@ export async function createSalonWithAdmin(
   }
 
   const parsed = CreateSalonSchema.safeParse({
+    admin_name: formData.get("admin_name"),
     name: formData.get("name"),
     email: formData.get("email"),
     plan_id: formData.get("plan_id") || null,
@@ -42,7 +43,7 @@ export async function createSalonWithAdmin(
     return { success: false, error: msg };
   }
 
-  const { name, email, plan_id } = parsed.data;
+  const { admin_name, name, email, plan_id } = parsed.data;
   const tempPassword = generateTempPassword();
   const serviceClient = createServiceRoleClient();
 
@@ -75,7 +76,7 @@ export async function createSalonWithAdmin(
   // 2. Criar salon + profile atomicamente via SECURITY DEFINER RPC (mesmo padrão do register_salon_admin)
   const { data: rpcData, error: rpcError } = await serviceClient.rpc(
     "register_salon_admin_by_platform",
-    { p_user_id: userId, p_salon_name: name, p_plan_id: plan_id },
+    { p_user_id: userId, p_name: admin_name, p_salon_name: name, p_plan_id: plan_id },
   );
 
   if (rpcError || !rpcData) {
