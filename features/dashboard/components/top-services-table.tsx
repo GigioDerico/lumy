@@ -12,6 +12,7 @@ function formatCurrency(value: number): string {
 
 export function TopServicesTable() {
   const { data, isLoading } = useDashboardMetrics();
+  const canViewFinancials = Boolean(data?.can_view_financials);
 
   return (
     <article className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm md:p-6">
@@ -45,9 +46,11 @@ export function TopServicesTable() {
                   <p className="truncate text-sm font-medium">{service.name}</p>
                 </div>
                 <div className="ml-3 shrink-0 text-right">
-                  <p className="text-sm font-semibold tabular-nums">
-                    {formatCurrency(service.revenue)}
-                  </p>
+                  {canViewFinancials ? (
+                    <p className="text-sm font-semibold tabular-nums">
+                      {formatCurrency(service.revenue ?? 0)}
+                    </p>
+                  ) : null}
                   <p className="text-xs text-muted-foreground">
                     {service.count.toLocaleString("pt-BR")} atend.
                   </p>
@@ -62,7 +65,9 @@ export function TopServicesTable() {
               <tr className="border-b border-border/60 text-xs text-muted-foreground">
                 <th className="pb-2 text-left font-medium">Serviço</th>
                 <th className="pb-2 text-right font-medium">Atendimentos</th>
-                <th className="pb-2 text-right font-medium">Receita</th>
+                {canViewFinancials ? (
+                  <th className="pb-2 text-right font-medium">Receita</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -75,9 +80,11 @@ export function TopServicesTable() {
                   <td className="py-3 text-right tabular-nums text-muted-foreground">
                     {service.count.toLocaleString("pt-BR")}
                   </td>
-                  <td className="py-3 text-right tabular-nums">
-                    {formatCurrency(service.revenue)}
-                  </td>
+                  {canViewFinancials ? (
+                    <td className="py-3 text-right tabular-nums">
+                      {formatCurrency(service.revenue ?? 0)}
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

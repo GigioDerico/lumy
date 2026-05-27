@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Receipt, Scissors, Users } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, Receipt, Scissors, Users } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -40,28 +40,51 @@ export function MetricsGrid() {
 
   if (!data) return null;
 
-  const cards = [
-    {
-      title: "Atendimentos",
-      value: data.total_sales.toLocaleString("pt-BR"),
-      icon: Scissors,
-    },
-    {
-      title: "Receita total",
-      value: formatCurrency(data.total_revenue),
-      icon: Receipt,
-    },
-    {
-      title: "Receita hoje",
-      value: formatCurrency(data.revenue_today),
-      icon: Calendar,
-    },
-    {
-      title: "Receita este mês",
-      value: formatCurrency(data.revenue_this_month),
-      icon: Users,
-    },
-  ];
+  const cards = data.can_view_financials
+    ? [
+        {
+          title: "Atendimentos",
+          value: data.total_sales.toLocaleString("pt-BR"),
+          icon: Scissors,
+        },
+        {
+          title: "Receita total",
+          value: formatCurrency(data.total_revenue ?? 0),
+          icon: Receipt,
+        },
+        {
+          title: "Receita hoje",
+          value: formatCurrency(data.revenue_today ?? 0),
+          icon: Calendar,
+        },
+        {
+          title: "Receita este mês",
+          value: formatCurrency(data.revenue_this_month ?? 0),
+          icon: Users,
+        },
+      ]
+    : [
+        {
+          title: "Agendamentos hoje",
+          value: data.today_appointments.total.toLocaleString("pt-BR"),
+          icon: Calendar,
+        },
+        {
+          title: "Confirmados",
+          value: data.today_appointments.confirmed.toLocaleString("pt-BR"),
+          icon: CheckCircle2,
+        },
+        {
+          title: "Pendentes",
+          value: data.today_appointments.pending.toLocaleString("pt-BR"),
+          icon: Clock,
+        },
+        {
+          title: "Clientes",
+          value: data.total_customers.toLocaleString("pt-BR"),
+          icon: Users,
+        },
+      ];
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4">

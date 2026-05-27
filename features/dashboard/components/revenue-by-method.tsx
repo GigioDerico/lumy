@@ -25,6 +25,10 @@ export function RevenueByMethod() {
     timeZone: "America/Sao_Paulo",
   });
 
+  if (!isLoading && !data?.can_view_financials) {
+    return null;
+  }
+
   return (
     <article className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
       <div className="mb-4">
@@ -43,7 +47,7 @@ export function RevenueByMethod() {
                 {label}
               </span>
               <span className="text-sm font-semibold">
-                {data ? formatCurrency(data.revenue_by_payment_method[key] ?? 0) : "—"}
+                {data ? formatCurrency(data.revenue_by_payment_method?.[key] ?? 0) : "—"}
               </span>
             </li>
           ))}

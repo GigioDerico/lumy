@@ -2,7 +2,7 @@ export interface TopService {
   id: string;
   name: string;
   count: number;
-  revenue: number; // em reais
+  revenue?: number; // em reais, visivel apenas para perfis financeiros
 }
 
 export interface TodayAppointments {
@@ -33,16 +33,17 @@ export interface DashboardBirthday {
 }
 
 export interface DashboardMetrics {
+  can_view_financials: boolean;
   total_sales: number;
-  total_revenue: number; // em reais
+  total_revenue?: number; // em reais
   total_services: number;
   total_customers: number;
-  revenue_by_payment_method: RevenueByPaymentMethod;
+  revenue_by_payment_method?: RevenueByPaymentMethod;
   today_appointments: TodayAppointments;
   top_services: TopService[];
-  revenue_this_month: number; // em reais
-  revenue_this_week: number; // em reais
-  revenue_today: number; // em reais
+  revenue_this_month?: number; // em reais
+  revenue_this_week?: number; // em reais
+  revenue_today?: number; // em reais
   birthdays: DashboardBirthday[];
   generated_at: string; // ISO 8601 UTC
 }
