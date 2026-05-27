@@ -47,7 +47,7 @@ export async function createSalonWithAdmin(
   });
 
   if (authError) {
-    if (authError.message.includes("already been registered")) {
+    if (authError.message.includes("already registered")) {
       return { success: false, error: "E-mail já cadastrado no sistema." };
     }
     return { success: false, error: "Erro ao criar usuário. Tente novamente." };

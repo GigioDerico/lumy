@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/admin/is-platform-admin";
 import { UpdateSalonPlanSchema, type UpdateSalonPlanInput } from "../schemas/update-salon-plan.schema";
 import type { AdminActionResult } from "../types";
@@ -16,7 +16,7 @@ export async function updateSalonPlan(
   const parsed = UpdateSalonPlanSchema.safeParse(input);
   if (!parsed.success) return { success: false, error: "VALIDATION_ERROR" };
 
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient();
   const { error } = await supabase
     .from("salons")
     .update({ plan_id: parsed.data.plan_id })

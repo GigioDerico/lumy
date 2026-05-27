@@ -15,7 +15,7 @@ export default async function AdminEmpresasPage() {
         </div>
         <Link
           href="/admin/empresas/nova"
-          className="rounded-md bg-[#6F2D5C] px-4 py-2 text-sm font-medium text-white hover:bg-[#5a2449]"
+          className="inline-flex min-h-11 items-center rounded-md bg-[#6F2D5C] px-4 py-3 text-sm font-medium text-white hover:bg-[#5a2449]"
         >
           + Nova empresa
         </Link>
