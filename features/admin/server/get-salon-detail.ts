@@ -7,6 +7,7 @@ export type SalonDetail = {
   name: string;
   created_at: string;
   user_count: number;
+  plan_id: string | null;
   overrides: AdminSalonModuleRow[];
 };
 
@@ -19,13 +20,14 @@ export async function getSalonDetailForAdmin(
   const { data } = await supabase
     .from("salons")
     .select(
-      "id, name, created_at, profiles(count), salon_modules(module_key, enabled, updated_at)",
+      "id, name, created_at, plan_id, profiles(count), salon_modules(module_key, enabled, updated_at)",
     )
     .eq("id", id)
     .maybeSingle<{
       id: string;
       name: string;
       created_at: string;
+      plan_id: string | null;
       profiles: { count: number }[];
       salon_modules: AdminSalonModuleRow[];
     }>();
@@ -37,6 +39,7 @@ export async function getSalonDetailForAdmin(
     name: data.name,
     created_at: data.created_at,
     user_count: data.profiles[0]?.count ?? 0,
+    plan_id: data.plan_id,
     overrides: data.salon_modules,
   };
 }
