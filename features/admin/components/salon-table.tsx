@@ -42,7 +42,7 @@ export function SalonTable({ rows }: { rows: AdminSalonRow[] }) {
               <td className="py-3 text-right">
                 <Link
                   href={`/admin/empresas/${row.id}`}
-                  className="rounded-md bg-[#6F2D5C] px-3 py-1.5 text-white"
+                  className="inline-flex min-h-11 items-center rounded-md bg-[#6F2D5C] px-4 py-2.5 text-white"
                 >
                   Gerenciar
                 </Link>
@@ -71,7 +71,7 @@ export function SalonTable({ rows }: { rows: AdminSalonRow[] }) {
             <div className="mt-3">
               <Link
                 href={`/admin/empresas/${row.id}`}
-                className="inline-block rounded-md bg-[#6F2D5C] px-3 py-2 text-sm text-white"
+                className="inline-flex min-h-11 items-center rounded-md bg-[#6F2D5C] px-4 py-2.5 text-sm text-white"
               >
                 Gerenciar
               </Link>
