@@ -18,10 +18,11 @@ type PerfilPageProps = {
     name: string;
     createdAt: string;
   } | null;
+  hasPlan: boolean;
   isPlatformAdmin: boolean;
 };
 
-export function PerfilPage({ userId, name, email, avatarUrl, role, salon, isPlatformAdmin }: PerfilPageProps) {
+export function PerfilPage({ userId, name, email, avatarUrl, role, salon, hasPlan, isPlatformAdmin }: PerfilPageProps) {
   return (
     <section className="mx-auto w-full max-w-2xl space-y-4 md:space-y-6">
       <header>
@@ -59,7 +60,9 @@ export function PerfilPage({ userId, name, email, avatarUrl, role, salon, isPlat
         <SalaoCard salonName={salon.name} salonCreatedAt={salon.createdAt} />
       ) : null}
 
-      <AssinaturaCard salonCreatedAt={salon?.createdAt ?? new Date().toISOString()} />
+      {role === "admin" && hasPlan && (
+        <AssinaturaCard salonCreatedAt={salon?.createdAt ?? new Date().toISOString()} />
+      )}
     </section>
   );
 }

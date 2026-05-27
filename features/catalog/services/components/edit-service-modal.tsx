@@ -17,6 +17,7 @@ export function EditServiceModal({ service, onClose }: EditServiceModalProps) {
   const [name, setName] = useState(service.name);
   const [description, setDescription] = useState(service.description ?? "");
   const [price, setPrice] = useState(String(service.price));
+  const [promotionalPrice, setPromotionalPrice] = useState(service.promotional_price != null ? String(service.promotional_price) : "");
   const [duration, setDuration] = useState(String(service.duration_minutes));
   const [commissionPlus, setCommissionPlus] = useState(String(service.commission_plus));
   const [categoryId, setCategoryId] = useState(String(service.category?.id ?? ""));
@@ -36,6 +37,9 @@ export function EditServiceModal({ service, onClose }: EditServiceModalProps) {
 
     const priceValue = Number(price.replace(",", "."));
     if (priceValue !== service.price) payload.price = priceValue;
+
+    const promoValue = promotionalPrice ? Number(promotionalPrice.replace(",", ".")) : null;
+    if (promoValue !== service.promotional_price) payload.promotional_price = promoValue;
 
     const durationValue = Number(duration);
     if (durationValue !== service.duration_minutes) payload.duration_minutes = durationValue;
@@ -95,9 +99,9 @@ export function EditServiceModal({ service, onClose }: EditServiceModalProps) {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium">Preço (R$)</label>
+              <label className="mb-1 block text-sm font-medium">Preço normal (R$)</label>
               <input
                 type="number"
                 min={0.01}
@@ -108,6 +112,21 @@ export function EditServiceModal({ service, onClose }: EditServiceModalProps) {
                 required
               />
             </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">Preço promocional (R$)</label>
+              <input
+                type="number"
+                min={0.01}
+                step={0.01}
+                value={promotionalPrice}
+                onChange={(e) => setPromotionalPrice(e.target.value)}
+                placeholder="Opcional"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium">Duração (min)</label>
               <input

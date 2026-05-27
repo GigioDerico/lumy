@@ -1,13 +1,13 @@
 // app/(dashboard)/categorias/page.tsx
 import { redirect } from "next/navigation";
 
-import { createServerClient } from "@/lib/supabase/server";
 import { CategoriesPage } from "@/features/catalog/categories/components/categories-page";
+import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 
 export default async function Page() {
-  const supabase = await createServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const role = await getViewerRole();
+  if (!role) redirect("/login");
+  if (role === "receptionist") redirect("/comandas");
 
   return <CategoriesPage />;
 }

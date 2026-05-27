@@ -38,7 +38,14 @@ function ServiceCard({ service, onToggle, onDelete, onEdit }: { service: Service
           <Clock className="size-3.5" />
           {service.duration_minutes} min
         </span>
-        <span className="font-semibold text-foreground">{formatCurrency(service.price)}</span>
+        {service.promotional_price != null ? (
+          <span className="flex items-center gap-1.5">
+            <span className="text-xs line-through text-muted-foreground">{formatCurrency(service.price)}</span>
+            <span className="font-semibold text-rose-600">{formatCurrency(service.promotional_price)}</span>
+          </span>
+        ) : (
+          <span className="font-semibold text-foreground">{formatCurrency(service.price)}</span>
+        )}
       </div>
 
       <span className={`inline-block w-fit rounded-md px-2 py-0.5 text-xs font-medium ${badgeClass}`}>
@@ -64,7 +71,14 @@ function ServiceListItem({ service, onToggle, onDelete, onEdit }: { service: Ser
         </div>
         <p className="text-xs text-muted-foreground">{service.category?.name ?? "Sem categoria"} · {service.duration_minutes} min</p>
       </div>
-      <span className="shrink-0 text-sm font-semibold">{formatCurrency(service.price)}</span>
+      {service.promotional_price != null ? (
+        <span className="flex shrink-0 items-center gap-1.5">
+          <span className="text-xs line-through text-muted-foreground">{formatCurrency(service.price)}</span>
+          <span className="text-sm font-semibold text-rose-600">{formatCurrency(service.promotional_price)}</span>
+        </span>
+      ) : (
+        <span className="shrink-0 text-sm font-semibold">{formatCurrency(service.price)}</span>
+      )}
       <ActionMenu isActive={service.active} onToggleStatus={onToggle} onDelete={onDelete} onEdit={onEdit} />
     </div>
   );
@@ -191,6 +205,7 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [promotionalPrice, setPromotionalPrice] = useState("");
   const [duration, setDuration] = useState("");
   const [commissionPlus, setCommissionPlus] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -204,6 +219,7 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
     if (!name.trim() || !price || !duration) return;
 
     const priceValue = Number(price.replace(",", "."));
+    const promoValue = promotionalPrice ? Number(promotionalPrice.replace(",", ".")) : null;
     const durationValue = Number(duration);
     const commissionValue = Number(commissionPlus.replace(",", "."));
 
@@ -212,6 +228,7 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
         name: name.trim(),
         description: description.trim() || null,
         price: priceValue,
+        promotional_price: promoValue,
         duration_minutes: durationValue,
         commission_plus: commissionValue,
         category_id: categoryId ? Number(categoryId) : undefined,
@@ -260,9 +277,9 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium">Preço (R$)</label>
+              <label className="mb-1 block text-sm font-medium">Preço normal (R$)</label>
               <input
                 type="number"
                 min={0.01}
@@ -274,6 +291,21 @@ function NewServiceModal({ onClose }: { onClose: () => void }) {
                 required
               />
             </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">Preço promocional (R$)</label>
+              <input
+                type="number"
+                min={0.01}
+                step={0.01}
+                value={promotionalPrice}
+                onChange={(e) => setPromotionalPrice(e.target.value)}
+                placeholder="Opcional"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium">Duração (min)</label>
               <input

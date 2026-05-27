@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { startOfMonth, endOfMonth } from "date-fns";
+import { useState, useMemo } from "react";
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek } from "date-fns";
 import { LayoutGrid, List } from "lucide-react";
 
 import { KpiCards } from "./kpi-cards";
@@ -10,11 +10,19 @@ import { ComandaListView } from "./comanda-list-view";
 import { PeriodSelector } from "./period-selector";
 import { NovaComandaDialog } from "./nova-comanda-dialog";
 import { useComandasBoard } from "../hooks/use-comandas-board";
+import { useComandasRealtime } from "../hooks/use-comandas-realtime";
 import type { ComandasPeriod } from "../types";
 
 type ViewMode = "cards" | "lista";
 
-export function ComandasPage() {
+export function ComandasPage({
+  salonId,
+  viewerRole,
+}: {
+  salonId: string;
+  viewerRole: "admin" | "professional" | "receptionist";
+}) {
+  useComandasRealtime(salonId);
   const [period, setPeriod] = useState<ComandasPeriod>(() => {
     const now = new Date();
     return {
@@ -25,7 +33,13 @@ export function ComandasPage() {
   });
   const [viewMode, setViewMode] = useState<ViewMode>("cards");
 
+  const weekPeriod = useMemo(() => {
+    const now = new Date();
+    return { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }), label: "semana" as const };
+  }, []);
+
   const { data, isLoading, error } = useComandasBoard(period);
+  const { data: weekData } = useComandasBoard(weekPeriod);
 
   const emptyBoard = { abertas: [], emAtendimento: [], fechadas: [] };
   const emptyKpis = { abertas: 0, emAtendimento: 0, fechadas: 0, faturamento: 0, faturamentoAnterior: 0 };
@@ -49,7 +63,12 @@ export function ComandasPage() {
         </div>
       )}
 
-      <KpiCards kpis={data?.kpis ?? emptyKpis} isLoading={isLoading} />
+      <KpiCards
+        kpis={data?.kpis ?? emptyKpis}
+        faturamentoSemana={weekData?.kpis.faturamento ?? 0}
+        isLoading={isLoading}
+        viewerRole={viewerRole}
+      />
 
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

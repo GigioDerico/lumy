@@ -5,6 +5,8 @@ export interface Venda {
   totalAmount: number;
   closeTime: string;
   customerName: string | null;
+  paymentMethod: string | null;
+  employeeNames: string[];
 }
 
 export interface VendasKpis {
@@ -18,4 +20,13 @@ export interface VendasKpis {
 export interface VendasPeriodo {
   start: Date;
   end: Date;
+}
+
+export interface VendasFilters {
+  start: Date;
+  end: Date;
+  paymentMethod?: string;
+  customerSearch?: string;
+  employeeId?: string;
+  page?: number;
 }

@@ -29,6 +29,7 @@ export interface ServiceItem {
   name: string;
   description: string | null;
   price: number;
+  promotional_price: number | null;
   duration_minutes: number;
   commission_plus: number;
   category: ServiceCategorySummary | null;
@@ -55,6 +56,7 @@ export interface CreateServicePayload {
   name: string;
   description?: string | null;
   price: number;
+  promotional_price?: number | null;
   duration_minutes: number;
   commission_plus: number;
   category_id?: number;
@@ -66,6 +68,7 @@ export interface CreatedService {
   name: string;
   description: string | null;
   price: number;
+  promotional_price: number | null;
   duration_minutes: number;
   commission_plus: number;
   category_id: number | null;
@@ -77,6 +80,7 @@ export interface UpdateServicePayload {
   name?: string;
   description?: string | null;
   price?: number;
+  promotional_price?: number | null;
   duration_minutes?: number;
   commission_plus?: number;
   category_id?: number | null;
@@ -88,6 +92,7 @@ export interface UpdatedService {
   name: string;
   description: string | null;
   price: number;
+  promotional_price: number | null;
   duration_minutes: number;
   commission_plus: number;
   category_id: number | null;

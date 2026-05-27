@@ -46,14 +46,19 @@ function KpiCard({ label, value, icon, iconBg, delta }: KpiCardProps) {
 
 interface KpiCardsProps {
   kpis: ComandasKpis;
+  faturamentoSemana: number;
   isLoading?: boolean;
+  viewerRole?: "admin" | "professional" | "receptionist";
 }
 
-export function KpiCards({ kpis, isLoading }: KpiCardsProps) {
+export function KpiCards({ kpis, faturamentoSemana, isLoading, viewerRole }: KpiCardsProps) {
+  const showFinancial = viewerRole !== "receptionist";
+  const cardCount = showFinancial ? 5 : 3;
+
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
+      <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${showFinancial ? "lg:grid-cols-5" : "lg:grid-cols-3"}`}>
+        {Array.from({ length: cardCount }).map((_, i) => (
           <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />
         ))}
       </div>
@@ -63,7 +68,7 @@ export function KpiCards({ kpis, isLoading }: KpiCardsProps) {
   const delta = faturamentoDelta(kpis.faturamento, kpis.faturamentoAnterior);
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-4 ${showFinancial ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-3"}`}>
       <KpiCard
         label="Comandas Abertas"
         value={kpis.abertas}
@@ -82,22 +87,32 @@ export function KpiCards({ kpis, isLoading }: KpiCardsProps) {
         iconBg="bg-emerald-50"
         icon={<CheckCircle className="size-4 text-emerald-600" />}
       />
-      <KpiCard
-        label="Faturamento"
-        value={formatCurrency(kpis.faturamento)}
-        iconBg="bg-primary/10"
-        icon={<DollarSign className="size-4 text-primary" />}
-        delta={
-          delta && (
-            <span
-              className={`flex items-center gap-0.5 text-xs font-medium ${delta.up ? "text-emerald-600" : "text-red-500"}`}
-            >
-              {delta.up ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-              {delta.percent.toFixed(1)}% vs. anterior
-            </span>
-          )
-        }
-      />
+      {showFinancial && (
+        <>
+          <KpiCard
+            label="Receita da Semana"
+            value={formatCurrency(faturamentoSemana)}
+            iconBg="bg-violet-50"
+            icon={<TrendingUp className="size-4 text-violet-600" />}
+          />
+          <KpiCard
+            label="Receita Total"
+            value={formatCurrency(kpis.faturamento)}
+            iconBg="bg-primary/10"
+            icon={<DollarSign className="size-4 text-primary" />}
+            delta={
+              delta && (
+                <span
+                  className={`flex items-center gap-0.5 text-xs font-medium ${delta.up ? "text-emerald-600" : "text-red-500"}`}
+                >
+                  {delta.up ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+                  {delta.percent.toFixed(1)}% vs. anterior
+                </span>
+              )
+            }
+          />
+        </>
+      )}
     </div>
   );
 }

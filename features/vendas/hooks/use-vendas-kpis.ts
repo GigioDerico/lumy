@@ -10,13 +10,12 @@ async function fetchVendasKpis(start: Date, end: Date): Promise<VendasKpis> {
   return res.json() as Promise<VendasKpis>;
 }
 
-export function useVendasKpis(referenceDate?: Date) {
-  const ref = referenceDate ?? new Date();
-  const start = startOfMonth(ref);
-  const end = endOfMonth(ref);
+export function useVendasKpis(start?: Date, end?: Date) {
+  const s = start ?? startOfMonth(new Date());
+  const e = end ?? endOfMonth(new Date());
   return useQuery<VendasKpis, Error>({
-    queryKey: ["vendas", "kpis", start.toISOString()],
-    queryFn: () => fetchVendasKpis(start, end),
+    queryKey: ["vendas", "kpis", s.toISOString(), e.toISOString()],
+    queryFn: () => fetchVendasKpis(s, e),
     staleTime: 30_000,
   });
 }

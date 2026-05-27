@@ -1,6 +1,11 @@
+import { redirect } from "next/navigation";
+
 import { EmployeesList } from "@/features/employees";
+import { getViewerRole } from "@/lib/supabase/get-viewer-role";
 
 export default async function FuncionariosPage() {
+  const role = await getViewerRole();
+  if (role === "receptionist") redirect("/comandas");
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:gap-6">
       <header>

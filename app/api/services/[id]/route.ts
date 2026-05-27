@@ -27,6 +27,12 @@ const UpdateServiceSchema = z
       .gt(0, "price deve ser maior que zero")
       .refine(hasAtMostTwoDecimals, "price deve ter no máximo 2 casas decimais")
       .optional(),
+    promotional_price: z
+      .number()
+      .gt(0, "promotional_price deve ser maior que zero")
+      .refine(hasAtMostTwoDecimals, "promotional_price deve ter no máximo 2 casas decimais")
+      .nullable()
+      .optional(),
     duration_minutes: z.number().int().gt(0, "duration_minutes deve ser maior que zero").optional(),
     commission_plus: z
       .number()
@@ -41,6 +47,7 @@ const UpdateServiceSchema = z
       payload.name !== undefined ||
       payload.description !== undefined ||
       payload.price !== undefined ||
+      payload.promotional_price !== undefined ||
       payload.duration_minutes !== undefined ||
       payload.commission_plus !== undefined ||
       payload.category_id !== undefined ||
@@ -69,6 +76,7 @@ type UpdatedServiceRow = {
   name: string;
   description: string | null;
   price: number;
+  promotional_price: number | null;
   duration_minutes: number;
   commission_plus: number;
   category_id: number | null;
@@ -173,6 +181,9 @@ export async function PUT(
     if (payload.price !== undefined) {
       updateData.price = Math.round(payload.price * 100);
     }
+    if (payload.promotional_price !== undefined) {
+      updateData.promotional_price = payload.promotional_price != null ? Math.round(payload.promotional_price * 100) : null;
+    }
     if (payload.duration_minutes !== undefined) {
       updateData.duration_minutes = payload.duration_minutes;
     }
@@ -192,7 +203,7 @@ export async function PUT(
       .eq("public_id", serviceId)
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
-      .select("public_id, name, description, price, duration_minutes, commission_plus, category_id, active, updated_at")
+      .select("public_id, name, description, price, promotional_price, duration_minutes, commission_plus, category_id, active, updated_at")
       .maybeSingle<UpdatedServiceRow>();
 
     if (updateError) {
@@ -212,6 +223,7 @@ export async function PUT(
       name: updatedService.name,
       description: updatedService.description ?? null,
       price: Number(updatedService.price) / 100,
+      promotional_price: updatedService.promotional_price != null ? Number(updatedService.promotional_price) / 100 : null,
       duration_minutes: Number(updatedService.duration_minutes),
       commission_plus: Number(updatedService.commission_plus),
       category_id: updatedService.category_id ?? null,

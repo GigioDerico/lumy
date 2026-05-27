@@ -4,6 +4,7 @@ export interface ServiceItem {
   name: string;
   description: string | null;
   price: number;
+  promotional_price: number | null;
   duration_minutes: number;
   commission_plus: number;
   category: { id: number; name: string } | null;

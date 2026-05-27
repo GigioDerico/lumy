@@ -34,15 +34,18 @@ export default async function PerfilRoute() {
 
   let salon: { name: string; createdAt: string } | null = null;
 
+  let hasPlan = false;
+
   if (profile.role === "admin") {
     const { data: salonData } = await admin
       .from("salons")
-      .select("name, created_at")
+      .select("name, created_at, plan_id")
       .eq("id", profile.salon_id)
-      .maybeSingle<{ name: string; created_at: string }>();
+      .maybeSingle<{ name: string; created_at: string; plan_id: string | null }>();
 
     if (salonData) {
       salon = { name: salonData.name, createdAt: salonData.created_at };
+      hasPlan = salonData.plan_id !== null;
     }
   } else {
     const { data: salonData } = await admin
@@ -64,6 +67,7 @@ export default async function PerfilRoute() {
       avatarUrl={profile.avatar_url}
       role={profile.role}
       salon={salon}
+      hasPlan={hasPlan}
       isPlatformAdmin={profile.is_platform_admin ?? false}
     />
   );

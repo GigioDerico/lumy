@@ -1,5 +1,6 @@
 export interface Employee {
   id: number;
+  uuid?: string;
   name: string;
   email: string | null;
   phone: string | null;
