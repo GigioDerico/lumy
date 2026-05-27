@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "crypto";
-import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/admin/is-platform-admin";
 import { CreateSalonSchema } from "../schemas/create-salon.schema";
 
@@ -58,10 +58,9 @@ export async function createSalonWithAdmin(
   }
 
   const userId = authData.user.id;
-  const supabase = await createServerClient();
 
   // 2. Criar salon
-  const { data: salon, error: salonError } = await supabase
+  const { data: salon, error: salonError } = await serviceClient
     .from("salons")
     .insert({ name, plan_id })
     .select("id")
@@ -73,7 +72,7 @@ export async function createSalonWithAdmin(
   }
 
   // 3. Criar profile
-  const { error: profileError } = await supabase
+  const { error: profileError } = await serviceClient
     .from("profiles")
     .insert({ user_id: userId, salon_id: salon.id, role: "admin" });
 
@@ -81,19 +80,19 @@ export async function createSalonWithAdmin(
     await serviceClient.auth.admin.deleteUser(userId);
     // Note: Using session client for rollback. This works because the user has RLS access
     // to their own newly-created salon. In production, consider service role for guaranteed cleanup.
-    await supabase.from("salons").delete().eq("id", salon.id);
+    await serviceClient.from("salons").delete().eq("id", salon.id);
     return { success: false, error: "Erro ao criar perfil. Tente novamente." };
   }
 
   // 4. Seed salon_modules: desabilitar módulos fora do plano
   if (plan_id) {
-    const { data: planModules } = await supabase
+    const { data: planModules } = await serviceClient
       .from("plan_modules")
       .select("module_key")
       .eq("plan_id", plan_id)
       .returns<{ module_key: string }[]>();
 
-    const { data: allModules } = await supabase
+    const { data: allModules } = await serviceClient
       .from("modules")
       .select("key, is_core")
       .returns<{ key: string; is_core: boolean }[]>();
@@ -104,7 +103,7 @@ export async function createSalonWithAdmin(
     );
 
     if (modulesToDisable.length > 0) {
-      const { error: seedError } = await supabase.from("salon_modules").insert(
+      const { error: seedError } = await serviceClient.from("salon_modules").insert(
         modulesToDisable.map((m) => ({
           salon_id: salon.id,
           module_key: m.key,
