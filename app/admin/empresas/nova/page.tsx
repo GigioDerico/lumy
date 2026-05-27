@@ -39,7 +39,7 @@ export default function NovaEmpresaPage() {
           <div className="mt-4">
             <Link
               href="/admin/empresas"
-              className="inline-block rounded-md bg-[#6F2D5C] px-4 py-2 text-sm font-medium text-white"
+              className="inline-block rounded-md bg-[#6F2D5C] px-4 py-3 text-sm font-medium text-white"
             >
               Voltar para Empresas
             </Link>
@@ -75,7 +75,7 @@ export default function NovaEmpresaPage() {
             type="text"
             required
             minLength={2}
-            className="w-full rounded-md border border-black/20 px-3 py-2 text-sm focus:border-[#6F2D5C] focus:outline-none"
+            className="w-full rounded-md border border-black/20 px-3 py-3 text-sm focus:border-[#6F2D5C] focus:outline-none"
             placeholder="Ex: Studio Aline"
           />
         </div>
@@ -89,7 +89,7 @@ export default function NovaEmpresaPage() {
             name="email"
             type="email"
             required
-            className="w-full rounded-md border border-black/20 px-3 py-2 text-sm focus:border-[#6F2D5C] focus:outline-none"
+            className="w-full rounded-md border border-black/20 px-3 py-3 text-sm focus:border-[#6F2D5C] focus:outline-none"
             placeholder="admin@salao.com"
           />
         </div>
@@ -101,7 +101,7 @@ export default function NovaEmpresaPage() {
           <select
             id="plan_id"
             name="plan_id"
-            className="w-full rounded-md border border-black/20 px-3 py-2 text-sm focus:border-[#6F2D5C] focus:outline-none"
+            className="w-full rounded-md border border-black/20 px-3 py-3 text-sm focus:border-[#6F2D5C] focus:outline-none"
           >
             <option value="">Nenhum</option>
             {PLANS.map((p) => (
@@ -113,7 +113,7 @@ export default function NovaEmpresaPage() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-md bg-[#6F2D5C] py-2.5 text-sm font-medium text-white hover:bg-[#5a2449] disabled:opacity-60"
+          className="w-full rounded-md bg-[#6F2D5C] py-3 text-sm font-medium text-white hover:bg-[#5a2449] disabled:opacity-60"
         >
           {isPending ? "Criando..." : "Criar empresa"}
         </button>
