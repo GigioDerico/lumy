@@ -68,10 +68,10 @@ const adminNavItems: NavItem[] = [
 const financeNavItems: NavItem[] = [
   { href: "/vendas",        label: "Vendas",          icon: ShoppingBag,    moduleKey: "vendas"      },
   { href: "/caixa",         label: "Caixa",           icon: Wallet                                   },
-  { href: "/pagamento",     label: "Comissões",       icon: DollarSign,     moduleKey: "pagamentos"  },
   { href: "/pagamentos",    label: "Pagamentos",      icon: CreditCard,     moduleKey: "pagamentos"  },
   { href: "/fluxo-caixa",   label: "Fluxo de Caixa", icon: ArrowLeftRight, moduleKey: "fluxo-caixa" },
   { href: "/despesas",      label: "Despesas",        icon: TrendingDown,   moduleKey: "despesas"    },
+  { href: "/pagamento",     label: "Comissões",       icon: DollarSign,     moduleKey: "pagamentos"  },
   { href: "/vales",         label: "Vales",           icon: Wallet,         moduleKey: "vales"       },
 ];
 
