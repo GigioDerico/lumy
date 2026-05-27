@@ -20,6 +20,10 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "Lumy",
   description: "Gestão premium para salões e estúdios de beleza.",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
