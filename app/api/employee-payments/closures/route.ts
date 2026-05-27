@@ -8,6 +8,32 @@ const QuerySchema = z.object({
   status: z.enum(["pending", "paid"]).optional(),
 });
 
+type ProfileRow = {
+  role: string;
+  salon_id: string;
+  user_id: string;
+};
+
+async function canReadEmployeePayments(
+  admin: ReturnType<typeof createServiceRoleClient>,
+  profile: ProfileRow,
+  employeePublicId: number
+) {
+  if (profile.role === "admin") return true;
+  if (profile.role !== "professional") return false;
+
+  const { data: employee } = await admin
+    .from("employees")
+    .select("public_id")
+    .eq("salon_id", profile.salon_id)
+    .eq("user_id", profile.user_id)
+    .eq("public_id", employeePublicId)
+    .is("deleted_at", null)
+    .maybeSingle<{ public_id: number }>();
+
+  return Boolean(employee);
+}
+
 export async function GET(request: NextRequest) {
   try {
     const supabase = await createServerClient();
@@ -17,11 +43,9 @@ export async function GET(request: NextRequest) {
     const admin = createServiceRoleClient();
     const { data: profile } = await admin
       .from("profiles")
-      .select("role, salon_id")
+      .select("role, salon_id, user_id")
       .eq("user_id", user.id)
-      .maybeSingle<{ role: string; salon_id: string }>();
-
-    if (!profile || profile.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      .maybeSingle<ProfileRow>();
 
     const searchParams = request.nextUrl.searchParams;
     const parsed = QuerySchema.safeParse({
@@ -30,6 +54,10 @@ export async function GET(request: NextRequest) {
     });
 
     if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
+
+    if (!profile || !(await canReadEmployeePayments(admin, profile, parsed.data.employeePublicId))) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
 
     const { data, error } = await admin.rpc("get_employee_payment_closures", {
       p_salon_id: profile.salon_id,

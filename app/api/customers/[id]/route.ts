@@ -6,6 +6,7 @@ import type { CustomerDetailResponse, UpdatedCustomer } from "@/features/custome
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
+const READ_ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
 
 const PHONE_REGEX = /^\(?[1-9]{2}\)?\s?[2-9]\d{3,4}-?\d{4}$/;
 
@@ -57,7 +58,7 @@ export async function GET(
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+  if (!(READ_ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -75,14 +76,15 @@ export async function GET(
   }
 
   const result = data as unknown as CustomerDetailResponse;
+  const canViewFinancials = profile.role === "admin" || profile.role === "receptionist";
 
   return NextResponse.json({
     ...result,
     birthday: formatBirthday(result),
-    total_spent: result.total_spent / 100,
+    total_spent: canViewFinancials ? result.total_spent / 100 : 0,
     service_history: result.service_history.map((entry) => ({
       ...entry,
-      price: entry.price / 100,
+      price: canViewFinancials ? entry.price / 100 : 0,
     })),
   });
 }

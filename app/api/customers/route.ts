@@ -6,6 +6,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 import type { CreatedCustomer, Customer, CustomersResponse } from "@/features/customers/types";
 
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
+const READ_ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
 
 const QuerySchema = z.object({
   page:   z.coerce.number().int().min(1).default(1),
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+  if (!(READ_ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -167,7 +168,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
+  if (!(READ_ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -184,6 +185,7 @@ export async function GET(request: NextRequest) {
     const result = data as unknown as RpcResult;
     const total = Number(result.total_count);
 
+    const canViewFinancials = profile.role === "admin" || profile.role === "receptionist";
     const customers: Customer[] = result.customers.map((row) => ({
       id:                  row.id,
       name:                row.name,
@@ -196,7 +198,7 @@ export async function GET(request: NextRequest) {
       preferences:         row.preferences ?? null,
       created_at:          row.created_at,
       total_appointments:  Number(row.total_appointments),
-      total_spent:         Number(row.total_spent) / 100,
+      total_spent:         canViewFinancials ? Number(row.total_spent) / 100 : 0,
       last_appointment:    row.last_appointment ?? null,
     }));
 

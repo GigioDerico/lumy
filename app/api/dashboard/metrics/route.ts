@@ -9,7 +9,7 @@ type RpcError = {
   message?: string;
 };
 
-const ALLOWED_ROLES = ["admin", "receptionist"] as const;
+const ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
 
 function getBirthdayPeriod(request: NextRequest): BirthdayPeriod {
   return request.nextUrl.searchParams.get("birthdayPeriod") === "today" ? "today" : "week";

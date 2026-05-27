@@ -17,6 +17,7 @@ export default async function PagamentoRoutePage() {
 
   // Professional: resolve their own employee public_id for locked view
   let lockedEmployeePublicId: number | undefined;
+  let lockedEmployeeName: string | undefined;
   if (role === "professional") {
     const supabase = await createServerClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -24,14 +25,20 @@ export default async function PagamentoRoutePage() {
       const admin = createServiceRoleClient();
       const { data: emp } = await admin
         .from("employees")
-        .select("public_id")
+        .select("public_id, name")
         .eq("user_id", user.id)
         .eq("salon_id", salonId)
         .is("deleted_at", null)
-        .maybeSingle<{ public_id: number }>();
+        .maybeSingle<{ public_id: number; name: string }>();
       lockedEmployeePublicId = emp?.public_id ?? undefined;
+      lockedEmployeeName = emp?.name ?? undefined;
     }
   }
 
-  return <EmployeePaymentsPage lockedEmployeePublicId={lockedEmployeePublicId} />;
+  return (
+    <EmployeePaymentsPage
+      lockedEmployeePublicId={lockedEmployeePublicId}
+      lockedEmployeeName={lockedEmployeeName}
+    />
+  );
 }

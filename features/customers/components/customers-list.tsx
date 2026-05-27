@@ -51,9 +51,11 @@ function formatDate(isoString: string): string {
 function CustomerRow({
   customer,
   canEdit,
+  canViewFinancials,
 }: {
   customer: Customer;
   canEdit: boolean;
+  canViewFinancials: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -103,10 +105,12 @@ function CustomerRow({
               )}
             </div>
 
-            <p className="hidden shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums sm:inline-flex">
-              <CircleDollarSign className="size-4 text-muted-foreground" />
-              {formatCurrency(customer.total_spent)}
-            </p>
+            {canViewFinancials ? (
+              <p className="hidden shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums sm:inline-flex">
+                <CircleDollarSign className="size-4 text-muted-foreground" />
+                {formatCurrency(customer.total_spent)}
+              </p>
+            ) : null}
 
             <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {customer.total_appointments}{" "}
@@ -129,7 +133,7 @@ function CustomerRow({
             </DialogDescription>
           </DialogHeader>
 
-          <CustomerDetailsContent
+            <CustomerDetailsContent
             key={[
               customer.id,
               customer.name,
@@ -138,9 +142,10 @@ function CustomerRow({
               customer.birthday,
               customer.preferences?.notes,
             ].join(":")}
-            customer={customer}
-            canEdit={canEdit}
-            onDirtyChange={setHasUnsavedChanges}
+              customer={customer}
+              canEdit={canEdit}
+              canViewFinancials={canViewFinancials}
+              onDirtyChange={setHasUnsavedChanges}
             onClose={handleCloseDialog}
             onSaved={() => {
               setHasUnsavedChanges(false);
@@ -175,6 +180,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
   });
 
   const canEditCustomers = viewerRole === "admin" || viewerRole === "receptionist";
+  const canViewFinancials = viewerRole === "admin" || viewerRole === "receptionist";
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -193,7 +199,7 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <NewCustomerDialog />
+          {canEditCustomers ? <NewCustomerDialog /> : null}
           <div className="relative flex-1 sm:flex-none sm:w-64">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -238,7 +244,12 @@ export function CustomersList({ viewerRole }: CustomersListProps) {
         <>
           <ul className="divide-y divide-border/60">
             {data.customers.map((customer) => (
-              <CustomerRow key={customer.id} customer={customer} canEdit={canEditCustomers} />
+              <CustomerRow
+                key={customer.id}
+                customer={customer}
+                canEdit={canEditCustomers}
+                canViewFinancials={canViewFinancials}
+              />
             ))}
           </ul>
 

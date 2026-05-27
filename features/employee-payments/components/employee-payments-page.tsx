@@ -32,12 +32,29 @@ function getMonthBounds(): { from: string; to: string } {
 
 interface EmployeePaymentsPageProps {
   lockedEmployeePublicId?: number;
+  lockedEmployeeName?: string;
 }
 
-export function EmployeePaymentsPage({ lockedEmployeePublicId }: EmployeePaymentsPageProps) {
+export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeName }: EmployeePaymentsPageProps) {
   const isLocked = lockedEmployeePublicId !== undefined;
-  const { data: employeesData } = useEmployees();
-  const employees = employeesData?.employees ?? [];
+  const { data: employeesData } = useEmployees({}, { enabled: !isLocked });
+  const employees = isLocked
+    ? lockedEmployeePublicId !== undefined
+      ? [{
+          id: lockedEmployeePublicId,
+          name: lockedEmployeeName ?? "Profissional",
+          email: null,
+          phone: null,
+          role: "professional" as const,
+          is_active: true,
+          invite_pending: false,
+          total_services: 0,
+          total_commissions: 0,
+          commission_rate: 0,
+          created_at: "",
+        }]
+      : []
+    : employeesData?.employees ?? [];
 
   const [selectedEmployeePublicId, setSelectedEmployeePublicId] = useState<number>(lockedEmployeePublicId ?? 0);
   const [periodFrom, setPeriodFrom] = useState(getMonthBounds().from);

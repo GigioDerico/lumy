@@ -15,6 +15,7 @@ import type { Customer, CustomerPreferences, UpdateCustomerPayload } from "../ty
 type CustomerDetailsContentProps = {
   customer: Customer;
   canEdit: boolean;
+  canViewFinancials: boolean;
   onDirtyChange: (dirty: boolean) => void;
   onClose: () => void;
   onSaved: () => void;
@@ -90,6 +91,7 @@ function getPreferencesPayload(
 export function CustomerDetailsContent({
   customer,
   canEdit,
+  canViewFinancials,
   onDirtyChange,
   onClose,
   onSaved,
@@ -193,15 +195,17 @@ export function CustomerDetailsContent({
             </p>
             <p className="text-base font-semibold tabular-nums">{customer.total_appointments}</p>
           </div>
-          <div className="rounded-xl border border-border/60 p-3">
-            <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <CircleDollarSign className="size-3.5" />
-              Total gasto
-            </p>
-            <p className="text-base font-semibold tabular-nums">
-              {formatCurrency(customer.total_spent)}
-            </p>
-          </div>
+          {canViewFinancials ? (
+            <div className="rounded-xl border border-border/60 p-3">
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <CircleDollarSign className="size-3.5" />
+                Total gasto
+              </p>
+              <p className="text-base font-semibold tabular-nums">
+                {formatCurrency(customer.total_spent)}
+              </p>
+            </div>
+          ) : null}
           <div className="rounded-xl border border-border/60 p-3">
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock className="size-3.5" />

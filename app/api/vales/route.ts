@@ -5,6 +5,12 @@ import { z } from "zod";
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
+const READ_ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
+
+const GetValesQuerySchema = z.object({
+  employeePublicId: z.coerce.number().int().positive().optional(),
+  status: z.enum(["open", "approved", "settled", "paid"]).optional(),
+});
 
 const CreateValeSchema = z.object({
   employeePublicId: z.number().int().positive(),
@@ -27,19 +33,22 @@ async function getAuthenticatedProfile() {
     .maybeSingle<{ role: string; salon_id: string; user_id: string }>();
 
   if (profileError || !profile) return { unauthorized: true as const };
-  if (!(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
-    return { unauthorized: false as const, forbidden: true as const, profile };
-  }
   return { unauthorized: false as const, forbidden: false as const, profile };
 }
 
-export async function GET(_request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
     const auth = await getAuthenticatedProfile();
     if (auth.unauthorized) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    if (auth.forbidden) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    if (!(READ_ALLOWED_ROLES as readonly string[]).includes(auth.profile.role)) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
 
     const adminClient = createServiceRoleClient();
+    const parsed = GetValesQuerySchema.safeParse(
+      Object.fromEntries(request.nextUrl.searchParams.entries())
+    );
+    if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
 
     // 1. Buscar vales
     type ValeRow = {
@@ -55,13 +64,42 @@ export async function GET(_request: NextRequest) {
       requested_at: string;
     };
 
-    const { data: valesData, error: valesError } = await adminClient
+    let employeeId: string | null = null;
+    if (parsed.data.employeePublicId !== undefined) {
+      let employeeQuery = adminClient
+        .from("employees")
+        .select("id, user_id")
+        .eq("salon_id", auth.profile.salon_id)
+        .eq("public_id", parsed.data.employeePublicId)
+        .is("deleted_at", null);
+
+      if (auth.profile.role === "professional") {
+        employeeQuery = employeeQuery.eq("user_id", auth.profile.user_id);
+      }
+
+      const { data: employee } = await employeeQuery.maybeSingle<{ id: string; user_id: string }>();
+      if (!employee) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      employeeId = employee.id;
+    } else if (auth.profile.role === "professional") {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+
+    let valesQuery = adminClient
       .from("employee_advances")
       .select("id, public_id, employee_id, amount, status, reason, due_date, settlement_type, settled_at, requested_at")
       .eq("salon_id", auth.profile.salon_id)
       .order("requested_at", { ascending: false })
-      .limit(50)
-      .returns<ValeRow[]>();
+      .limit(50);
+
+    if (employeeId) {
+      valesQuery = valesQuery.eq("employee_id", employeeId);
+    }
+
+    if (parsed.data.status) {
+      valesQuery = valesQuery.eq("status", parsed.data.status === "open" ? "approved" : parsed.data.status);
+    }
+
+    const { data: valesData, error: valesError } = await valesQuery.returns<ValeRow[]>();
 
     if (valesError) {
       console.error("[GET /api/vales] employee_advances error:", valesError);
@@ -122,7 +160,9 @@ export async function POST(request: NextRequest) {
   try {
     const auth = await getAuthenticatedProfile();
     if (auth.unauthorized) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    if (auth.forbidden) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    if (!(ALLOWED_ROLES as readonly string[]).includes(auth.profile.role)) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
 
     const body = (await request.json().catch(() => null)) as unknown;
     const parsed = CreateValeSchema.safeParse(body ?? {});

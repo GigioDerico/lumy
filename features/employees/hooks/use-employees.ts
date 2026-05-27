@@ -4,6 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import type { EmployeesFilters, EmployeesResponse } from "../types";
 
+type UseEmployeesOptions = {
+  enabled?: boolean;
+};
+
 async function fetchEmployees(filters: EmployeesFilters = {}): Promise<EmployeesResponse> {
   const page = filters.page ?? 1;
   const limit = filters.limit ?? 20;
@@ -25,7 +29,7 @@ async function fetchEmployees(filters: EmployeesFilters = {}): Promise<Employees
   return response.json() as Promise<EmployeesResponse>;
 }
 
-export function useEmployees(filters: EmployeesFilters = {}) {
+export function useEmployees(filters: EmployeesFilters = {}, options: UseEmployeesOptions = {}) {
   const page = filters.page ?? 1;
   const limit = filters.limit ?? 20;
   const search = filters.search ?? "";
@@ -33,6 +37,7 @@ export function useEmployees(filters: EmployeesFilters = {}) {
   return useQuery({
     queryKey: ["employees", { page, limit, search }],
     queryFn: () => fetchEmployees({ page, limit, search }),
+    enabled: options.enabled ?? true,
     staleTime: 30_000,
   });
 }
