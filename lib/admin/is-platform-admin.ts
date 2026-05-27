@@ -1,6 +1,7 @@
+import { cache } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 
-export async function isPlatformAdmin(): Promise<boolean> {
+export const isPlatformAdmin = cache(async function isPlatformAdmin(): Promise<boolean> {
   const supabase = await createServerClient();
   const {
     data: { user },
@@ -17,4 +18,4 @@ export async function isPlatformAdmin(): Promise<boolean> {
     .maybeSingle<{ is_platform_admin: boolean; is_active: boolean }>();
 
   return Boolean(data?.is_platform_admin && data?.is_active);
-}
+});
