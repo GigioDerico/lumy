@@ -1,4 +1,4 @@
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { isPlatformAdmin } from "@/lib/admin/is-platform-admin";
 import type { AdminSalonRow } from "../types";
 
@@ -17,7 +17,7 @@ export async function listSalonsForAdmin(): Promise<AdminSalonRow[]> {
     return [];
   }
 
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient();
 
   const [{ data: salons }, { data: modules }] = await Promise.all([
     supabase
