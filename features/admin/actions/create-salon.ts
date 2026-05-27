@@ -54,6 +54,11 @@ export async function createSalonWithAdmin(
   });
 
   if (authError) {
+    console.error("[createSalonWithAdmin] auth.admin.createUser error", {
+      code: authError.code,
+      message: authError.message,
+      status: authError.status,
+    });
     if (isEmailAlreadyExistsError(authError)) {
       return { success: false, error: "E-mail já cadastrado no sistema." };
     }
@@ -61,6 +66,7 @@ export async function createSalonWithAdmin(
   }
 
   if (!authData.user) {
+    console.error("[createSalonWithAdmin] authData.user é null após createUser");
     return { success: false, error: "Erro ao criar usuário. Tente novamente." };
   }
 
@@ -73,10 +79,17 @@ export async function createSalonWithAdmin(
   );
 
   if (rpcError || !rpcData) {
+    console.error("[createSalonWithAdmin] register_salon_admin_by_platform error", {
+      code: rpcError?.code,
+      message: rpcError?.message,
+      details: rpcError?.details,
+      hint: rpcError?.hint,
+      rpcData,
+    });
     try {
       await serviceClient.auth.admin.deleteUser(userId);
-    } catch {
-      // rollback best-effort
+    } catch (rollbackErr) {
+      console.error("[createSalonWithAdmin] rollback deleteUser falhou", rollbackErr);
     }
     return { success: false, error: "Erro ao criar empresa. Tente novamente." };
   }
@@ -111,6 +124,13 @@ export async function createSalonWithAdmin(
         })),
       );
       if (seedError) {
+        console.error("[createSalonWithAdmin] salon_modules seed error", {
+          code: seedError.code,
+          message: seedError.message,
+          details: seedError.details,
+          salonId,
+          plan_id,
+        });
         return { success: false, error: "Empresa criada mas módulos não configurados. Contate o suporte." };
       }
     }
