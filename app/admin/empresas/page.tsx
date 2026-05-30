@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { listSalonsForAdmin } from "@/features/admin/server/list-salons";
+import { listPlansForAdmin } from "@/features/admin/server/list-plans";
 import { SalonTable } from "@/features/admin/components/salon-table";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminEmpresasPage() {
-  const rows = await listSalonsForAdmin();
+  const [rows, plans] = await Promise.all([
+    listSalonsForAdmin(),
+    listPlansForAdmin(),
+  ]);
+
   return (
     <section>
       <header className="mb-6 flex items-center justify-between">
@@ -20,7 +25,7 @@ export default async function AdminEmpresasPage() {
           + Nova empresa
         </Link>
       </header>
-      <SalonTable rows={rows} />
+      <SalonTable rows={rows} plans={plans.map((p) => ({ id: p.id, name: p.name }))} />
     </section>
   );
 }
