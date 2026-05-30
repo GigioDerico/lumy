@@ -81,5 +81,5 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
     return { success: false, error: "SERVER_ERROR" };
   }
 
-  redirect("/dashboard");
+  redirect("/aguardando-aprovacao");
 }
