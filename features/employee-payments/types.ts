@@ -1,4 +1,5 @@
 export type ClosureStatus = "pending" | "paid";
+export type EmployeePaymentMethod = "Dinheiro" | "PIX" | "Cartão";
 
 export interface UnpaidCommission {
   commission_id: string;
@@ -20,6 +21,8 @@ export interface EmployeeClosure {
   receipt_path: string | null;
   created_at: string;
   expense_id: string | null;
+  payment_method: EmployeePaymentMethod | null;
+  cash_withdrawal_id: string | null;
 }
 
 export interface EmployeePaymentKpis {
@@ -34,12 +37,16 @@ export interface ClosePaymentPayload {
   to: string;
   commissionIds: string[];
   valeIds: string[];
+  createExpense?: boolean;
+  registerCashOutflow?: boolean;
+  paymentMethod?: EmployeePaymentMethod | null;
 }
 
 export interface PayClosurePayload {
   closurePublicId: number;
   createExpense?: boolean;
-  markAsPaid?: boolean;
+  registerCashOutflow?: boolean;
+  paymentMethod?: EmployeePaymentMethod | null;
 }
 
 export interface OpenVale {

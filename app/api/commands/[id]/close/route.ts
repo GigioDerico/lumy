@@ -111,6 +111,17 @@ export async function POST(
 
   const adminClient = createServiceRoleClient();
 
+  const { data: openSession } = await adminClient
+    .from("cashier_day_sessions")
+    .select("id")
+    .eq("salon_id", auth.profile.salon_id)
+    .is("closed_at", null)
+    .maybeSingle();
+
+  if (!openSession) {
+    return NextResponse.json({ error: "caixa_closed" }, { status: 409 });
+  }
+
   try {
     const { data: rpcData, error: rpcError } = await adminClient.rpc("close_cashier_ticket", {
       p_ticket_id: parsedParams.data.id,

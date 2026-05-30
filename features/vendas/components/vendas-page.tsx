@@ -197,7 +197,7 @@ export function VendasPage() {
             >
               <option value="">Todos</option>
               {(funcionarios ?? []).map((emp) => (
-                <option key={emp.id} value={emp.id}>{emp.name}</option>
+                <option key={emp.uuid ?? `emp-${emp.id}`} value={emp.id}>{emp.name}</option>
               ))}
             </select>
           </div>

@@ -7,9 +7,15 @@ import { NovoValeDialog } from "./novo-vale-dialog";
 import { useValesKpis } from "../hooks/use-vales-kpis";
 import { useVales, useResumoColaboradores } from "../hooks/use-vales";
 
-export function ValesPage() {
+interface ValesPageProps {
+  lockedEmployeePublicId?: number;
+  lockedEmployeeName?: string;
+}
+
+export function ValesPage({ lockedEmployeePublicId, lockedEmployeeName }: ValesPageProps) {
   const { data: kpis, isLoading: kpisLoading } = useValesKpis();
-  const { data: valesData } = useVales();
+  const isLocked = lockedEmployeePublicId !== undefined;
+  const { data: valesData } = useVales(isLocked ? lockedEmployeePublicId : undefined);
   const resumo = useResumoColaboradores(valesData?.vales ?? []);
 
   const emptyKpis = { ativosTotal: 0, totalConcedido: 0, colaboradoresCount: 0, taxaQuitacao: 0 };
@@ -20,18 +26,26 @@ export function ValesPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Vales</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Gerencie adiantamentos e vales de colaboradores.
+            {isLocked
+              ? "Seus vales e adiantamentos."
+              : "Gerencie adiantamentos e vales de colaboradores."}
           </p>
         </div>
-        <NovoValeDialog />
+        <NovoValeDialog
+          lockedEmployeePublicId={lockedEmployeePublicId}
+          lockedEmployeeName={lockedEmployeeName}
+        />
       </div>
 
-      <ValesKpiCards kpis={kpis ?? emptyKpis} isLoading={kpisLoading} />
-
-      <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-        <h2 className="mb-4 text-base font-semibold text-foreground">Resumo por Profissional</h2>
-        <ResumoPorProfissional resumo={resumo} />
-      </div>
+      {!isLocked && (
+        <>
+          <ValesKpiCards kpis={kpis ?? emptyKpis} isLoading={kpisLoading} />
+          <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <h2 className="mb-4 text-base font-semibold text-foreground">Resumo por Profissional</h2>
+            <ResumoPorProfissional resumo={resumo} />
+          </div>
+        </>
+      )}
 
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 className="mb-4 text-base font-semibold text-foreground">Histórico de Vales</h2>

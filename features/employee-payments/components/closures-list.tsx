@@ -1,6 +1,3 @@
-"use client";
-
-import { createBrowserClient } from "@/lib/supabase/browser";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "../lib/format-currency";
@@ -10,19 +7,10 @@ interface ClosuresListProps {
   closures: EmployeeClosure[];
   isLoading: boolean;
   onPay?: (closure: EmployeeClosure) => void;
+  onViewStatement?: (closure: EmployeeClosure) => void;
 }
 
-async function openReceipt(receiptPath: string) {
-  const supabase = createBrowserClient();
-  const { data } = await supabase.storage
-    .from("receipts")
-    .createSignedUrl(receiptPath, 300);
-  if (data?.signedUrl) {
-    window.open(data.signedUrl, "_blank");
-  }
-}
-
-export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) {
+export function ClosuresList({ closures, isLoading, onPay, onViewStatement }: ClosuresListProps) {
   if (isLoading) {
     return (
       <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
@@ -75,19 +63,19 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                   <span className="font-semibold">{formatCurrency(c.net_amount_cents)}</span>
                 </div>
                 <div className="mt-3 flex gap-2">
-                  {c.status === "pending" && onPay && (
-                    <Button type="button" className="min-h-[44px] flex-1 rounded-full" onClick={() => onPay(c)}>
-                      Pagar
-                    </Button>
-                  )}
-                  {c.receipt_path && (
+                  {onViewStatement && (
                     <Button
                       type="button"
                       variant="outline"
                       className="min-h-[44px] flex-1 rounded-full"
-                      onClick={() => openReceipt(c.receipt_path!)}
+                      onClick={() => onViewStatement(c)}
                     >
-                      Comprovante
+                      Ver extrato
+                    </Button>
+                  )}
+                  {c.status === "pending" && onPay && (
+                    <Button type="button" className="min-h-[44px] flex-1 rounded-full" onClick={() => onPay(c)}>
+                      Pagar
                     </Button>
                   )}
                 </div>
@@ -117,15 +105,15 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                     {c.status === "paid" ? "Pago" : "Pendente"}
                   </span>
                   <div className="flex justify-end gap-2">
-                    {c.receipt_path && (
+                    {onViewStatement && (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         className="min-h-[44px] rounded-full"
-                        onClick={() => openReceipt(c.receipt_path!)}
+                        onClick={() => onViewStatement(c)}
                       >
-                        Comprovante
+                        Ver extrato
                       </Button>
                     )}
                     {c.status === "pending" && onPay ? (
@@ -133,7 +121,7 @@ export function ClosuresList({ closures, isLoading, onPay }: ClosuresListProps) 
                         Pagar
                       </Button>
                     ) : (
-                      !c.receipt_path && <span className="text-xs text-muted-foreground">Pago</span>
+                      !onViewStatement && <span className="text-xs text-muted-foreground">Pago</span>
                     )}
                   </div>
                 </li>

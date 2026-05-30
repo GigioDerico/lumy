@@ -34,9 +34,9 @@ export async function GET(request: NextRequest) {
 
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
-    .select("role, salon_id")
+    .select("role, salon_id, is_platform_admin, is_active")
     .eq("user_id", user.id)
-    .maybeSingle<{ role: string; salon_id: string }>();
+    .maybeSingle<{ role: string; salon_id: string; is_platform_admin: boolean; is_active: boolean }>();
 
   if (profileError || !profile) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -47,23 +47,43 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    let { data: raw, error: rpcError } = await adminClient.rpc("get_dashboard_metrics", {
-      p_salon_id: profile.salon_id,
-      p_birthday_period: getBirthdayPeriod(request),
-    });
+    const platformAdmin = Boolean(profile.is_platform_admin && profile.is_active);
 
-    if (rpcError && isMissingNewMetricsSignature(rpcError)) {
-      const fallback = await adminClient.rpc("get_dashboard_metrics", {
-        p_salon_id: profile.salon_id,
+    let raw: unknown;
+    let rpcError: unknown;
+
+    if (platformAdmin) {
+      const result = await adminClient.rpc("get_platform_dashboard_metrics", {
+        p_birthday_period: getBirthdayPeriod(request),
       });
 
-      raw = fallback.data;
-      rpcError = fallback.error;
+      raw = result.data;
+      rpcError = result.error;
+    } else {
+      const result = await adminClient.rpc("get_dashboard_metrics", {
+        p_salon_id: profile.salon_id,
+        p_birthday_period: getBirthdayPeriod(request),
+      });
+
+      raw = result.data;
+      rpcError = result.error;
+
+      if (rpcError && isMissingNewMetricsSignature(rpcError as RpcError)) {
+        const fallback = await adminClient.rpc("get_dashboard_metrics", {
+          p_salon_id: profile.salon_id,
+        });
+
+        raw = fallback.data;
+        rpcError = fallback.error;
+      }
     }
 
     if (rpcError) throw rpcError;
 
-    const response = buildDashboardMetricsResponse(raw as RawDashboardMetrics, profile.role === "admin");
+    const response = buildDashboardMetricsResponse(
+      raw as RawDashboardMetrics,
+      platformAdmin || profile.role === "admin"
+    );
 
     return NextResponse.json(response);
   } catch {

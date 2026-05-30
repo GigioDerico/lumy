@@ -110,7 +110,7 @@ export function DashboardShell({
           </button>
         </div>
 
-        <nav className="flex-1 space-y-4 overflow-y-auto px-4 py-6">
+        <nav className="flex-1 space-y-4 overflow-y-auto px-4 pb-2 pt-6">
           <p className="px-2 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             Operação
           </p>
@@ -226,7 +226,7 @@ export function DashboardShell({
             {financeNavItems
               .filter((item) => {
                 if (viewerRole === "receptionist") return item.href === "/caixa";
-                if (viewerRole === "professional") return item.href === "/pagamento";
+                if (viewerRole === "professional") return item.href === "/pagamento" || item.href === "/vales";
                 return true;
               })
               .map((item) => {
@@ -257,6 +257,25 @@ export function DashboardShell({
             })}
           </div>
         </nav>
+
+        <div className="border-t border-border px-4 py-3 sm:hidden">
+          <Link
+            href="/perfil"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-3 rounded-md px-3 py-2 transition-colors hover:bg-muted/60"
+          >
+            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+              {userName.slice(0, 2).toUpperCase()}
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-medium">{userName}</p>
+              <p className="text-xs text-muted-foreground">{userRole}</p>
+            </div>
+          </Link>
+          <div className="mt-2">
+            <LogoutButton className="w-full justify-start rounded-md px-3" />
+          </div>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

@@ -5,8 +5,8 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 import { QuitarValeDialog } from "./quitar-vale-dialog";
+import { ReviewValeDialog } from "./review-vale-dialog";
 import { useVales } from "../hooks/use-vales";
-import { valeDisplayStatus } from "../types";
 import type { Vale } from "../types";
 
 function formatCurrency(centavos: number) {
@@ -18,36 +18,69 @@ function formatCurrency(centavos: number) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const display = valeDisplayStatus(status);
-  return display === "quitado" ? (
-    <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-      Quitado
-    </span>
-  ) : (
-    <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
-      Ativo
+  if (status === "quitado") {
+    return (
+      <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+        Quitado
+      </span>
+    );
+  }
+  if (status === "pending") {
+    return (
+      <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+        Pendente
+      </span>
+    );
+  }
+  if (status === "rejected") {
+    return (
+      <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
+        Reprovado
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+      Aprovado
     </span>
   );
 }
 
-function QuitarButton({ vale }: { vale: Vale }) {
-  const [open, setOpen] = useState(false);
-  const isAtivo = valeDisplayStatus(vale.status) === "ativo";
+function ValeActions({ vale }: { vale: Vale }) {
+  const [quitarOpen, setQuitarOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
 
-  if (!isAtivo) return null;
+  if (vale.status === "pending") {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setReviewOpen(true)}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-100"
+        >
+          Revisar
+        </button>
+        <ReviewValeDialog vale={vale} open={reviewOpen} onOpenChange={setReviewOpen} />
+      </>
+    );
+  }
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-      >
-        Quitar
-      </button>
-      <QuitarValeDialog vale={vale} open={open} onOpenChange={setOpen} />
-    </>
-  );
+  if (vale.status === "approved") {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setQuitarOpen(true)}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+        >
+          Quitar
+        </button>
+        <QuitarValeDialog vale={vale} open={quitarOpen} onOpenChange={setQuitarOpen} />
+      </>
+    );
+  }
+
+  return null;
 }
 
 export function HistoricoValesTable() {
@@ -108,7 +141,7 @@ export function HistoricoValesTable() {
                 <td className="py-3 text-right font-semibold text-foreground">
                   {formatCurrency(v.amount)}
                 </td>
-                <td className="py-3 pl-4"><QuitarButton vale={v} /></td>
+                <td className="py-3 pl-4"><ValeActions vale={v} /></td>
               </tr>
             ))}
           </tbody>
@@ -129,7 +162,7 @@ export function HistoricoValesTable() {
             </div>
             <div className="mt-3 flex items-center justify-between">
               <StatusBadge status={v.status} />
-              <QuitarButton vale={v} />
+              <ValeActions vale={v} />
             </div>
           </div>
         ))}

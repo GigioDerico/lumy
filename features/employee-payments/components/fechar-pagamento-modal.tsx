@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { PAYMENT_METHODS, type EmployeePaymentMethod } from "../lib/payment-options";
 import { formatCurrency } from "../lib/format-currency";
 import type { ClosePaymentPayload } from "../types";
 
@@ -48,6 +49,9 @@ export function FecharPagamentoModal({
 }: FecharPagamentoModalProps) {
   const [abaterVales, setAbaterVales] = useState(false);
   const [selectedValeIds, setSelectedValeIds] = useState<Set<string>>(new Set());
+  const [createExpense, setCreateExpense] = useState(true);
+  const [registerCashOutflow, setRegisterCashOutflow] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<EmployeePaymentMethod | "">("");
   const [error, setError] = useState("");
 
   const totalVales = openVales
@@ -75,6 +79,10 @@ export function FecharPagamentoModal({
       setError("Vales nao podem exceder comissao.");
       return;
     }
+    if (registerCashOutflow && !paymentMethod) {
+      setError("Escolha a forma de pagamento para lancar no caixa.");
+      return;
+    }
 
     onClose({
       employeePublicId,
@@ -82,9 +90,15 @@ export function FecharPagamentoModal({
       to: periodTo,
       commissionIds: selectedCommissionIds,
       valeIds: Array.from(selectedValeIds),
+      createExpense,
+      registerCashOutflow,
+      paymentMethod: registerCashOutflow && paymentMethod !== "" ? paymentMethod : null,
     });
     setSelectedValeIds(new Set());
     setAbaterVales(false);
+    setCreateExpense(true);
+    setRegisterCashOutflow(false);
+    setPaymentMethod("");
     setError("");
   }
 
@@ -158,6 +172,58 @@ export function FecharPagamentoModal({
                 )}
               </div>
             )}
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Lançamentos</p>
+              <label className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={createExpense}
+                  onChange={(e) => setCreateExpense(e.target.checked)}
+                />
+                <div>
+                  <p className="text-sm font-medium">Criar conta a pagar</p>
+                  <p className="text-xs text-muted-foreground">Registra como pagamento de colaborador nas despesas</p>
+                </div>
+              </label>
+
+              <label className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={registerCashOutflow}
+                  onChange={(e) => {
+                    setRegisterCashOutflow(e.target.checked);
+                    if (!e.target.checked) setPaymentMethod("");
+                    setError("");
+                  }}
+                />
+                <div>
+                  <p className="text-sm font-medium">Lançar saída no caixa</p>
+                  <p className="text-xs text-muted-foreground">Exige caixa aberto e forma de pagamento</p>
+                </div>
+              </label>
+
+              {registerCashOutflow && (
+                <div>
+                  <label className="mb-1 block text-sm font-medium">Forma de pagamento</label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => {
+                      setPaymentMethod(e.target.value as EmployeePaymentMethod);
+                      setError("");
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  >
+                    <option value="">Selecione</option>
+                    {PAYMENT_METHODS.map((method) => (
+                      <option key={method} value={method}>{method}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
 
             <div className="rounded-2xl border border-border/60 bg-primary/5 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Valor Liquido</p>

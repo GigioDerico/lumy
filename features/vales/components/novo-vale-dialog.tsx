@@ -42,13 +42,20 @@ function useEmployeeOptions() {
   });
 }
 
-export function NovoValeDialog() {
+interface NovoValeDialogProps {
+  lockedEmployeePublicId?: number;
+  lockedEmployeeName?: string;
+}
+
+export function NovoValeDialog({ lockedEmployeePublicId, lockedEmployeeName }: NovoValeDialogProps) {
   const [open, setOpen] = useState(false);
   const { mutate, isPending } = useCreateVale();
   const { data: employeesData } = useEmployeeOptions();
+  const isLocked = lockedEmployeePublicId !== undefined;
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
+    defaultValues: isLocked ? { employeePublicId: String(lockedEmployeePublicId) } : {},
   });
 
   function onSubmit(values: FormValues) {
@@ -66,17 +73,21 @@ export function NovoValeDialog() {
     );
   }
 
+  const employees = isLocked
+    ? [{ id: lockedEmployeePublicId!, name: lockedEmployeeName ?? "Você" }]
+    : (employeesData?.employees ?? []);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-2">
           <Plus className="size-4" />
-          Novo Vale
+          {isLocked ? "Solicitar Vale" : "Novo Vale"}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Novo Vale</DialogTitle>
+          <DialogTitle>{isLocked ? "Solicitar Vale" : "Novo Vale"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
@@ -84,10 +95,11 @@ export function NovoValeDialog() {
             <select
               id="employeePublicId"
               {...register("employeePublicId")}
+              disabled={isLocked}
               className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Selecione...</option>
-              {(employeesData?.employees ?? []).map((e) => (
+              {employees.map((e) => (
                 <option key={e.id} value={String(e.id)}>{e.name}</option>
               ))}
             </select>
@@ -126,7 +138,7 @@ export function NovoValeDialog() {
               Cancelar
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? "Salvando..." : isLocked ? "Solicitar" : "Salvar"}
             </Button>
           </div>
         </form>

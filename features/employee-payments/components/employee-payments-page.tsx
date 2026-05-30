@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
 
 import { ClosuresList } from "./closures-list";
+import { ClosureStatementDialog } from "./closure-statement-dialog";
 import { ComissoesTable } from "./comissoes-table";
 import { FecharPagamentoModal } from "./fechar-pagamento-modal";
 import { FazerPagamentoModal } from "./fazer-pagamento-modal";
@@ -17,7 +18,7 @@ import { useEmployeeOpenVales } from "../hooks/use-employee-open-vales";
 import { usePayClosure } from "../hooks/use-pay-closure";
 import { useUnpaidCommissions } from "../hooks/use-unpaid-commissions";
 import { formatCurrency } from "../lib/format-currency";
-import type { EmployeeClosure } from "../types";
+import type { ClosePaymentPayload, EmployeeClosure, PayClosurePayload } from "../types";
 
 function formatDateInput(date: Date): string {
   return date.toISOString().split("T")[0];
@@ -63,6 +64,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
   const [closeModalOpen, setCloseModalOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [selectedClosure, setSelectedClosure] = useState<EmployeeClosure | null>(null);
+  const [statementClosure, setStatementClosure] = useState<EmployeeClosure | null>(null);
 
   const commissionsQuery = useUnpaidCommissions(selectedEmployeePublicId, periodFrom, periodTo);
   const closuresQuery = useEmployeeClosures(selectedEmployeePublicId);
@@ -105,12 +107,34 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
     }
   }
 
-  function handleClosePayment(payload: { employeePublicId: number; from: string; to: string; commissionIds: string[]; valeIds: string[] }) {
+  function handleClosePayment(payload: ClosePaymentPayload) {
     closePayment.mutate(payload, {
       onSuccess: (data) => {
-        toast.success(`Fechamento #${data.closure_public_id} criado. Valor liquido: ${formatCurrency(data.net_amount_cents ?? 0)}`);
         setCloseModalOpen(false);
         setSelectedCommissionIds(new Set());
+        const shouldPay = payload.createExpense || payload.registerCashOutflow;
+        if (shouldPay && data.closure_public_id) {
+          payClosure.mutate(
+            {
+              closurePublicId: data.closure_public_id,
+              createExpense: payload.createExpense ?? false,
+              registerCashOutflow: payload.registerCashOutflow ?? false,
+              paymentMethod: payload.paymentMethod ?? null,
+            },
+            {
+              onSuccess: (payData) => {
+                const action = payload.registerCashOutflow ? "criado e pago" : "criado com despesa";
+                const expense = payData.expense_public_id ? ` Despesa #${payData.expense_public_id}.` : "";
+                toast.success(`Fechamento #${data.closure_public_id} ${action}. Valor líquido: ${formatCurrency(data.net_amount_cents ?? 0)}.${expense}`);
+              },
+              onError: (err) => {
+                toast.warning(`Fechamento #${data.closure_public_id} criado, mas falha ao lançar: ${err.message}`);
+              },
+            }
+          );
+        } else {
+          toast.success(`Fechamento #${data.closure_public_id} criado. Valor líquido: ${formatCurrency(data.net_amount_cents ?? 0)}`);
+        }
       },
       onError: (err) => {
         toast.error(err.message);
@@ -118,10 +142,11 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
     });
   }
 
-  function handlePayClosure(payload: { closurePublicId: number }) {
+  function handlePayClosure(payload: PayClosurePayload) {
     payClosure.mutate(payload, {
       onSuccess: (data) => {
-        toast.success(`Pagamento efetuado. Despesa #${data.expense_public_id} criada.`);
+        const expense = data.expense_public_id ? ` Despesa #${data.expense_public_id}.` : "";
+        toast.success(`Pagamento atualizado.${expense}`);
         setPayModalOpen(false);
         setSelectedClosure(null);
       },
@@ -152,7 +177,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
             >
               <option value={0}>Selecione um colaborador</option>
               {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>{emp.name}</option>
+                <option key={emp.uuid ?? `emp-${emp.id}`} value={emp.id}>{emp.name}</option>
               ))}
             </select>
           </div>
@@ -220,6 +245,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
       <ClosuresList
         closures={closures}
         isLoading={closuresQuery.isLoading}
+        onViewStatement={(closure) => setStatementClosure(closure)}
         onPay={isLocked ? undefined : (closure) => {
           setSelectedClosure(closure);
           setPayModalOpen(true);
@@ -258,6 +284,14 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
           onPay={handlePayClosure}
         />
       )}
+
+      <ClosureStatementDialog
+        open={statementClosure !== null}
+        onOpenChange={(open) => {
+          if (!open) setStatementClosure(null);
+        }}
+        closurePublicId={statementClosure?.public_id ?? null}
+      />
     </div>
   );
 }

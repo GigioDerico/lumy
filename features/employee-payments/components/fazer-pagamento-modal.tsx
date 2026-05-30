@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { PAYMENT_METHODS, type EmployeePaymentMethod } from "../lib/payment-options";
 import { formatCurrency } from "../lib/format-currency";
 import type { PayClosurePayload } from "../types";
 
@@ -36,10 +37,22 @@ export function FazerPagamentoModal({
   onPay,
 }: FazerPagamentoModalProps) {
   const [createExpense, setCreateExpense] = useState(true);
-  const [markAsPaid, setMarkAsPaid] = useState(true);
+  const [registerCashOutflow, setRegisterCashOutflow] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<EmployeePaymentMethod | "">("");
+  const [error, setError] = useState("");
 
   function handleConfirm() {
-    onPay({ closurePublicId, createExpense, markAsPaid });
+    if (registerCashOutflow && !paymentMethod) {
+      setError("Escolha a forma de pagamento para lancar no caixa.");
+      return;
+    }
+
+    onPay({
+      closurePublicId,
+      createExpense,
+      registerCashOutflow,
+      paymentMethod: registerCashOutflow && paymentMethod !== "" ? paymentMethod : null,
+    });
   }
 
   return (
@@ -67,41 +80,52 @@ export function FazerPagamentoModal({
                   type="checkbox"
                   className="size-4 accent-primary"
                   checked={createExpense}
-                  onChange={(e) => {
-                    setCreateExpense(e.target.checked);
-                    if (!e.target.checked) setMarkAsPaid(false);
-                  }}
+                  onChange={(e) => setCreateExpense(e.target.checked)}
                 />
                 <div>
                   <p className="text-sm font-medium">Incluir nas despesas</p>
-                  <p className="text-xs text-muted-foreground">Cria registro em &quot;Folha de Pagamento&quot;</p>
+                  <p className="text-xs text-muted-foreground">Cria registro como pagamento de colaborador</p>
                 </div>
               </label>
 
-              <label
-                className={`flex min-h-[44px] items-center gap-3 rounded-xl border p-3 ${
-                  createExpense
-                    ? "border-border/60 bg-background/40 cursor-pointer"
-                    : "border-border/30 bg-muted/30 cursor-not-allowed opacity-50"
-                }`}
-              >
+              <label className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3">
                 <input
                   type="checkbox"
                   className="size-4 accent-primary"
-                  checked={markAsPaid}
-                  disabled={!createExpense}
-                  onChange={(e) => setMarkAsPaid(e.target.checked)}
+                  checked={registerCashOutflow}
+                  onChange={(e) => {
+                    setRegisterCashOutflow(e.target.checked);
+                    if (!e.target.checked) setPaymentMethod("");
+                    setError("");
+                  }}
                 />
                 <div>
                   <p className="text-sm font-medium">Registrar saída de caixa</p>
-                  <p className="text-xs text-muted-foreground">Lança o valor como saída no fluxo de caixa</p>
+                  <p className="text-xs text-muted-foreground">Exige caixa aberto e forma de pagamento</p>
                 </div>
               </label>
+
+              {registerCashOutflow && (
+                <div>
+                  <label className="mb-1 block text-sm font-medium">Forma de pagamento</label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => {
+                      setPaymentMethod(e.target.value as EmployeePaymentMethod);
+                      setError("");
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  >
+                    <option value="">Selecione</option>
+                    {PAYMENT_METHODS.map((method) => (
+                      <option key={method} value={method}>{method}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
-            <p className="text-sm text-muted-foreground">
-              O comprovante em PDF será gerado automaticamente ao fechar o pagamento.
-            </p>
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         </div>
 

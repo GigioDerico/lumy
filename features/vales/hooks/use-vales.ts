@@ -9,16 +9,20 @@ interface ValesResponse {
   vales: Vale[];
 }
 
-async function fetchVales(): Promise<ValesResponse> {
-  const res = await fetch("/api/vales");
+async function fetchVales(employeePublicId?: number): Promise<ValesResponse> {
+  const url = new URL("/api/vales", window.location.origin);
+  if (employeePublicId !== undefined) {
+    url.searchParams.set("employeePublicId", String(employeePublicId));
+  }
+  const res = await fetch(url.toString());
   if (!res.ok) throw new Error("Erro ao carregar vales");
   return res.json() as Promise<ValesResponse>;
 }
 
-export function useVales() {
+export function useVales(employeePublicId?: number) {
   return useQuery<ValesResponse, Error>({
-    queryKey: ["vales", "list"],
-    queryFn: fetchVales,
+    queryKey: ["vales", "list", employeePublicId ?? "all"],
+    queryFn: () => fetchVales(employeePublicId),
     staleTime: 30_000,
   });
 }

@@ -18,7 +18,7 @@ export function TopServicesTable() {
     <article className="rounded-2xl border border-border/60 bg-card p-4 shadow-sm md:p-6">
       <div className="mb-4">
         <p className="text-sm font-semibold">Serviços mais populares</p>
-        <p className="text-xs text-muted-foreground">Top 10 por atendimentos</p>
+        <p className="text-xs text-muted-foreground">Top 5 dos últimos 90 dias</p>
       </div>
 
       {isLoading ? (

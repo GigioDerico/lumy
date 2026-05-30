@@ -7,6 +7,7 @@ import type { PayClosurePayload } from "../types";
 interface PayClosureResponse {
   status: string;
   expense_public_id?: number;
+  cash_withdrawal_id?: string;
 }
 
 async function payClosure(payload: PayClosurePayload): Promise<PayClosureResponse> {
@@ -17,7 +18,12 @@ async function payClosure(payload: PayClosurePayload): Promise<PayClosureRespons
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Erro ao efetuar pagamento");
+    const message = err.error === "cash_not_open"
+      ? "Abra o caixa antes de lançar a saída."
+      : err.error === "payment_method_required"
+        ? "Escolha a forma de pagamento."
+        : err.error || "Erro ao efetuar pagamento";
+    throw new Error(message);
   }
   return res.json() as Promise<PayClosureResponse>;
 }
@@ -29,6 +35,8 @@ export function usePayClosure() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employee-closures"] });
       queryClient.invalidateQueries({ queryKey: ["despesas"] });
+      queryClient.invalidateQueries({ queryKey: ["cashier"] });
+      queryClient.invalidateQueries({ queryKey: ["fluxo-caixa"] });
     },
   });
 }

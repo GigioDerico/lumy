@@ -33,6 +33,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   command_not_found: "Comanda não encontrada.",
   not_found: "Comanda não encontrada.",
   already_closed: "Comanda já foi fechada.",
+  caixa_closed: "Abra o caixa antes de finalizar comandas.",
   invalid_amount: "Valor de pagamento inválido.",
   amount_mismatch: "Valor do pagamento não corresponde ao total.",
   invalid_payment: "Informe ao menos uma forma de pagamento válida.",

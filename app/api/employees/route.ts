@@ -311,6 +311,7 @@ export async function GET(request: NextRequest) {
 
         return {
           id: Number(linkedEmployee?.public_id ?? row.public_id),
+          uuid: row.user_id,
           name: row.name,
           email,
           phone,

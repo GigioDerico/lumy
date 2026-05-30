@@ -6,6 +6,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 
 const ALLOWED_ROLES = ["admin", "receptionist"] as const;
 const READ_ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
+const CREATE_ALLOWED_ROLES = ["admin", "receptionist", "professional"] as const;
 
 const GetValesQuerySchema = z.object({
   employeePublicId: z.coerce.number().int().positive().optional(),
@@ -96,7 +97,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (parsed.data.status) {
-      valesQuery = valesQuery.eq("status", parsed.data.status === "open" ? "approved" : parsed.data.status);
+      if (parsed.data.status === "open") {
+        valesQuery = valesQuery.in("status", ["pending", "approved"]);
+      } else {
+        valesQuery = valesQuery.eq("status", parsed.data.status);
+      }
     }
 
     const { data: valesData, error: valesError } = await valesQuery.returns<ValeRow[]>();
@@ -160,7 +165,7 @@ export async function POST(request: NextRequest) {
   try {
     const auth = await getAuthenticatedProfile();
     if (auth.unauthorized) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    if (!(ALLOWED_ROLES as readonly string[]).includes(auth.profile.role)) {
+    if (!(CREATE_ALLOWED_ROLES as readonly string[]).includes(auth.profile.role)) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
 
@@ -175,41 +180,55 @@ export async function POST(request: NextRequest) {
 
     const { employeePublicId, reason, amount, dueDate, notes } = parsed.data;
     const adminClient = createServiceRoleClient();
+    const isProfessional = auth.profile.role === "professional";
 
-    const { data: employee, error: empError } = await adminClient
+    let employeeQuery = adminClient
       .from("employees")
       .select("id")
       .eq("public_id", employeePublicId)
       .eq("salon_id", auth.profile.salon_id)
-      .is("deleted_at", null)
-      .maybeSingle<{ id: string }>();
+      .is("deleted_at", null);
+
+    if (isProfessional) {
+      employeeQuery = employeeQuery.eq("user_id", auth.profile.user_id);
+    }
+
+    const { data: employee, error: empError } = await employeeQuery.maybeSingle<{ id: string }>();
 
     if (empError || !employee) {
       return NextResponse.json({ error: "employee_not_found" }, { status: 404 });
     }
 
+    const now = new Date().toISOString();
+    const isPending = isProfessional;
+
+    const insertPayload: Record<string, unknown> = {
+      salon_id: auth.profile.salon_id,
+      employee_id: employee.id,
+      amount,
+      status: isPending ? "pending" : "approved",
+      reason,
+      description: notes ?? null,
+      due_date: dueDate,
+      requested_by: auth.profile.user_id,
+      requested_at: now,
+    };
+
+    if (!isPending) {
+      insertPayload.approved_by = auth.profile.user_id;
+      insertPayload.approved_at = now;
+    }
+
     const { data, error } = await adminClient
       .from("employee_advances")
-      .insert({
-        salon_id: auth.profile.salon_id,
-        employee_id: employee.id,
-        amount,
-        status: "approved",
-        reason,
-        description: notes ?? null,
-        due_date: dueDate,
-        requested_by: auth.profile.user_id,
-        approved_by: auth.profile.user_id,
-        requested_at: new Date().toISOString(),
-        approved_at: new Date().toISOString(),
-      })
+      .insert(insertPayload)
       .select("id, public_id")
       .single<{ id: string; public_id: number }>();
 
     if (error || !data) return NextResponse.json({ error: "internal_error", details: error?.message }, { status: 500 });
 
     return NextResponse.json(
-      { id: data.id, publicId: data.public_id, vleNumber: `VLE-${String(data.public_id).padStart(3, "0")}` },
+      { id: data.id, publicId: data.public_id, vleNumber: `VLE-${String(data.public_id).padStart(3, "0")}`, status: insertPayload.status },
       { status: 201 }
     );
   } catch (err) {

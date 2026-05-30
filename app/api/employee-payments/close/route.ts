@@ -5,6 +5,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { ReceiptDocument } from "@/features/employee-payments/components/receipt-document";
+import { buildPayClosureOptions } from "@/features/employee-payments/lib/payment-options";
 
 const CloseSchema = z.object({
   employeePublicId: z.number().int().positive(),
@@ -12,6 +13,9 @@ const CloseSchema = z.object({
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   commissionIds: z.array(z.string().uuid()).min(1),
   valeIds: z.array(z.string().uuid()).default([]),
+  createExpense: z.boolean().optional(),
+  registerCashOutflow: z.boolean().optional(),
+  paymentMethod: z.string().nullable().optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -32,6 +36,33 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const parsed = CloseSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
+
+    let paymentOptions;
+    try {
+      paymentOptions = buildPayClosureOptions({
+        createExpense: parsed.data.createExpense,
+        registerCashOutflow: parsed.data.registerCashOutflow ?? false,
+        paymentMethod: parsed.data.paymentMethod,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "validation_error";
+      return NextResponse.json({ error: message }, { status: 400 });
+    }
+
+    if (paymentOptions.registerCashOutflow) {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: openCash } = await admin
+        .from("cashier_day_sessions")
+        .select("id")
+        .eq("salon_id", profile.salon_id)
+        .eq("business_date", today)
+        .is("closed_at", null)
+        .maybeSingle<{ id: string }>();
+
+      if (!openCash) {
+        return NextResponse.json({ error: "cash_not_open" }, { status: 409 });
+      }
+    }
 
     const { data, error } = await admin.rpc("close_employee_payment", {
       p_salon_id: profile.salon_id,
@@ -70,7 +101,7 @@ export async function POST(request: NextRequest) {
       });
 
       if (detail?.status === "ok") {
-        // @ts-ignore @react-pdf/renderer types expect DocumentProps
+        // @ts-expect-error @react-pdf/renderer types expect DocumentProps
         const buffer = await renderToBuffer(React.createElement(ReceiptDocument, { data: detail }));
 
         const path = `clo_${closurePublicId}/comprovante.pdf`;

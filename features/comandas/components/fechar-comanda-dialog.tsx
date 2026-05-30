@@ -101,6 +101,7 @@ export function FecharComandaDialog({ comandaId, totalAmount, isOpen, onClose }:
       const msgs: Record<string, string> = {
         comanda_not_found: "Comanda não encontrada",
         already_closed: "Comanda já está fechada",
+        caixa_closed: "Abra o caixa antes de finalizar comandas.",
         invalid_amount: "Valor de pagamento inválido",
         amount_mismatch: "Valor do pagamento não corresponde ao total",
       };

@@ -86,6 +86,19 @@ export async function PATCH(
       );
     }
 
+    if (newStatus === "finalizada") {
+      const { data: openSession } = await adminClient
+        .from("cashier_day_sessions")
+        .select("id")
+        .eq("salon_id", auth.profile.salon_id)
+        .is("closed_at", null)
+        .maybeSingle();
+
+      if (!openSession) {
+        return NextResponse.json({ error: "caixa_closed" }, { status: 409 });
+      }
+    }
+
     const updateData: Record<string, unknown> = { status: newStatus };
     if (newStatus === "finalizada") {
       updateData.close_time = new Date().toISOString();

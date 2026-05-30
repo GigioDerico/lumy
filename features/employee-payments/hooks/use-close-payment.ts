@@ -18,7 +18,12 @@ async function closePayment(payload: ClosePaymentPayload): Promise<ClosePaymentR
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Erro ao fechar pagamento");
+    const message = err.error === "cash_not_open"
+      ? "Abra o caixa antes de lançar a saída."
+      : err.error === "payment_method_required"
+        ? "Escolha a forma de pagamento."
+        : err.error || "Erro ao fechar pagamento";
+    throw new Error(message);
   }
   return res.json() as Promise<ClosePaymentResponse>;
 }

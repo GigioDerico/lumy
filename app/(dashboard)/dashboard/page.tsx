@@ -7,17 +7,21 @@ import {
   GeneratedAt,
 } from "@/features/dashboard";
 import { getViewerRole } from "@/lib/supabase/get-viewer-role";
+import { isPlatformAdmin } from "@/lib/admin/is-platform-admin";
 
 export default async function DashboardPage() {
   const role = await getViewerRole();
-  const canViewFinancials = role === "admin";
+  const platformAdmin = await isPlatformAdmin();
+  const canViewFinancials = platformAdmin || role === "admin";
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 md:gap-8">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Visão geral</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Acompanhe os principais números do salão hoje.
+          {platformAdmin
+            ? "Acompanhe os principais números de todos os salões."
+            : "Acompanhe os principais números do salão hoje."}
         </p>
       </header>
 
