@@ -7,6 +7,7 @@ type SalonAggregate = {
   name: string;
   created_at: string;
   plan_id: string | null;
+  status: string;
   plans: { name: string } | null;
   profiles: { count: number }[];
   salon_modules: { enabled: boolean; module_key: string }[];
@@ -22,7 +23,7 @@ export async function listSalonsForAdmin(): Promise<AdminSalonRow[]> {
   const [{ data: salons }, { data: modules }] = await Promise.all([
     supabase
       .from("salons")
-      .select("id, name, created_at, plan_id, plans(name), profiles(count), salon_modules(enabled, module_key)")
+      .select("id, name, created_at, plan_id, status, plans(name), profiles(count), salon_modules(enabled, module_key)")
       .order("name", { ascending: true })
       .returns<SalonAggregate[]>(),
     supabase
@@ -54,6 +55,7 @@ export async function listSalonsForAdmin(): Promise<AdminSalonRow[]> {
       modules_enabled: enabledCount,
       modules_total: totalModules,
       plan_name: s.plans?.name ?? null,
+      status: (s.status === "pending" ? "pending" : "active") as "pending" | "active",
     };
   });
 }

@@ -6,6 +6,7 @@ export type AdminSalonRow = {
   modules_enabled: number;
   modules_total: number;
   plan_name: string | null;
+  status: "pending" | "active";
 };
 
 export type AdminModuleRow = {
