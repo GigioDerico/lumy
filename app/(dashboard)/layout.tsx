@@ -48,7 +48,11 @@ export default async function DashboardLayout({
   }
 
   // Gate: salão pendente de aprovação
-  if (profile?.salon_id) {
+  if (!profile) {
+    redirect("/aguardando-aprovacao");
+  }
+
+  if (profile.salon_id) {
     const { data: salon } = await supabase
       .from("salons")
       .select("status")

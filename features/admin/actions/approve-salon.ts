@@ -10,7 +10,7 @@ import type { AdminActionResult } from "../types";
 
 const ApproveSchema = z.object({
   salonId: z.string().uuid(),
-  planId: z.string().min(1),
+  planId: z.string().uuid(),
 });
 
 export type ApproveSalonError = "UNAUTHORIZED" | "VALIDATION_ERROR" | "DB_ERROR" | "NOT_FOUND";
@@ -30,15 +30,20 @@ export async function approveSalon(
   const { salonId, planId } = parsed.data;
   const admin = createServiceRoleClient();
 
-  const { error: updateError } = await admin
+  const { data: updated, error: updateError } = await admin
     .from("salons")
     .update({ status: "active", plan_id: planId })
     .eq("id", salonId)
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .select("id");
 
   if (updateError) {
     console.error("[approveSalon] DB error:", updateError);
     return { success: false, error: "DB_ERROR" };
+  }
+
+  if (!updated || updated.length === 0) {
+    return { success: false, error: "NOT_FOUND" };
   }
 
   try {

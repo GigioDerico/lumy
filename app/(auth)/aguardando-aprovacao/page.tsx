@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Clock } from "lucide-react";
 import type { Metadata } from "next";
 
-import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
+import { createServerClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 
 export const metadata: Metadata = {
@@ -19,9 +19,7 @@ export default async function AguardandoAprovacaoPage() {
     redirect("/login");
   }
 
-  const admin = createServiceRoleClient();
-
-  const { data: profile } = await admin
+  const { data: profile } = await supabase
     .from("profiles")
     .select("name, salon_id")
     .eq("user_id", user.id)
@@ -31,7 +29,7 @@ export default async function AguardandoAprovacaoPage() {
     redirect("/login");
   }
 
-  const { data: salon } = await admin
+  const { data: salon } = await supabase
     .from("salons")
     .select("name, status")
     .eq("id", profile.salon_id)
