@@ -114,6 +114,8 @@ async function approveSalon(salonId: string, planId: string): Promise<void>
 
 - Verifica `isPlatformAdmin()`.
 - `UPDATE salons SET status = 'active', plan_id = $planId WHERE id = $salonId AND status = 'pending'`.
+- Busca e-mail do admin do salão (via `profiles` + `auth.users`).
+- Dispara e-mail de aprovação via Resend.
 - Revalida cache da página `/admin/empresas`.
 
 ### `ApproveSalonModal` (componente cliente)
@@ -125,6 +127,26 @@ async function approveSalon(salonId: string, planId: string): Promise<void>
 
 ---
 
+## Email de Aprovação
+
+**Lib:** `resend` (npm package)  
+**Env var:** `RESEND_API_KEY`
+
+Disparado dentro de `approve-salon.ts` após UPDATE bem-sucedido:
+
+- **Destinatário:** e-mail do `auth.users` do perfil `admin` do salão aprovado
+- **Remetente:** `noreply@lumy.com.br` (ou domínio configurado no Resend)
+- **Assunto:** "Sua conta no Lumy foi aprovada! 🎉"
+- **Corpo (HTML simples):**
+  - Logo Lumy
+  - "Olá, {nome}! Seu salão **{nome_salao}** foi aprovado e já está ativo."
+  - Botão CTA: "Acessar o Lumy" → `https://app.lumy.com.br/dashboard`
+  - Rodapé: "Qualquer dúvida, entre em contato."
+
+**Falha de e-mail não bloqueia aprovação** — log de erro, mas a action retorna sucesso normalmente.
+
+---
+
 ## Fluxo Completo
 
 ```
@@ -132,8 +154,8 @@ Usuário cadastra → salon.status = 'pending' → redirect /aguardando-aprovaca
 Usuário faz login → dashboard layout detecta pending → redirect /aguardando-aprovacao
 Admin acessa /admin/empresas → vê seção "Aguardando aprovação"
 Admin clica "Aprovar" → seleciona plano → confirma
-approveSalon() → status = 'active', plan_id = <plano>
-Usuário faz login novamente → acessa /dashboard normalmente
+approveSalon() → status = 'active', plan_id = <plano> + email disparado
+Usuário recebe e-mail → acessa /dashboard normalmente
 ```
 
 ---
@@ -151,12 +173,14 @@ Usuário faz login novamente → acessa /dashboard normalmente
 | `features/admin/actions/approve-salon.ts` | CRIAR |
 | `features/admin/components/salon-table.tsx` | EDITAR — seções + botão Aprovar |
 | `features/admin/components/approve-salon-modal.tsx` | CRIAR |
+| `features/admin/lib/send-approval-email.ts` | CRIAR |
+| `RESEND_API_KEY` em `.env.local` | CONFIGURAR |
 
 ---
 
 ## O que NÃO está no escopo
 
-- Notificação por e-mail ao usuário quando aprovado (fase futura)
 - Notificação por e-mail ao admin quando chega novo cadastro (fase futura)
 - Fluxo de rejeição de cadastro (fase futura)
 - Criação automática de plano no registro (atribuição sempre manual pelo admin)
+- Template HTML elaborado de e-mail (usar HTML simples inline por ora)
