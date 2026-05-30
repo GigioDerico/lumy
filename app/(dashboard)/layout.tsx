@@ -47,6 +47,19 @@ export default async function DashboardLayout({
           : "Recepção";
   }
 
+  // Gate: salão pendente de aprovação
+  if (profile?.salon_id) {
+    const { data: salon } = await supabase
+      .from("salons")
+      .select("status")
+      .eq("id", profile.salon_id)
+      .maybeSingle<{ status: string }>();
+
+    if (salon?.status === "pending") {
+      redirect("/aguardando-aprovacao");
+    }
+  }
+
   const enabledModules = profile?.salon_id
     ? Array.from(await getEnabledModules(profile.salon_id))
     : [];
