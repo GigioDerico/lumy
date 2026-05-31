@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRound, Pencil } from "lucide-react";
+import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -19,6 +19,8 @@ import { EditEmployeeDialog } from "@/features/employees";
 import { sendPasswordReset } from "../actions/send-password-reset";
 import { updateUser } from "../actions/update-user";
 import { useInvalidateUsers } from "../hooks/use-users";
+import { deleteUser } from "../actions/delete-user";
+import { DeleteUserDialog } from "./delete-user-dialog";
 import type { UserProfile } from "../types";
 
 const EditUserSchema = z.object({
@@ -67,6 +69,9 @@ type EditUserDialogProps = {
 export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps) {
   const invalidateUsers = useInvalidateUsers();
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isSendingPasswordReset, setIsSendingPasswordReset] = useState(false);
   const [passwordResetSent, setPasswordResetSent] = useState(false);
   const [isActiveValue, setIsActiveValue] = useState(user.is_active);
@@ -275,11 +280,11 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
             <div>
               <p className="text-sm font-medium">Ações do usuário</p>
               <p className="text-xs text-muted-foreground">
-                Envie acesso ou ajuste o cadastro operacional vinculado.
+                Envie acesso, ajuste o cadastro ou remova o usuário.
               </p>
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button
                 type="button"
                 variant="outline"
@@ -306,6 +311,20 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
                   }
                 />
               ) : null}
+
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                className="h-11 justify-start gap-2 min-h-[44px] min-w-[44px]"
+                onClick={() => {
+                  setDeleteError(null);
+                  setShowDeleteConfirm(true);
+                }}
+              >
+                <Trash2 className="size-4" />
+                Excluir usuário
+              </Button>
             </div>
 
             {passwordResetSent ? (
@@ -353,6 +372,34 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
             </Button>
           </div>
         </form>
+
+        <DeleteUserDialog
+          user={user}
+          open={showDeleteConfirm}
+          onOpenChange={(next) => {
+            setShowDeleteConfirm(next);
+            if (!next) setDeleteError(null);
+          }}
+          isDeleting={isDeleting}
+          error={deleteError}
+          onConfirm={async () => {
+            setIsDeleting(true);
+            setDeleteError(null);
+
+            const result = await deleteUser(user.id);
+
+            if (!result.success) {
+              setDeleteError(result.error);
+              setIsDeleting(false);
+              return;
+            }
+
+            await invalidateUsers();
+            setIsDeleting(false);
+            setShowDeleteConfirm(false);
+            onOpenChange(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
