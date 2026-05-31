@@ -48,6 +48,7 @@ export async function GET() {
     .from("profiles")
     .select("public_id, name, phone, role, is_active, user_id, created_at")
     .eq("salon_id", viewerProfile.salon_id)
+    .is("deleted_at", null)
     .order("created_at", { ascending: true })
     .returns<ProfileRow[]>();
 
