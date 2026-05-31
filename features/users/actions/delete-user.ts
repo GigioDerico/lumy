@@ -62,30 +62,8 @@ export async function deleteUser(
   }
 
   const now = new Date();
-  const timestamp = now.getTime();
 
-  // Get current auth email to generate deleted email
-  const { data: authUser } = await serviceRole.auth.admin.getUserById(
-    targetProfile.user_id
-  );
-
-  const currentEmail = authUser?.user?.email;
-
-  if (currentEmail) {
-    const deletedEmail = `_deleted_${timestamp}_${currentEmail}`;
-
-    const { error: emailError } = await serviceRole.auth.admin.updateUserById(
-      targetProfile.user_id,
-      { email: deletedEmail }
-    );
-
-    if (emailError) {
-      console.error("Failed to update auth user email for delete", emailError);
-      return { success: false, error: "SERVER_ERROR" };
-    }
-  }
-
-  // Soft delete profile
+  // Soft delete profile first
   const { error: profileError } = await serviceRole
     .from("profiles")
     .update({ deleted_at: now.toISOString() })
@@ -98,7 +76,29 @@ export async function deleteUser(
     return { success: false, error: "SERVER_ERROR" };
   }
 
-  // Soft delete linked employee
+  // Rename auth email (best-effort — profile already deleted)
+  try {
+    const timestamp = now.getTime();
+    const { data: authUser } = await serviceRole.auth.admin.getUserById(
+      targetProfile.user_id
+    );
+    const currentEmail = authUser?.user?.email;
+
+    if (currentEmail) {
+      const deletedEmail = `_deleted_${timestamp}_${currentEmail}`;
+      const { error: emailError } = await serviceRole.auth.admin.updateUserById(
+        targetProfile.user_id,
+        { email: deletedEmail }
+      );
+      if (emailError) {
+        console.warn("Failed to update auth user email for delete", emailError);
+      }
+    }
+  } catch (err) {
+    console.warn("Failed to rename auth email during delete", err);
+  }
+
+  // Soft delete linked employee (best-effort)
   const { error: employeeError } = await serviceRole
     .from("employees")
     .update({ deleted_at: now.toISOString() })
@@ -107,8 +107,7 @@ export async function deleteUser(
     .is("deleted_at", null);
 
   if (employeeError) {
-    console.error("Failed to soft delete linked employee", employeeError);
-    // Non-critical — profile already deleted
+    console.warn("Failed to soft delete linked employee", employeeError);
   }
 
   return { success: true };

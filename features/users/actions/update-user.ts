@@ -64,6 +64,7 @@ export async function updateUser(
       .eq("salon_id", salonId)
       .eq("role", "admin")
       .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("user_id", targetProfile.user_id);
 
     if ((count ?? 0) === 0) {
