@@ -167,6 +167,9 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
           setConfirmDeactivate(false);
           setPasswordResetSent(false);
           setIsActiveValue(user.is_active);
+          setIsDeleting(false);
+          setShowDeleteConfirm(false);
+          setDeleteError(null);
         }
         onOpenChange(next);
       }}
