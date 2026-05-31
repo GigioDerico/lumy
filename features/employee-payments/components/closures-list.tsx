@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCurrency } from "../lib/format-currency";
+import { formatCurrency, formatDate } from "../lib/format-currency";
 import type { EmployeeClosure } from "../types";
 
 interface ClosuresListProps {
@@ -47,7 +47,7 @@ export function ClosuresList({ closures, isLoading, onPay, onViewStatement }: Cl
                     {c.status === "paid" ? "Pago" : "Pendente"}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{c.period_from} a {c.period_to}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{formatDate(c.period_from)} a {formatDate(c.period_to)}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-xs text-muted-foreground">Comissao</p>
@@ -95,7 +95,7 @@ export function ClosuresList({ closures, isLoading, onPay, onViewStatement }: Cl
             <ul className="divide-y divide-border/60">
               {closures.map((c) => (
                 <li key={c.public_id} className="grid grid-cols-[0.6fr_1fr_1fr_1fr_1fr_1fr] items-center gap-4 px-6 py-4">
-                  <span className="text-sm text-muted-foreground">{c.period_from} a {c.period_to}</span>
+                  <span className="text-sm text-muted-foreground">{formatDate(c.period_from)} a {formatDate(c.period_to)}</span>
                   <span className="text-sm">{formatCurrency(c.total_commission_cents)}</span>
                   <span className="text-sm">{formatCurrency(c.total_vales_cents)}</span>
                   <span className="text-sm font-semibold">{formatCurrency(c.net_amount_cents)}</span>

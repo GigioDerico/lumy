@@ -1,6 +1,7 @@
 "use client";
 
-import { PDFDownloadLink } from "@react-pdf/renderer";
+import dynamic from "next/dynamic";
+import type { PDFDownloadLinkProps } from "@react-pdf/renderer";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +14,11 @@ import {
 import { ReceiptDocument } from "./receipt-document";
 import { useClosureDetail } from "../hooks/use-closure-detail";
 import { formatCurrency } from "../lib/format-currency";
+
+const PDFDownloadLink = dynamic<PDFDownloadLinkProps>(
+  () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
+  { ssr: false }
+);
 
 interface ClosureStatementDialogProps {
   open: boolean;

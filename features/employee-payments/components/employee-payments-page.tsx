@@ -112,29 +112,7 @@ export function EmployeePaymentsPage({ lockedEmployeePublicId, lockedEmployeeNam
       onSuccess: (data) => {
         setCloseModalOpen(false);
         setSelectedCommissionIds(new Set());
-        const shouldPay = payload.createExpense || payload.registerCashOutflow;
-        if (shouldPay && data.closure_public_id) {
-          payClosure.mutate(
-            {
-              closurePublicId: data.closure_public_id,
-              createExpense: payload.createExpense ?? false,
-              registerCashOutflow: payload.registerCashOutflow ?? false,
-              paymentMethod: payload.paymentMethod ?? null,
-            },
-            {
-              onSuccess: (payData) => {
-                const action = payload.registerCashOutflow ? "criado e pago" : "criado com despesa";
-                const expense = payData.expense_public_id ? ` Despesa #${payData.expense_public_id}.` : "";
-                toast.success(`Fechamento #${data.closure_public_id} ${action}. Valor líquido: ${formatCurrency(data.net_amount_cents ?? 0)}.${expense}`);
-              },
-              onError: (err) => {
-                toast.warning(`Fechamento #${data.closure_public_id} criado, mas falha ao lançar: ${err.message}`);
-              },
-            }
-          );
-        } else {
-          toast.success(`Fechamento #${data.closure_public_id} criado. Valor líquido: ${formatCurrency(data.net_amount_cents ?? 0)}`);
-        }
+        toast.success(`Fechamento #${data.closure_public_id} criado. Valor líquido: ${formatCurrency(data.net_amount_cents ?? 0)}. Clique em Pagar para confirmar o pagamento.`);
       },
       onError: (err) => {
         toast.error(err.message);

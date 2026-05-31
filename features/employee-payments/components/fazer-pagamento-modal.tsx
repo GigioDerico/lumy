@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PAYMENT_METHODS, type EmployeePaymentMethod } from "../lib/payment-options";
-import { formatCurrency } from "../lib/format-currency";
+import { formatCurrency, formatDate } from "../lib/format-currency";
 import type { PayClosurePayload } from "../types";
 
 interface FazerPagamentoModalProps {
@@ -65,16 +65,23 @@ export function FazerPagamentoModal({
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <div className="space-y-4">
-            <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Periodo</p>
-              <p className="mt-1 text-sm">{periodFrom} a {periodTo}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Fechamento</p>
+                <p className="mt-1 text-sm font-medium">#{closurePublicId}</p>
+              </div>
+              <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Período</p>
+                <p className="mt-1 text-sm">{formatDate(periodFrom)} a {formatDate(periodTo)}</p>
+              </div>
             </div>
             <div className="rounded-2xl border border-border/60 bg-primary/5 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Valor a Pagar</p>
               <p className="mt-1 text-2xl font-semibold text-primary">{formatCurrency(netAmountCents)}</p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Lançamentos</p>
               <label className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3">
                 <input
                   type="checkbox"
@@ -83,8 +90,8 @@ export function FazerPagamentoModal({
                   onChange={(e) => setCreateExpense(e.target.checked)}
                 />
                 <div>
-                  <p className="text-sm font-medium">Incluir nas despesas</p>
-                  <p className="text-xs text-muted-foreground">Cria registro como pagamento de colaborador</p>
+                  <p className="text-sm font-medium">Lançar no contas a pagar</p>
+                  <p className="text-xs text-muted-foreground">Registra como pagamento de colaborador nas despesas</p>
                 </div>
               </label>
 
@@ -100,7 +107,7 @@ export function FazerPagamentoModal({
                   }}
                 />
                 <div>
-                  <p className="text-sm font-medium">Registrar saída de caixa</p>
+                  <p className="text-sm font-medium">Lançar saída no caixa</p>
                   <p className="text-xs text-muted-foreground">Exige caixa aberto e forma de pagamento</p>
                 </div>
               </label>
