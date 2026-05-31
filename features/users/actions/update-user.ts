@@ -40,6 +40,7 @@ export async function updateUser(
     .select("user_id, role, is_active, name, phone")
     .eq("salon_id", salonId)
     .eq("public_id", publicId)
+    .is("deleted_at", null)
     .maybeSingle<{
       user_id: string;
       role: string;
