@@ -53,6 +53,12 @@ export type UpdateUserError =
   | "UNAUTHORIZED"
   | "SERVER_ERROR";
 
+export type DeleteUserError =
+  | "USER_NOT_FOUND"
+  | "LAST_ADMIN_PROTECTED"
+  | "UNAUTHORIZED"
+  | "SERVER_ERROR";
+
 export type ResendInviteError =
   | "USER_NOT_FOUND"
   | "INVITE_NOT_PENDING"
