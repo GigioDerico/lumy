@@ -232,7 +232,7 @@ export function EmployeesList() {
         <>
           <ul className="divide-y divide-border/60">
             {data.employees.map((employee) => (
-              <EmployeeRow key={employee.id} employee={employee} canEdit={false} />
+              <EmployeeRow key={employee.uuid ?? employee.id} employee={employee} canEdit={false} />
             ))}
           </ul>
 
