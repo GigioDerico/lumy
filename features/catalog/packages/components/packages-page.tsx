@@ -108,8 +108,8 @@ function PackageCard({ pkg, onToggle, onDelete, onEdit }: { pkg: PackageItem; on
 
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-xs text-muted-foreground line-through">De {formatCurrency(pkg.original_price)}</p>
-          <p className="text-lg font-bold text-foreground">Por {formatCurrency(pkg.price)}</p>
+          <p className="text-xs text-muted-foreground line-through">De {formatCurrency(pkg.original_price / 100)}</p>
+          <p className="text-lg font-bold text-foreground">Por {formatCurrency(pkg.price / 100)}</p>
         </div>
         <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${badgeClass}`}>
           {pkg.active ? "Ativo" : "Inativo"}
@@ -141,8 +141,8 @@ function PackageListItem({ pkg, onToggle, onDelete, onEdit }: { pkg: PackageItem
         </p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-xs text-muted-foreground line-through">{formatCurrency(pkg.original_price)}</p>
-        <p className="text-sm font-semibold">{formatCurrency(pkg.price)}</p>
+        <p className="text-xs text-muted-foreground line-through">{formatCurrency(pkg.original_price / 100)}</p>
+        <p className="text-sm font-semibold">{formatCurrency(pkg.price / 100)}</p>
       </div>
       <ActionMenu isActive={pkg.active} onEdit={onEdit} onToggleStatus={onToggle} onDelete={onDelete} />
     </div>
