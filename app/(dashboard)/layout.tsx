@@ -4,6 +4,7 @@ import { DashboardShell } from "@/components/lumy/dashboard-shell";
 import { RealtimeSubscriber } from "@/components/shared/realtime-subscriber";
 import { EnabledModulesProvider } from "@/features/modules/context/enabled-modules-context";
 import { getEnabledModules } from "@/lib/admin/enabled-modules";
+import { getViewerContext } from "@/lib/supabase/get-viewer-context";
 import { createServerClient } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({
@@ -11,52 +12,35 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Shared, request-cached: layout + page + helpers reuse this single
+  // getUser() + profiles query instead of each issuing their own.
+  const viewer = await getViewerContext();
 
-  if (!user) {
+  if (!viewer) {
     redirect("/login");
   }
 
-  const fallbackName =
-    (user.user_metadata?.name as string | undefined) ??
-    user.email?.split("@")[0] ??
-    "Usuário";
-
-  let displayName = fallbackName;
-  let roleLabel = "Equipe";
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("name, role, salon_id")
-    .eq("user_id", user.id)
-    .maybeSingle<{ name: string; role: "admin" | "professional" | "receptionist"; salon_id: string }>();
-
-  if (profile?.name) {
-    displayName = profile.name;
-  }
-
-  if (profile?.role) {
-    roleLabel =
-      profile.role === "admin"
-        ? "Administração"
-        : profile.role === "professional"
-          ? "Profissional"
-          : "Recepção";
-  }
-
-  // Gate: salão pendente de aprovação
-  if (!profile) {
+  // Gate: perfil ausente => salão pendente de aprovação
+  if (!viewer.role && !viewer.salonId) {
     redirect("/aguardando-aprovacao");
   }
 
-  if (profile.salon_id) {
+  const displayName = viewer.name ?? "Usuário";
+  const roleLabel =
+    viewer.role === "admin"
+      ? "Administração"
+      : viewer.role === "professional"
+        ? "Profissional"
+        : viewer.role === "receptionist"
+          ? "Recepção"
+          : "Equipe";
+
+  if (viewer.salonId) {
+    const supabase = await createServerClient();
     const { data: salon } = await supabase
       .from("salons")
       .select("status")
-      .eq("id", profile.salon_id)
+      .eq("id", viewer.salonId)
       .maybeSingle<{ status: string }>();
 
     if (salon?.status === "pending") {
@@ -64,15 +48,15 @@ export default async function DashboardLayout({
     }
   }
 
-  const enabledModules = profile?.salon_id
-    ? Array.from(await getEnabledModules(profile.salon_id))
+  const enabledModules = viewer.salonId
+    ? Array.from(await getEnabledModules(viewer.salonId))
     : [];
 
   return (
     <EnabledModulesProvider value={enabledModules}>
       <>
-        {profile?.salon_id ? <RealtimeSubscriber salonId={profile.salon_id} /> : null}
-        <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={profile?.role ?? null}>
+        {viewer.salonId ? <RealtimeSubscriber salonId={viewer.salonId} /> : null}
+        <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={viewer.role}>
           {children}
         </DashboardShell>
       </>

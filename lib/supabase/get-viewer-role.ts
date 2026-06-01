@@ -1,31 +1,13 @@
-import { createServerClient } from "./server";
+import { getViewerContext, type ViewerRole } from "./get-viewer-context";
 
-export type ViewerRole = "admin" | "professional" | "receptionist" | null;
+export type { ViewerRole };
 
-type ProfileRow = {
-  role: "admin" | "professional" | "receptionist";
-  is_active: boolean;
-};
-
-export async function getViewerRole(): Promise<ViewerRole> {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+// Derives from the cached getViewerContext() — see that file for why.
+// Inactive viewers are treated as having no role (previous behavior).
+export async function getViewerRole(): Promise<ViewerRole | null> {
+  const ctx = await getViewerContext();
+  if (!ctx || !ctx.isActive) {
     return null;
   }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, is_active")
-    .eq("user_id", user.id)
-    .maybeSingle<ProfileRow>();
-
-  if (!profile?.is_active) {
-    return null;
-  }
-
-  return profile.role;
+  return ctx.role;
 }

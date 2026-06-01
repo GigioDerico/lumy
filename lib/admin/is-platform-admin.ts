@@ -1,21 +1,8 @@
-import { cache } from "react";
-import { createServerClient } from "@/lib/supabase/server";
+import { getViewerContext } from "@/lib/supabase/get-viewer-context";
 
-export const isPlatformAdmin = cache(async function isPlatformAdmin(): Promise<boolean> {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return false;
-  }
-
-  const { data } = await supabase
-    .from("profiles")
-    .select("is_platform_admin, is_active")
-    .eq("user_id", user.id)
-    .maybeSingle<{ is_platform_admin: boolean; is_active: boolean }>();
-
-  return Boolean(data?.is_platform_admin && data?.is_active);
-});
+// Derives from the cached getViewerContext() — see that file for why.
+// Requires both the platform-admin flag and an active profile (previous behavior).
+export async function isPlatformAdmin(): Promise<boolean> {
+  const ctx = await getViewerContext();
+  return Boolean(ctx?.isPlatformAdmin && ctx?.isActive);
+}

@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { notFound } from "next/navigation";
 
 import { createServerClient } from "@/lib/supabase/server";
@@ -13,7 +15,11 @@ export class ModuleDisabledError extends Error {
 type ModuleRow = { key: string; is_core: boolean };
 type SalonModuleRow = { module_key: string; enabled: boolean };
 
-export async function getEnabledModules(salonId: string): Promise<Set<string>> {
+// cache() keyed by salonId dedupes the modules + salon_modules queries within
+// a single request (layout + assertModuleEnabled both call this).
+export const getEnabledModules = cache(async function getEnabledModules(
+  salonId: string,
+): Promise<Set<string>> {
   const supabase = await createServerClient();
 
   const [{ data: modules }, { data: overrides }] = await Promise.all([
@@ -40,7 +46,7 @@ export async function getEnabledModules(salonId: string): Promise<Set<string>> {
   }
 
   return enabled;
-}
+});
 
 export async function assertModuleEnabled(
   salonId: string,
