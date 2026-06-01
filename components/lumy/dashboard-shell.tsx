@@ -84,6 +84,22 @@ export function DashboardShell({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Estados de UI do item de menu: hover (slide + accent), foco (ring) e clique (active: scale/press).
+  const navLinkClass = (isActive: boolean) =>
+    cn(
+      "group relative flex min-h-11 items-center gap-3 overflow-hidden rounded-md px-3 py-2 text-sm font-medium",
+      "transition-all duration-200 ease-out",
+      "before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-primary before:transition-opacity before:duration-200",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-card",
+      "active:scale-[0.98]",
+      isActive
+        ? "bg-primary/10 text-primary before:opacity-100 active:bg-primary/15"
+        : "text-foreground before:opacity-0 hover:translate-x-0.5 hover:bg-muted/60 hover:text-foreground active:bg-muted"
+    );
+
+  // Ícone acompanha o hover do item (escala suave).
+  const navIconClass = "size-4 shrink-0 transition-transform duration-200 group-hover:scale-110";
+
   return (
     <div className="flex min-h-screen bg-background">
       {mobileMenuOpen && (
@@ -130,14 +146,9 @@ export function DashboardShell({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-foreground hover:bg-muted/60"
-                    )}
+                    className={navLinkClass(isActive)}
                   >
-                    <Icon className="size-4" />
+                    <Icon className={navIconClass} />
                     {item.label}
                   </Link>
                 );
@@ -164,14 +175,9 @@ export function DashboardShell({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-foreground hover:bg-muted/60"
-                    )}
+                    className={navLinkClass(isActive)}
                   >
-                    <Icon className="size-4" />
+                    <Icon className={navIconClass} />
                     {item.label}
                   </Link>
                 );
@@ -198,14 +204,9 @@ export function DashboardShell({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-foreground hover:bg-muted/60"
-                    )}
+                    className={navLinkClass(isActive)}
                   >
-                    <Icon className="size-4" />
+                    <Icon className={navIconClass} />
                     {item.label}
                   </Link>
                 );
@@ -238,14 +239,9 @@ export function DashboardShell({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-foreground hover:bg-muted/60"
-                  )}
+                  className={navLinkClass(isActive)}
                 >
-                  <Icon className="size-4 shrink-0" />
+                  <Icon className={navIconClass} />
                   {item.label}
                 </Link>
               );
