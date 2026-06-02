@@ -31,9 +31,10 @@ interface ComandasTabsProps {
   board: ComandasBoard["board"];
   isLoading?: boolean;
   viewerRole?: "admin" | "professional" | "receptionist" | null;
+  viewerEmployeeId?: number | null;
 }
 
-export function ComandasTabs({ board, isLoading, viewerRole }: ComandasTabsProps) {
+export function ComandasTabs({ board, isLoading, viewerRole, viewerEmployeeId }: ComandasTabsProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [selectedComandaId, setSelectedComandaId] = useState<string | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<{ id: string; total: number } | null>(null);
@@ -107,6 +108,7 @@ export function ComandasTabs({ board, isLoading, viewerRole }: ComandasTabsProps
           comandaId={selectedComandaId}
           onClose={() => setSelectedComandaId(null)}
           viewerRole={viewerRole}
+          viewerEmployeeId={viewerEmployeeId}
         />
       )}
 

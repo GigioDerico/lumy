@@ -111,9 +111,10 @@ interface ComandaListViewProps {
   board: ComandasBoard["board"];
   isLoading?: boolean;
   viewerRole?: "admin" | "professional" | "receptionist" | null;
+  viewerEmployeeId?: number | null;
 }
 
-export function ComandaListView({ board, isLoading, viewerRole }: ComandaListViewProps) {
+export function ComandaListView({ board, isLoading, viewerRole, viewerEmployeeId }: ComandaListViewProps) {
   const [selectedComandaId, setSelectedComandaId] = useState<string | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<{ id: string; total: number } | null>(null);
 
@@ -178,6 +179,7 @@ export function ComandaListView({ board, isLoading, viewerRole }: ComandaListVie
           comandaId={selectedComandaId}
           onClose={() => setSelectedComandaId(null)}
           viewerRole={viewerRole}
+          viewerEmployeeId={viewerEmployeeId}
         />
       )}
 

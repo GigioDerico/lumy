@@ -18,9 +18,9 @@ async function getAuthenticatedProfile() {
   const adminClient = createServiceRoleClient();
   const { data: profile } = await adminClient
     .from("profiles")
-    .select("role, salon_id")
+    .select("role, salon_id, user_id")
     .eq("user_id", user.id)
-    .maybeSingle<{ role: string; salon_id: string }>();
+    .maybeSingle<{ role: string; salon_id: string; user_id: string }>();
 
   if (!profile || !(ALLOWED_ROLES as readonly string[]).includes(profile.role)) {
     return { profile: null, unauthorized: true as const };
@@ -181,14 +181,38 @@ export async function DELETE(
 
     const { data: item, error: itemError } = await adminClient
       .from("cashier_ticket_items")
-      .select("id, price")
+      .select("id, price, employee_id, executor_employee_id")
       .eq("id", itemId)
       .eq("cashier_ticket_id", id)
       .eq("salon_id", auth.profile.salon_id)
-      .maybeSingle<{ id: string; price: number }>();
+      .maybeSingle<{
+        id: string;
+        price: number;
+        employee_id: string | null;
+        executor_employee_id: string | null;
+      }>();
 
     if (itemError) throw itemError;
     if (!item) return NextResponse.json({ error: "item_not_found" }, { status: 404 });
+
+    // Profissional só pode remover serviço que ele mesmo executou.
+    if (auth.profile.role === "professional") {
+      const { data: ownEmployee } = await adminClient
+        .from("employees")
+        .select("id")
+        .eq("user_id", auth.profile.user_id)
+        .eq("salon_id", auth.profile.salon_id)
+        .is("deleted_at", null)
+        .maybeSingle<{ id: string }>();
+
+      const ownId = ownEmployee?.id ?? null;
+      const isOwn =
+        ownId != null && (item.employee_id === ownId || item.executor_employee_id === ownId);
+
+      if (!isOwn) {
+        return NextResponse.json({ error: "forbidden_not_owner" }, { status: 403 });
+      }
+    }
 
     const { error: deleteError } = await adminClient
       .from("cashier_ticket_items")

@@ -18,9 +18,11 @@ type ViewMode = "cards" | "lista";
 export function ComandasPage({
   salonId,
   viewerRole,
+  viewerEmployeeId = null,
 }: {
   salonId: string;
   viewerRole: "admin" | "professional" | "receptionist";
+  viewerEmployeeId?: number | null;
 }) {
   useComandasRealtime(salonId);
   const [period, setPeriod] = useState<ComandasPeriod>(() => {
@@ -111,12 +113,14 @@ export function ComandasPage({
             board={data?.board ?? emptyBoard}
             isLoading={isLoading}
             viewerRole={viewerRole}
+            viewerEmployeeId={viewerEmployeeId}
           />
         ) : (
           <ComandaListView
             board={data?.board ?? emptyBoard}
             isLoading={isLoading}
             viewerRole={viewerRole}
+            viewerEmployeeId={viewerEmployeeId}
           />
         )}
       </div>

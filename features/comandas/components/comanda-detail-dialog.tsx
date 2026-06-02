@@ -92,12 +92,14 @@ interface ComandaDetailDialogProps {
   comandaId: string | null;
   onClose: () => void;
   viewerRole?: "admin" | "professional" | "receptionist" | null;
+  viewerEmployeeId?: number | null;
 }
 
 export function ComandaDetailDialog({
   comandaId,
   onClose,
   viewerRole,
+  viewerEmployeeId,
 }: ComandaDetailDialogProps) {
   const [isOpen, setIsOpen] = useState(Boolean(comandaId));
 
@@ -124,6 +126,11 @@ export function ComandaDetailDialog({
   const updateStatus = useUpdateComandaStatus();
   const deleteComanda = useDeleteComanda();
   const canDelete = viewerRole === "admin" || viewerRole === "receptionist";
+  const isProfessional = viewerRole === "professional";
+  // Profissional não fecha comanda; só remove serviço que ele mesmo executou.
+  const canClose = !isProfessional;
+  const canRemoveItem = (item: { employees: { public_id: number } | null }) =>
+    !isProfessional || item.employees?.public_id === viewerEmployeeId;
   const servicesQuery = useServices({ page: 1, limit: 100 });
   const employeesQuery = useEmployeeOptions();
 
@@ -217,7 +224,12 @@ export function ComandaDetailDialog({
   const cmdNumber = data ? `CMD-${data.public_id.toString().padStart(4, "0")}` : "";
   const isFinalizada = data?.status === "finalizada";
   const currentStatus = data?.status as ComandaKanbanStatus | undefined;
-  const nextAction = currentStatus ? NEXT_STATUS_LABEL[currentStatus] : null;
+  const nextStatusValue = currentStatus ? NEXT_STATUS[currentStatus] : null;
+  // Profissional não pode fechar (avançar para finalizada).
+  const nextAction =
+    currentStatus && !(nextStatusValue === "finalizada" && !canClose)
+      ? NEXT_STATUS_LABEL[currentStatus]
+      : null;
   const isOptionsLoading = servicesQuery.isLoading || employeesQuery.isLoading;
 
   return (
@@ -302,7 +314,7 @@ export function ComandaDetailDialog({
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="font-medium">{formatCurrency(item.price)}</span>
-                          {!isFinalizada && (
+                          {!isFinalizada && canRemoveItem(item) && (
                             <button
                               type="button"
                               onClick={() => removeItem.mutate(item.id)}
@@ -437,7 +449,7 @@ export function ComandaDetailDialog({
         {/* Rodapé fixo */}
         <div className="flex justify-between gap-2 border-t border-border pt-3">
           <div>
-            {isFinalizada && (
+            {isFinalizada && canClose && (
               <Button
                 variant="outline"
                 size="sm"

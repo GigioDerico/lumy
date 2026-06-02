@@ -24,10 +24,20 @@ export default async function Page() {
     redirect("/login");
   }
 
+  // public_id do colaborador vinculado ao usuário (restringe ações do profissional)
+  const { data: ownEmployee } = await adminClient
+    .from("employees")
+    .select("public_id")
+    .eq("user_id", user.id)
+    .eq("salon_id", profile.salon_id)
+    .is("deleted_at", null)
+    .maybeSingle<{ public_id: number }>();
+
   return (
     <ComandasPage
       salonId={profile.salon_id}
       viewerRole={profile.role ?? "professional"}
+      viewerEmployeeId={ownEmployee?.public_id ?? null}
     />
   );
 }
