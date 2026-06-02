@@ -114,17 +114,13 @@ export async function GET(request: NextRequest) {
 
   const adminClient = createServiceRoleClient();
 
-  let employeeUserId: string | null = null;
-  if (auth.profile.role === "professional") {
-    employeeUserId = auth.profile.user_id;
-  }
-
+  // Todos os papéis (inclusive profissional) veem todas as comandas do salão.
   try {
     const { data, error } = await adminClient.rpc("get_comandas_board", {
       p_salon_id: auth.profile.salon_id,
       p_start_date: parsed.data.startDate,
       p_end_date: parsed.data.endDate,
-      p_employee_id: employeeUserId,
+      p_employee_id: null,
     });
 
     if (error) throw error;
