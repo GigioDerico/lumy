@@ -30,9 +30,10 @@ const EMPTY_MESSAGE: Record<TabKey, string> = {
 interface ComandasTabsProps {
   board: ComandasBoard["board"];
   isLoading?: boolean;
+  viewerRole?: "admin" | "professional" | "receptionist" | null;
 }
 
-export function ComandasTabs({ board, isLoading }: ComandasTabsProps) {
+export function ComandasTabs({ board, isLoading, viewerRole }: ComandasTabsProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [selectedComandaId, setSelectedComandaId] = useState<string | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<{ id: string; total: number } | null>(null);
@@ -105,6 +106,7 @@ export function ComandasTabs({ board, isLoading }: ComandasTabsProps) {
         <ComandaDetailDialog
           comandaId={selectedComandaId}
           onClose={() => setSelectedComandaId(null)}
+          viewerRole={viewerRole}
         />
       )}
 

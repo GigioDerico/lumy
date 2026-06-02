@@ -15,11 +15,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useEmployeeOptions } from "@/features/appointments";
 import { useServices } from "@/features/services";
 
+import { useDeleteComanda } from "../hooks/use-delete-comanda";
 import { useUpdateComandaStatus } from "../hooks/use-update-comanda-status";
 import type { ComandaKanbanStatus } from "../types";
 import { FecharComandaDialog } from "./fechar-comanda-dialog";
@@ -79,9 +91,14 @@ async function fetchComandaDetail(id: string): Promise<ComandaDetail> {
 interface ComandaDetailDialogProps {
   comandaId: string | null;
   onClose: () => void;
+  viewerRole?: "admin" | "professional" | "receptionist" | null;
 }
 
-export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogProps) {
+export function ComandaDetailDialog({
+  comandaId,
+  onClose,
+  viewerRole,
+}: ComandaDetailDialogProps) {
   const [isOpen, setIsOpen] = useState(Boolean(comandaId));
 
   // form de adicionar serviço
@@ -105,6 +122,8 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
   const updateStatus = useUpdateComandaStatus();
+  const deleteComanda = useDeleteComanda();
+  const canDelete = viewerRole === "admin" || viewerRole === "receptionist";
   const servicesQuery = useServices({ page: 1, limit: 100 });
   const employeesQuery = useEmployeeOptions();
 
@@ -436,6 +455,41 @@ export function ComandaDetailDialog({ comandaId, onClose }: ComandaDetailDialogP
               >
                 {updateStatus.isPending ? "Reabrindo..." : "Reabrir Comanda"}
               </Button>
+            )}
+            {canDelete && !isFinalizada && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={deleteComanda.isPending}
+                    className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" />
+                    Excluir
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Excluir comanda?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      A comanda {cmdNumber} será removida do quadro. Esta ação pode ser
+                      revertida apenas pelo suporte.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      onClick={() =>
+                        deleteComanda.mutate(comandaId!, { onSuccess: handleClose })
+                      }
+                    >
+                      Excluir
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
           </div>
           <div className="flex gap-2">

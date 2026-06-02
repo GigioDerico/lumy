@@ -238,3 +238,66 @@ export async function PATCH(
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }
+
+// DELETE /api/comandas/[id] — exclui (soft delete) a comanda.
+// Apenas admin e recepcionista. Comanda finalizada não pode ser excluída.
+const DELETE_ALLOWED_ROLES = ["admin", "receptionist"] as const;
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const auth = await getAuthenticatedProfile();
+  if (auth.unauthorized || !auth.profile) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  if (!(DELETE_ALLOWED_ROLES as readonly string[]).includes(auth.profile.role)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const adminClient = createServiceRoleClient();
+
+  try {
+    const { data: ticket } = await adminClient
+      .from("cashier_tickets")
+      .select("id, status")
+      .eq("id", id)
+      .eq("salon_id", auth.profile.salon_id)
+      .is("deleted_at", null)
+      .maybeSingle<{ id: string; status: string }>();
+
+    if (!ticket) {
+      return NextResponse.json({ error: "not_found" }, { status: 404 });
+    }
+
+    if (ticket.status === "finalizada") {
+      return NextResponse.json({ error: "comanda_finalizada" }, { status: 422 });
+    }
+
+    const deletedAt = new Date().toISOString();
+
+    const { error: deleteItemsError } = await adminClient
+      .from("cashier_ticket_items")
+      .update({ deleted_at: deletedAt })
+      .eq("cashier_ticket_id", id)
+      .eq("salon_id", auth.profile.salon_id)
+      .is("deleted_at", null);
+
+    if (deleteItemsError) throw deleteItemsError;
+
+    const { error: deleteTicketError } = await adminClient
+      .from("cashier_tickets")
+      .update({ deleted_at: deletedAt })
+      .eq("id", id)
+      .eq("salon_id", auth.profile.salon_id);
+
+    if (deleteTicketError) throw deleteTicketError;
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("[api/comandas/:id] delete", error);
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
+}

@@ -107,9 +107,17 @@ export function ComandasPage({
         </div>
 
         {viewMode === "cards" ? (
-          <ComandasTabs board={data?.board ?? emptyBoard} isLoading={isLoading} />
+          <ComandasTabs
+            board={data?.board ?? emptyBoard}
+            isLoading={isLoading}
+            viewerRole={viewerRole}
+          />
         ) : (
-          <ComandaListView board={data?.board ?? emptyBoard} isLoading={isLoading} />
+          <ComandaListView
+            board={data?.board ?? emptyBoard}
+            isLoading={isLoading}
+            viewerRole={viewerRole}
+          />
         )}
       </div>
     </div>
