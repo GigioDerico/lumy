@@ -17,6 +17,7 @@ type CommandProfileRow = {
 
 type CommandRow = {
   id: string;
+  public_id: number;
   customer_id: string | null;
   open_time: string;
   total_amount: number;
@@ -28,12 +29,15 @@ type CommandRow = {
   } | null;
 };
 
+type ServiceEmbed = { id: string; name: string };
+type EmployeeEmbed = { id: string; name: string };
+
 type CommandItemRow = {
   id: string;
   price: number | null;
   service_id: string | null;
-  services: { id: string; name: string }[] | null;
-  employees: { id: string; name: string }[] | null;
+  services: ServiceEmbed | ServiceEmbed[] | null;
+  employees: EmployeeEmbed | EmployeeEmbed[] | null;
 };
 
 async function getAuthenticatedProfile() {
@@ -97,6 +101,7 @@ export async function GET(
       .select(
         `
         id,
+        public_id,
         customer_id,
         open_time,
         total_amount,
@@ -132,8 +137,9 @@ export async function GET(
     if (itemsError) throw itemsError;
 
     const items = ((rawItems as CommandItemRow[] | null) ?? []).map((item) => {
-      const service = item.services?.[0] ?? null;
-      const employee = item.employees?.[0] ?? null;
+      // Embeds do PostgREST podem vir como objeto (to-one) ou array — normalizar.
+      const service = Array.isArray(item.services) ? item.services[0] ?? null : item.services ?? null;
+      const employee = Array.isArray(item.employees) ? item.employees[0] ?? null : item.employees ?? null;
 
       return {
         id: item.id,
@@ -154,6 +160,7 @@ export async function GET(
 
     const response: CommandDetailsResponse = {
       id: command.id,
+      public_id: command.public_id,
       customer_id: command.customer_id,
       customer: command.customers
         ? {

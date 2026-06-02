@@ -140,13 +140,21 @@ export async function POST(request: NextRequest) {
 
     // Criar item se serviço disponível
     if (service) {
-      await adminClient.from("cashier_ticket_items").insert({
+      const { error: itemError } = await adminClient.from("cashier_ticket_items").insert({
         cashier_ticket_id: ticket.id,
+        salon_id: auth.profile.salon_id,
         service_id: appointment.service_id,
         employee_id: appointment.employee_id,
+        executor_employee_id: appointment.employee_id,
         price: service.price,
-        quantity: 1,
       });
+
+      // Item é obrigatório para manter a comanda consistente (sem serviço, sem valor).
+      // Se falhar, desfaz a comanda recém-criada para não deixar órfã.
+      if (itemError) {
+        await adminClient.from("cashier_tickets").delete().eq("id", ticket.id);
+        throw itemError;
+      }
     }
 
     const cmdNumber = `CMD-${ticket.public_id.toString().padStart(4, "0")}`;

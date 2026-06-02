@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,12 +14,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEmployeeOptions } from "@/features/appointments";
 import {
   useCloseCommand,
   useCommandDetails,
   type PaymentEntry,
   type PaymentMethod,
 } from "@/features/commands";
+import { useServices } from "@/features/services";
 
 interface FecharComandaCaixaDialogProps {
   commandId: string | null;
@@ -116,8 +119,63 @@ export function FecharComandaCaixaDialog({
 }: FecharComandaCaixaDialogProps) {
   const detailsQuery = useCommandDetails(open ? commandId : null);
   const closeCommand = useCloseCommand();
+  const queryClient = useQueryClient();
+  const servicesQuery = useServices({ page: 1, limit: 100 });
+  const employeesQuery = useEmployeeOptions();
   const [paymentDraft, setPaymentDraft] = useState<PaymentDraft | null>(null);
   const [error, setError] = useState("");
+  const [addServiceId, setAddServiceId] = useState("");
+  const [addEmployeeId, setAddEmployeeId] = useState("");
+  const [addError, setAddError] = useState("");
+
+  const addItem = useMutation({
+    mutationFn: async (vars: { servicePublicId: number; employeePublicId: number }) => {
+      const res = await fetch(`/api/comandas/${commandId}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vars),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: "unknown_error" }));
+        throw new Error((err as { error?: string }).error ?? `HTTP ${res.status}`);
+      }
+    },
+    onSuccess: () => {
+      void detailsQuery.refetch();
+      void queryClient.invalidateQueries({ queryKey: ["cashier", "session-commands"] });
+      setAddServiceId("");
+      setAddEmployeeId("");
+      setAddError("");
+      setPaymentDraft(null);
+      toast.success("Serviço adicionado.");
+    },
+    onError: (err: Error) => {
+      const msgs: Record<string, string> = {
+        comanda_finalizada: "Comanda fechada não pode ser editada.",
+        service_not_found: "Serviço não encontrado.",
+        employee_not_found: "Profissional não encontrado.",
+      };
+      setAddError(msgs[err.message] ?? "Erro ao adicionar serviço.");
+    },
+  });
+
+  const isOptionsLoading = servicesQuery.isLoading || employeesQuery.isLoading;
+
+  function handleAddService() {
+    setAddError("");
+    if (!addServiceId) {
+      setAddError("Selecione um serviço.");
+      return;
+    }
+    if (!addEmployeeId) {
+      setAddError("Selecione um profissional.");
+      return;
+    }
+    addItem.mutate({
+      servicePublicId: Number(addServiceId),
+      employeePublicId: Number(addEmployeeId),
+    });
+  }
 
   const totalAmount = detailsQuery.data?.total_amount ?? 0;
   const defaultPayments = useMemo<PaymentEntry[]>(() => {
@@ -153,6 +211,9 @@ export function FecharComandaCaixaDialog({
     const timeout = window.setTimeout(() => {
       setPaymentDraft(null);
       setError("");
+      setAddServiceId("");
+      setAddEmployeeId("");
+      setAddError("");
     }, 0);
 
     return () => window.clearTimeout(timeout);
@@ -310,7 +371,7 @@ export function FecharComandaCaixaDialog({
                       </p>
                     </div>
                     <div className="rounded-full border border-border/60 bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
-                      Comanda #{detailsQuery.data.id.slice(0, 8)}
+                      Comanda CMD-{String(detailsQuery.data.public_id).padStart(4, "0")}
                     </div>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -348,6 +409,53 @@ export function FecharComandaCaixaDialog({
                       ))}
                     </ul>
                   )}
+                  <div className="mt-4 border-t border-dashed border-border pt-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                      Adicionar serviço
+                    </p>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                      <select
+                        aria-label="Serviço"
+                        value={addServiceId}
+                        onChange={(event) => setAddServiceId(event.target.value)}
+                        disabled={isOptionsLoading || addItem.isPending}
+                        className="min-h-[44px] rounded-full border border-border/60 bg-card px-3 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
+                      >
+                        <option value="">Selecione o serviço...</option>
+                        {(servicesQuery.data?.services ?? []).map((service) => (
+                          <option key={service.id} value={String(service.id)}>
+                            {service.name}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Atendente"
+                        value={addEmployeeId}
+                        onChange={(event) => setAddEmployeeId(event.target.value)}
+                        disabled={isOptionsLoading || addItem.isPending}
+                        className="min-h-[44px] rounded-full border border-border/60 bg-card px-3 text-sm outline-none focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
+                      >
+                        <option value="">Atendente...</option>
+                        {(employeesQuery.data?.employees ?? []).map((employee) => (
+                          <option key={employee.id} value={String(employee.id)}>
+                            {employee.name}
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-[44px] justify-center rounded-full"
+                        onClick={handleAddService}
+                        disabled={isOptionsLoading || addItem.isPending}
+                      >
+                        <Plus className="size-4" />
+                        {addItem.isPending ? "Adicionando..." : "Adicionar"}
+                      </Button>
+                    </div>
+                    {addError ? <p className="mt-2 text-sm text-destructive">{addError}</p> : null}
+                  </div>
+
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-border pt-4">
                     <span className="text-sm font-semibold">Total da comanda</span>
                     <span className="text-lg font-semibold text-primary">{formatCurrency(totalAmount)}</span>

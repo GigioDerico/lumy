@@ -93,6 +93,7 @@ export async function GET(request: NextRequest) {
       .from("profiles")
       .select("public_id, name, phone, role, is_active, user_id, created_at")
       .eq("salon_id", profile.salon_id)
+      .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .returns<UserProfileRow[]>();
 

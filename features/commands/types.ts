@@ -39,6 +39,7 @@ export interface CommandDetailsItem {
 
 export interface CommandDetailsResponse {
   id: string;
+  public_id: number;
   customer_id: string | null;
   customer: CommandDetailsCustomer | null;
   open_time: string; // ISO 8601 UTC
