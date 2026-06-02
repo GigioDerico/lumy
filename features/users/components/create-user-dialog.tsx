@@ -4,6 +4,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +19,6 @@ import { Input } from "@/components/ui/input";
 
 import { createUser } from "../actions/create-user";
 import { CreateUserSchema, type CreateUserFormValues } from "../schemas/create-user.schema";
-import { useInvalidateUsers } from "../hooks/use-users";
 
 const roleLabels: Record<string, string> = {
   admin: "Administrador",
@@ -34,14 +34,26 @@ const createUserErrorMessages: Record<string, string> = {
   SERVER_ERROR: "Erro interno. Tente novamente.",
 };
 
-export function CreateUserDialog() {
+type CreateUserDialogProps = {
+  triggerLabel?: string;
+  title?: string;
+  description?: string;
+};
+
+export function CreateUserDialog({
+  triggerLabel = "Convidar usuário",
+  title = "Convidar usuário",
+  description = "O usuário receberá um e-mail com link de acesso válido por 24 horas.",
+}: CreateUserDialogProps = {}) {
   const [isOpen, setIsOpen] = useState(false);
-  const invalidateUsers = useInvalidateUsers();
+  const queryClient = useQueryClient();
 
   const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(CreateUserSchema),
-    defaultValues: { name: "", email: "", phone: "", role: "professional" },
+    defaultValues: { name: "", email: "", phone: "", role: "professional", commission_rate: 0 },
   });
+
+  const role = form.watch("role");
 
   const onSubmit = form.handleSubmit(async (values) => {
     form.clearErrors("root");
@@ -56,7 +68,10 @@ export function CreateUserDialog() {
       return;
     }
 
-    await invalidateUsers();
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["users"] }),
+      queryClient.invalidateQueries({ queryKey: ["employees"] }),
+    ]);
     form.reset();
     setIsOpen(false);
   });
@@ -69,16 +84,14 @@ export function CreateUserDialog() {
           className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           <UserPlus className="size-4" />
-          Convidar usuário
+          {triggerLabel}
         </button>
       </DialogTrigger>
 
       <DialogContent className="max-w-full sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Convidar usuário</DialogTitle>
-          <DialogDescription>
-            O usuário receberá um e-mail com link de acesso válido por 24 horas.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
@@ -147,6 +160,38 @@ export function CreateUserDialog() {
               <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
             )}
           </div>
+
+          {role === "professional" && (
+            <div className="space-y-2">
+              <label htmlFor="invite-commission" className="text-sm font-medium">
+                Comissão padrão (%)
+              </label>
+              <Input
+                id="invite-commission"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={100}
+                step={0.01}
+                placeholder="0"
+                {...form.register("commission_rate", {
+                  setValueAs: (value) => {
+                    if (value === "" || value === null || value === undefined) return undefined;
+                    const parsed = Number(value);
+                    return Number.isNaN(parsed) ? undefined : parsed;
+                  },
+                })}
+              />
+              {form.formState.errors.commission_rate && (
+                <p className="text-xs text-destructive">
+                  {form.formState.errors.commission_rate.message}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Percentual aplicado a todos os serviços executados pelo profissional.
+              </p>
+            </div>
+          )}
 
           {form.formState.errors.root && (
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">

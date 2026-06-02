@@ -27,23 +27,6 @@ export interface EmployeesFilters {
   search?: string;
 }
 
-export interface CreateEmployeePayload {
-  name: string;
-  email?: string;
-  phone?: string;
-  user_id?: number;
-  commission_rate: number;
-}
-
-export interface CreatedEmployee {
-  id: number;
-  name: string;
-  email: string | null;
-  phone: string | null;
-  commission_rate: number;
-  created_at: string;
-}
-
 export interface UpdateEmployeePayload {
   name?: string;
   email?: string;

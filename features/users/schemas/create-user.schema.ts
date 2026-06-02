@@ -21,6 +21,11 @@ export const CreateUserSchema = z.object({
   role: z.enum(["admin", "professional", "receptionist"], {
     error: "Selecione uma função válida.",
   }),
+  commission_rate: z
+    .number()
+    .min(0, "Comissão não pode ser negativa.")
+    .max(100, "Comissão não pode passar de 100%.")
+    .optional(),
 });
 
 export type CreateUserFormValues = z.infer<typeof CreateUserSchema>;

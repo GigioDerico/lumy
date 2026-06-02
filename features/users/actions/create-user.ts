@@ -30,6 +30,7 @@ export async function createUser(
 
   const { name, email, role } = parsed.data;
   const phone = parsed.data.phone || undefined;
+  const commissionRate = role === "professional" ? parsed.data.commission_rate ?? 0 : 0;
 
   const supabase = await createServerClient();
   const {
@@ -130,7 +131,12 @@ export async function createUser(
     const employeeMutation = employeeToLink
       ? serviceRole
           .from("employees")
-          .update({ user_id: inviteData.user.id, name, phone: phone ?? null })
+          .update({
+            user_id: inviteData.user.id,
+            name,
+            phone: phone ?? null,
+            commission_rate: commissionRate,
+          })
           .eq("id", employeeToLink.id)
       : serviceRole.from("employees").insert({
           user_id: inviteData.user.id,
@@ -138,6 +144,7 @@ export async function createUser(
           name,
           email,
           phone: phone ?? null,
+          commission_rate: commissionRate,
         });
 
     const { error: employeeError } = await employeeMutation;

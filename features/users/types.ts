@@ -28,6 +28,7 @@ export type CreateUserInput = {
   email: string;
   phone?: string;
   role: UserRole;
+  commission_rate?: number;
 };
 
 export type UpdateUserInput = {
