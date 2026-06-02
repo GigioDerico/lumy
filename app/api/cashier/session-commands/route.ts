@@ -55,21 +55,20 @@ export async function GET() {
     // Buscar a sessão de caixa ativa ou última fechada
     const { data: sessionRow } = await adminClient
       .from("cashier_day_sessions")
-      .select("id")
+      .select("id, closed_at")
       .eq("salon_id", auth.profile.salon_id)
       .order("business_date", { ascending: false })
       .order("opened_at", { ascending: false })
       .limit(1)
-      .maybeSingle();
+      .maybeSingle<{ id: string; closed_at: string | null }>();
 
     if (!sessionRow) {
       return NextResponse.json({ open_commands: [], count: 0 } as OpenCommandsResponse);
     }
 
-    // Buscar comandas fechadas desta sessão
-    const { data: commands, error } = await adminClient
-      .from("cashier_tickets")
-      .select(`
+    const isSessionOpen = sessionRow.closed_at == null;
+
+    const baseSelect = `
         id,
         public_id,
         status,
@@ -78,17 +77,34 @@ export async function GET() {
         close_time,
         total_amount,
         items:cashier_ticket_items(count)
-      `)
-      .eq("salon_id", auth.profile.salon_id)
-      .eq("cashier_day_session_id", sessionRow.id)
-      .eq("is_paid", true)
-      .is("deleted_at", null)
-      .order("close_time", { ascending: false });
+      ` as const;
+
+    // Caixa aberto: listar comandas ainda abertas (para fechar pelo caixa).
+    // Caixa fechado: histórico das comandas pagas naquela sessão.
+    const query = isSessionOpen
+      ? adminClient
+          .from("cashier_tickets")
+          .select(baseSelect)
+          .eq("salon_id", auth.profile.salon_id)
+          .eq("is_paid", false)
+          .in("status", ["em_aberto", "em_atendimento"])
+          .is("deleted_at", null)
+          .order("open_time", { ascending: true })
+      : adminClient
+          .from("cashier_tickets")
+          .select(baseSelect)
+          .eq("salon_id", auth.profile.salon_id)
+          .eq("cashier_day_session_id", sessionRow.id)
+          .eq("is_paid", true)
+          .is("deleted_at", null)
+          .order("close_time", { ascending: false });
+
+    const { data: commands, error } = await query;
 
     if (error) throw error;
 
     const openCommands: OpenCommand[] = (commands ?? []).map((cmd: Record<string, unknown>) => ({
-      id: String(cmd.public_id),
+      id: String(cmd.id),
       status: String(cmd.status),
         customer: cmd.customer && typeof cmd.customer === "object" && cmd.customer !== null
         ? {

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -268,6 +269,9 @@ export function FecharComandaCaixaDialog({
             <Receipt className="size-5 text-primary" />
             Fechar comanda
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Confirme os itens e registre o pagamento para fechar a comanda.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">

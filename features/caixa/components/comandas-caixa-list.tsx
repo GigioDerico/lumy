@@ -1,13 +1,84 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle, Clock, Lock, ReceiptText } from "lucide-react";
+import { CheckCircle, Clock, Lock, ReceiptText, Trash2 } from "lucide-react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { OpenCommand, OpenCommandsResponse } from "@/features/commands";
+import { useDeleteComanda } from "@/features/comandas/hooks/use-delete-comanda";
 
 import { FecharComandaCaixaDialog } from "./fechar-comanda-caixa-dialog";
+
+// Botão de excluir comanda com confirmação (admin/recepcionista, caixa aberto).
+function ExcluirComandaButton({
+  commandId,
+  onDeleted,
+  variant = "icon",
+}: {
+  commandId: string;
+  onDeleted: () => void;
+  variant?: "icon" | "full";
+}) {
+  const deleteComanda = useDeleteComanda();
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        {variant === "full" ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={deleteComanda.isPending}
+            className="min-h-[44px] w-full rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <Trash2 className="size-4" />
+            Excluir comanda
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            disabled={deleteComanda.isPending}
+            aria-label="Excluir comanda"
+            className="size-11 shrink-0 rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        )}
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Excluir comanda?</AlertDialogTitle>
+          <AlertDialogDescription>
+            A comanda será removida do caixa. Esta ação pode ser revertida apenas pelo suporte.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            onClick={() => deleteComanda.mutate(commandId, { onSuccess: onDeleted })}
+          >
+            Excluir
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
 
 function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -34,10 +105,11 @@ function statusLabel(status: string): string {
 interface CommandCardProps {
   command: OpenCommand;
   onCloseCommand?: (id: string) => void;
+  onDeleted?: () => void;
   isClosed: boolean;
 }
 
-function CommandCard({ command, onCloseCommand, isClosed }: CommandCardProps) {
+function CommandCard({ command, onCloseCommand, onDeleted, isClosed }: CommandCardProps) {
   return (
     <article className={`rounded-2xl border border-border/60 bg-card p-4 shadow-sm ${isClosed ? "opacity-90" : ""}`}>
       <div className="flex items-start justify-between gap-3">
@@ -77,13 +149,16 @@ function CommandCard({ command, onCloseCommand, isClosed }: CommandCardProps) {
       </div>
 
       {!isClosed && onCloseCommand && (
-        <Button
-          type="button"
-          className="mt-4 min-h-[44px] w-full rounded-full"
-          onClick={() => onCloseCommand(command.id)}
-        >
-          Fechar comanda
-        </Button>
+        <div className="mt-4 flex flex-col gap-2">
+          <Button
+            type="button"
+            className="min-h-[44px] w-full rounded-full"
+            onClick={() => onCloseCommand(command.id)}
+          >
+            Fechar comanda
+          </Button>
+          {onDeleted && <ExcluirComandaButton commandId={command.id} onDeleted={onDeleted} variant="full" />}
+        </div>
       )}
     </article>
   );
@@ -169,6 +244,7 @@ export function ComandasCaixaList({
                 key={cmd.id}
                 command={cmd}
                 onCloseCommand={isCashClosed ? undefined : setSelectedCommandId}
+                onDeleted={isCashClosed ? undefined : onCommandClosed}
                 isClosed={isCashClosed}
               />
             ))}
@@ -211,20 +287,23 @@ export function ComandasCaixaList({
                   <span className="text-right text-sm font-semibold tabular-nums text-foreground">
                     {formatCurrency(cmd.total_amount)}
                   </span>
-                  <div className="flex justify-end">
+                  <div className="flex items-center justify-end gap-2">
                     {isCashClosed ? (
                       <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                         Finalizada
                       </span>
                     ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="min-h-[44px] rounded-full"
-                        onClick={() => setSelectedCommandId(cmd.id)}
-                      >
-                        Fechar comanda
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="min-h-[44px] rounded-full"
+                          onClick={() => setSelectedCommandId(cmd.id)}
+                        >
+                          Fechar comanda
+                        </Button>
+                        <ExcluirComandaButton commandId={cmd.id} onDeleted={onCommandClosed} />
+                      </>
                     )}
                   </div>
                 </li>
