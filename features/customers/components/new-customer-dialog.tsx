@@ -1,5 +1,6 @@
 "use client";
 
+import { maskPhone } from "@/lib/format-phone";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
@@ -18,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { parseBirthdayInput } from "../birthday";
+import { maskBirthday, parseBirthdayInput } from "../birthday";
 import { useCreateCustomer } from "../hooks/use-create-customer";
 
 const schema = z.object({
@@ -48,6 +49,7 @@ export function NewCustomerDialog() {
     handleSubmit,
     reset,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
@@ -107,7 +109,16 @@ export function NewCustomerDialog() {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="phone">Telefone</Label>
-            <Input id="phone" placeholder="(11) 99999-8888" {...register("phone")} />
+            <Input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              placeholder="(11) 99999-8888"
+              {...register("phone")}
+              onChange={(e) =>
+                setValue("phone", maskPhone(e.target.value), { shouldValidate: true })
+              }
+            />
             {errors.phone && (
               <p className="text-xs text-destructive">{errors.phone.message}</p>
             )}
@@ -115,7 +126,15 @@ export function NewCustomerDialog() {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="birthday">Aniversário</Label>
-            <Input id="birthday" inputMode="numeric" placeholder="dd/mm/aaaa ou dd/mm" {...register("birthday")} />
+            <Input
+              id="birthday"
+              inputMode="numeric"
+              placeholder="dd/mm/aaaa ou dd/mm"
+              {...register("birthday")}
+              onChange={(e) =>
+                setValue("birthday", maskBirthday(e.target.value), { shouldValidate: true })
+              }
+            />
             {errors.birthday && (
               <p className="text-xs text-destructive">{errors.birthday.message}</p>
             )}

@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EditEmployeeDialog } from "@/features/employees";
+import { maskPhone } from "@/lib/format-phone";
 
 import { sendPasswordReset } from "../actions/send-password-reset";
 import { updateUser } from "../actions/update-user";
@@ -218,10 +219,18 @@ export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps
             </label>
             <input
               id="edit-user-phone"
+              type="tel"
+              inputMode="tel"
               className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
               autoComplete="tel"
               placeholder="(11) 99999-8888"
               {...form.register("phone")}
+              onChange={(e) =>
+                form.setValue("phone", maskPhone(e.target.value), {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
             />
             {form.formState.errors.phone ? (
               <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>

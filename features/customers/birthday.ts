@@ -23,6 +23,20 @@ function isValidBirthday(day: number, month: number, year: number | null): boole
   return day <= daysByMonth[month - 1];
 }
 
+/**
+ * Máscara de data de nascimento. Insere as barras automaticamente
+ * conforme o usuário digita, permitindo manter o teclado numérico no mobile:
+ *   dd
+ *   dd/mm
+ *   dd/mm/aaaa
+ */
+export function maskBirthday(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
 export function parseBirthdayInput(input: string | null | undefined): BirthdayParts | null {
   const value = (input ?? "").trim();
   if (!value) {

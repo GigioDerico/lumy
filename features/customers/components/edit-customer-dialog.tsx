@@ -1,5 +1,6 @@
 "use client";
 
+import { maskPhone } from "@/lib/format-phone";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { formatBirthday, parseBirthdayInput } from "../birthday";
+import { formatBirthday, maskBirthday, parseBirthdayInput } from "../birthday";
 import { useUpdateCustomer } from "../hooks/use-update-customer";
 import type { Customer, CustomerPreferences } from "../types";
 
@@ -81,6 +82,7 @@ export function EditCustomerDialog({ customer }: EditCustomerDialogProps) {
     handleSubmit,
     reset,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -185,8 +187,16 @@ export function EditCustomerDialog({ customer }: EditCustomerDialogProps) {
             <Label htmlFor={`edit-phone-${customer.id}`}>Telefone</Label>
             <Input
               id={`edit-phone-${customer.id}`}
+              type="tel"
+              inputMode="tel"
               placeholder="(11) 99999-8888"
               {...register("phone")}
+              onChange={(e) =>
+                setValue("phone", maskPhone(e.target.value), {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
             />
             {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
           </div>
@@ -198,6 +208,12 @@ export function EditCustomerDialog({ customer }: EditCustomerDialogProps) {
               inputMode="numeric"
               placeholder="dd/mm/aaaa ou dd/mm"
               {...register("birthday")}
+              onChange={(e) =>
+                setValue("birthday", maskBirthday(e.target.value), {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
             />
             {errors.birthday && <p className="text-xs text-destructive">{errors.birthday.message}</p>}
           </div>

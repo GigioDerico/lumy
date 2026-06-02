@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
+import { maskPhone } from "@/lib/format-phone";
+
 import { createUser } from "../actions/create-user";
 import { CreateUserSchema, type CreateUserFormValues } from "../schemas/create-user.schema";
 
@@ -152,9 +154,14 @@ export function CreateUserDialog({
             </label>
             <Input
               id="invite-phone"
+              type="tel"
+              inputMode="tel"
               placeholder="(11) 99999-8888"
               autoComplete="tel"
               {...form.register("phone")}
+              onChange={(e) =>
+                form.setValue("phone", maskPhone(e.target.value), { shouldValidate: true })
+              }
             />
             {form.formState.errors.phone && (
               <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>

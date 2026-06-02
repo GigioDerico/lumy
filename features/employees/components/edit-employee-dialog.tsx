@@ -1,5 +1,6 @@
 "use client";
 
+import { maskPhone } from "@/lib/format-phone";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
 import type { ReactNode } from "react";
@@ -87,6 +88,7 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
     handleSubmit,
     reset,
     setError,
+    setValue,
     formState: { errors, dirtyFields },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -199,8 +201,16 @@ export function EditEmployeeDialog({ employee, trigger }: EditEmployeeDialogProp
             <Label htmlFor={`edit-employee-phone-${employee.id}`}>Telefone</Label>
             <Input
               id={`edit-employee-phone-${employee.id}`}
+              type="tel"
+              inputMode="tel"
               placeholder="(11) 99999-8888"
               {...register("phone")}
+              onChange={(e) =>
+                setValue("phone", maskPhone(e.target.value), {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
             />
             {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
           </div>

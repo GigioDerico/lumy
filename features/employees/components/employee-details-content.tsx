@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { hasDraftChanges, type DetailPopupMode } from "@/lib/detail-popup-edit-state";
+import { maskPhone } from "@/lib/format-phone";
 
 import { useUpdateEmployee } from "../hooks/use-update-employee";
 import type { Employee, UpdateEmployeePayload } from "../types";
@@ -221,8 +222,10 @@ export function EmployeeDetailsContent({
             <Label htmlFor={`employee-edit-phone-${employee.id}`}>Telefone</Label>
             <Input
               id={`employee-edit-phone-${employee.id}`}
+              type="tel"
+              inputMode="tel"
               value={draft.phone}
-              onChange={(event) => setField("phone", event.target.value)}
+              onChange={(event) => setField("phone", maskPhone(event.target.value))}
               placeholder="(11) 99999-8888"
             />
           </div>

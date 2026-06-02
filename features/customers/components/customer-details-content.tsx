@@ -7,8 +7,9 @@ import { DetailPopupActions } from "@/components/shared/detail-popup-actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { hasDraftChanges, type DetailPopupMode } from "@/lib/detail-popup-edit-state";
+import { maskPhone } from "@/lib/format-phone";
 
-import { formatBirthday, parseBirthdayInput } from "../birthday";
+import { formatBirthday, maskBirthday, parseBirthdayInput } from "../birthday";
 import { useUpdateCustomer } from "../hooks/use-update-customer";
 import type { Customer, CustomerPreferences, UpdateCustomerPayload } from "../types";
 
@@ -252,8 +253,10 @@ export function CustomerDetailsContent({
             <Label htmlFor={`customer-edit-phone-${customer.id}`}>Telefone</Label>
             <Input
               id={`customer-edit-phone-${customer.id}`}
+              type="tel"
+              inputMode="tel"
               value={draft.phone}
-              onChange={(event) => setField("phone", event.target.value)}
+              onChange={(event) => setField("phone", maskPhone(event.target.value))}
               placeholder="(11) 99999-8888"
             />
           </div>
@@ -262,7 +265,7 @@ export function CustomerDetailsContent({
             <Input
               id={`customer-edit-birthday-${customer.id}`}
               value={draft.birthday}
-              onChange={(event) => setField("birthday", event.target.value)}
+              onChange={(event) => setField("birthday", maskBirthday(event.target.value))}
               placeholder="dd/mm/aaaa ou dd/mm"
               inputMode="numeric"
             />
