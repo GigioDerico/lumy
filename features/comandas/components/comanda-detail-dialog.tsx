@@ -358,7 +358,7 @@ export function ComandaDetailDialog({
                               const filtered = (servicesQuery.data?.services ?? [])
                                 .filter((s) => s.active && (addServiceQuery.trim() === "" || s.name.toLowerCase().includes(addServiceQuery.toLowerCase())));
                               return filtered.length > 0 ? (
-                                <ul className="absolute z-50 mt-1 max-h-44 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-md">
+                                <ul className="absolute bottom-full z-50 mb-1 max-h-44 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-md">
                                   {filtered.map((s) => (
                                     <li key={s.id}>
                                       <button
@@ -377,7 +377,7 @@ export function ComandaDetailDialog({
                                   ))}
                                 </ul>
                               ) : addServiceQuery.trim() !== "" ? (
-                                <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground shadow-md">
+                                <div className="absolute bottom-full z-50 mb-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground shadow-md">
                                   Nenhum serviço encontrado.
                                 </div>
                               ) : null;
