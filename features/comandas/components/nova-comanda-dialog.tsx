@@ -53,7 +53,7 @@ export function NovaComandaDialog() {
     limit: 10,
     search: debouncedSearch || undefined,
   });
-  const servicesQuery = useServices({ page: 1, limit: 100 });
+  const servicesQuery = useServices({ page: 1, limit: 500 });
   const employeesQuery = useEmployeeOptions();
 
   // Fecha dropdowns ao clicar fora
@@ -238,7 +238,12 @@ export function NovaComandaDialog() {
               {serviceDropdownOpen && !servicesQuery.isLoading && (
                 (() => {
                   const filtered = (servicesQuery.data?.services ?? [])
-                    .filter((s) => s.active && (serviceQuery.trim() === "" || s.name.toLowerCase().includes(serviceQuery.toLowerCase())));
+                    .filter((s) => {
+                      if (!s.active) return false;
+                      if (serviceQuery.trim() === "") return true;
+                      const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+                      return norm(s.name).includes(norm(serviceQuery));
+                    });
                   return filtered.length > 0 ? (
                     <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-md">
                       {filtered.map((s) => (

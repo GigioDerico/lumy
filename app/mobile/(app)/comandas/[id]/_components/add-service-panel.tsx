@@ -83,8 +83,9 @@ export function AddServicePanel({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const filtered = query.trim()
-    ? services.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()))
+    ? services.filter((s) => norm(s.name).includes(norm(query)))
     : services;
 
   function handleSelect(service: ServiceOption) {
