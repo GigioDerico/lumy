@@ -12,7 +12,7 @@ import { createServerClient, createServiceRoleClient } from "@/lib/supabase/serv
 const QuerySchema = z.object({
   category_id: z.coerce.number().int().min(1).optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(500).default(20),
   search: z.string().default(""),
 });
 

@@ -131,7 +131,7 @@ export function ComandaDetailDialog({
   const canClose = !isProfessional;
   const canRemoveItem = (item: { employees: { public_id: number } | null }) =>
     !isProfessional || item.employees?.public_id === viewerEmployeeId;
-  const servicesQuery = useServices({ page: 1, limit: 100 });
+  const servicesQuery = useServices({ page: 1, limit: 500 });
   const employeesQuery = useEmployeeOptions();
 
   const { data, isLoading, error: queryError } = useQuery({
@@ -356,9 +356,14 @@ export function ComandaDetailDialog({
                           {addServiceDropdownOpen && !servicesQuery.isLoading && (
                             (() => {
                               const filtered = (servicesQuery.data?.services ?? [])
-                                .filter((s) => s.active && (addServiceQuery.trim() === "" || s.name.toLowerCase().includes(addServiceQuery.toLowerCase())));
+                                .filter((s) => {
+                                  if (!s.active) return false;
+                                  if (addServiceQuery.trim() === "") return true;
+                                  const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+                                  return norm(s.name).includes(norm(addServiceQuery));
+                                });
                               return filtered.length > 0 ? (
-                                <ul className="absolute z-50 mt-1 max-h-44 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-md">
+                                <ul className="absolute bottom-full z-50 mb-1 max-h-44 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-md">
                                   {filtered.map((s) => (
                                     <li key={s.id}>
                                       <button
@@ -377,7 +382,7 @@ export function ComandaDetailDialog({
                                   ))}
                                 </ul>
                               ) : addServiceQuery.trim() !== "" ? (
-                                <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground shadow-md">
+                                <div className="absolute bottom-full z-50 mb-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground shadow-md">
                                   Nenhum serviço encontrado.
                                 </div>
                               ) : null;
