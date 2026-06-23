@@ -5,6 +5,7 @@ import { StepBar } from "@/features/booking/components/step-bar";
 import { StepCustomer } from "@/features/booking/components/step-customer";
 import { StepService } from "@/features/booking/components/step-service";
 import { StepProfessionalDatetime } from "@/features/booking/components/step-professional-datetime";
+import { StepReview } from "@/features/booking/components/step-review";
 
 export interface BookingState {
   phone: string;
@@ -70,6 +71,9 @@ export function BookingWizard({
             onBack={() => setStep(2)}
             onNext={() => setStep(4)}
           />
+        )}
+        {step === 4 && (
+          <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={() => setStep(5)} submitting={false} />
         )}
       </main>
     </div>
