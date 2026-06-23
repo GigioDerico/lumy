@@ -6,6 +6,11 @@ import { StepCustomer } from "@/features/booking/components/step-customer";
 import { StepService } from "@/features/booking/components/step-service";
 import { StepProfessionalDatetime } from "@/features/booking/components/step-professional-datetime";
 import { StepReview } from "@/features/booking/components/step-review";
+import { useCreatePublicBooking } from "@/features/booking/hooks/use-create-public-booking";
+import { TurnstileWidget } from "@/features/booking/components/turnstile-widget";
+import { StepSuccess } from "@/features/booking/components/step-success";
+import { toast } from "sonner";
+import type { CreateBookingResponse } from "@/features/booking/types";
 
 export interface BookingState {
   phone: string;
@@ -38,6 +43,33 @@ export function BookingWizard({
   });
 
   const patch = (p: Partial<BookingState>) => setState((s) => ({ ...s, ...p }));
+
+  const [token, setToken] = useState("");
+  const [result, setResult] = useState<CreateBookingResponse | null>(null);
+  const create = useCreatePublicBooking();
+
+  async function handleConfirm() {
+    if (!token) { toast.error("Confirme que você não é um robô."); return; }
+    try {
+      const r = await create.mutateAsync({
+        salonId,
+        customer: { name: state.customerName, phone: state.phone },
+        service_id: state.serviceId!,
+        employee_id: state.employeeId, // null => sem preferência
+        start_time: state.startTime!,
+        turnstileToken: token,
+      });
+      setResult(r);
+      setStep(5);
+    } catch (e) {
+      if ((e as Error).message === "slot_taken") {
+        toast.error("Esse horário acabou de ser ocupado. Escolha outro.");
+        setStep(3);
+      } else {
+        toast.error("Não foi possível enviar. Tente novamente.");
+      }
+    }
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-[#FAF7F5]">
@@ -73,7 +105,13 @@ export function BookingWizard({
           />
         )}
         {step === 4 && (
-          <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={() => setStep(5)} submitting={false} />
+          <div className="flex flex-col gap-4">
+            <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} />
+            <TurnstileWidget onToken={setToken} />
+          </div>
+        )}
+        {step === 5 && result && (
+          <StepSuccess result={result} onFinish={() => { window.location.reload(); }} />
         )}
       </main>
     </div>
