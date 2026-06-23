@@ -4,6 +4,7 @@ import type { PublicSalonResponse } from "@/features/booking/types";
 import { StepBar } from "@/features/booking/components/step-bar";
 import { StepCustomer } from "@/features/booking/components/step-customer";
 import { StepService } from "@/features/booking/components/step-service";
+import { StepProfessionalDatetime } from "@/features/booking/components/step-professional-datetime";
 
 export interface BookingState {
   phone: string;
@@ -58,6 +59,16 @@ export function BookingWizard({
             onSelect={(id) => patch({ serviceId: id })}
             onBack={() => setStep(1)}
             onNext={() => setStep(3)}
+          />
+        )}
+        {step === 3 && (
+          <StepProfessionalDatetime
+            salonId={salonId}
+            professionals={initialData.professionals}
+            state={state}
+            patch={patch}
+            onBack={() => setStep(2)}
+            onNext={() => setStep(4)}
           />
         )}
       </main>
