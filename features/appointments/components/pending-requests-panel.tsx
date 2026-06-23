@@ -7,7 +7,7 @@ import { useSalon } from "@/components/shared/salon-context";
 import { usePendingRequests } from "../hooks/use-pending-requests";
 import { useConfirmAppointment } from "../hooks/use-confirm-appointment";
 import { useCancelAppointment } from "../hooks/use-cancel-appointment";
-import { buildBookingWhatsappUrl } from "../lib/whatsapp";
+import { buildBookingWhatsappUrl, buildRescheduleWhatsappUrl } from "../lib/whatsapp";
 import type { AppointmentListItem } from "../types";
 
 function formatWhen(iso: string): string {
@@ -105,14 +105,28 @@ export function PendingRequestsPanel({ enabled = true }: { enabled?: boolean }) 
             <button
               type="button"
               disabled={cancelAppointment.isPending}
-              onClick={() =>
+              onClick={() => {
+                if (a.customer.phone) {
+                  // abre no clique (gesto do usuário) para não cair no bloqueador de popup
+                  window.open(
+                    buildRescheduleWhatsappUrl({
+                      customerName: a.customer.name,
+                      customerPhone: a.customer.phone,
+                      salonName,
+                      serviceName: a.service.name,
+                      startTime: a.start_time,
+                    }),
+                    "_blank",
+                    "noopener,noreferrer"
+                  );
+                }
                 cancelAppointment.mutate(a.public_id, {
                   onError: () => toast.error("Não foi possível recusar."),
-                })
-              }
+                });
+              }}
               className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground disabled:opacity-50"
             >
-              Recusar
+              Recusar e remarcar
             </button>
           </div>
         </div>

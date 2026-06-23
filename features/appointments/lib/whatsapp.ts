@@ -60,3 +60,31 @@ export function buildBookingWhatsappUrl(args: BookingWhatsappArgs): string {
   const text = encodeURIComponent(buildBookingMessage(args));
   return `https://wa.me/${number}?text=${text}`;
 }
+
+export interface RescheduleWhatsappArgs {
+  customerName: string;
+  customerPhone: string;
+  salonName?: string | null;
+  serviceName: string;
+  startTime: string; // ISO — horário solicitado que não foi possível atender
+}
+
+export function buildRescheduleMessage(args: RescheduleWhatsappArgs): string {
+  const lines = [
+    `Olá ${args.customerName}! 👋`,
+    "",
+    args.salonName
+      ? `Aqui é do ${args.salonName}.`
+      : "Sobre o seu pedido de agendamento.",
+    `Infelizmente não conseguimos atender ${args.serviceName} em ${fmtDate(args.startTime)} às ${fmtTime(args.startTime)}.`,
+    "",
+    "Podemos remarcar para outro dia/horário? Me diga sua preferência que eu confirmo por aqui. 🙏",
+  ];
+  return lines.join("\n");
+}
+
+export function buildRescheduleWhatsappUrl(args: RescheduleWhatsappArgs): string {
+  const number = toWhatsappNumber(args.customerPhone);
+  const text = encodeURIComponent(buildRescheduleMessage(args));
+  return `https://wa.me/${number}?text=${text}`;
+}

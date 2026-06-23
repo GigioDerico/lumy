@@ -14,7 +14,7 @@ import { useUpdateAppointment } from "../hooks/use-update-appointment";
 import { useEmployeeOptions } from "../hooks/use-employee-options";
 import { useConfirmAppointment } from "../hooks/use-confirm-appointment";
 import { useCancelAppointment } from "../hooks/use-cancel-appointment";
-import { buildBookingWhatsappUrl } from "../lib/whatsapp";
+import { buildBookingWhatsappUrl, buildRescheduleWhatsappUrl } from "../lib/whatsapp";
 import type { AppointmentStatus, UpdateAppointmentPayload } from "../types";
 import { CriarComandaButton } from "./criar-comanda-button";
 
@@ -287,15 +287,28 @@ export function AppointmentDetailsContent({
               <button
                 type="button"
                 disabled={cancelAppointment.isPending}
-                onClick={() =>
+                onClick={() => {
+                  if (appointment.customer.phone) {
+                    window.open(
+                      buildRescheduleWhatsappUrl({
+                        customerName: appointment.customer.name,
+                        customerPhone: appointment.customer.phone,
+                        salonName,
+                        serviceName: appointment.service.name,
+                        startTime: appointment.start_time,
+                      }),
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }
                   cancelAppointment.mutate(appointment.public_id, {
                     onSuccess: () => onSaved(),
                     onError: () => toast.error("Não foi possível recusar."),
-                  })
-                }
+                  });
+                }}
                 className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold text-muted-foreground disabled:opacity-50"
               >
-                Recusar
+                Recusar e remarcar
               </button>
             </div>
           )}
