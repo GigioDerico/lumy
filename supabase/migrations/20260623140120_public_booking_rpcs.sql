@@ -51,3 +51,22 @@ as $$
   end
   from (select * from public.salons where id = p_salon and status = 'active') s;
 $$;
+
+-- ── public_lookup_customer: match exato de cliente por telefone (escopo do salão) ──
+create or replace function public.public_lookup_customer(p_salon uuid, p_phone text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(
+    (select jsonb_build_object('found', true, 'name', c.name)
+     from public.customers c
+     where c.salon_id = p_salon
+       and public._normalize_phone(c.phone) = public._normalize_phone(p_phone)
+       and c.deleted_at is null
+     limit 1),
+    jsonb_build_object('found', false)
+  );
+$$;
