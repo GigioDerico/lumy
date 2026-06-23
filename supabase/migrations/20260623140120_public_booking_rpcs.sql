@@ -224,22 +224,25 @@ begin
 end;
 $$;
 
--- ── Grants: apertar a superfície anon ──
+-- ── Grants: superfície pública gateada pelas rotas Next.js ──
 -- anon perde acesso direto às tabelas (RLS já bloqueava; aqui removemos o grant também)
 revoke all on table public.salons, public.services, public.employees,
   public.customers, public.appointments from anon;
 
--- anon só executa as funções públicas
+-- IMPORTANTE: NÃO conceder EXECUTE ao anon. Com EXECUTE, o anon poderia chamar as
+-- funções direto via PostgREST (/rest/v1/rpc/*) com a chave pública, furando o gate
+-- (Turnstile + rate-limit) das rotas Next.js — em especial spam em create_booking.
+-- As rotas chamam estas funções via service_role (server-only) após validar o gate.
 revoke all on function
   public.public_get_salon(uuid),
   public.public_lookup_customer(uuid, text),
   public.public_get_availability(uuid, bigint, bigint, date),
   public.public_create_booking(uuid, text, text, bigint, bigint, timestamptz)
-  from public;
+  from public, anon;
 
 grant execute on function
   public.public_get_salon(uuid),
   public.public_lookup_customer(uuid, text),
   public.public_get_availability(uuid, bigint, bigint, date),
   public.public_create_booking(uuid, text, text, bigint, bigint, timestamptz)
-  to anon;
+  to service_role;

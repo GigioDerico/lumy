@@ -931,7 +931,7 @@ Padrão comum a todas: client anon server-side via `createServerClient` (publish
 ```ts
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { PublicSalonResponse } from "@/features/booking/types";
 
 const ParamsSchema = z.object({ salonId: z.string().uuid() });
@@ -944,7 +944,7 @@ export async function GET(
   if (!parsed.success) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient(); // server-only; anon não tem EXECUTE nas RPCs
   const { data, error } = await supabase.rpc("public_get_salon", {
     p_salon: parsed.data.salonId,
   });
@@ -979,7 +979,7 @@ git commit -m "feat(booking): rota GET salão público"
 ```ts
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import { normalizePhone } from "@/features/booking/lib/phone";
 
@@ -1003,7 +1003,7 @@ export async function GET(req: NextRequest) {
   if (!limiter.check(`${ip}:${normalizePhone(parsed.data.phone)}`)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient(); // server-only; anon não tem EXECUTE nas RPCs
   const { data, error } = await supabase.rpc("public_lookup_customer", {
     p_salon: parsed.data.salonId,
     p_phone: parsed.data.phone,
@@ -1037,7 +1037,7 @@ git commit -m "feat(booking): rota GET lookup de cliente"
 ```ts
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { NO_PREFERENCE } from "@/features/booking/types";
 
 const QuerySchema = z.object({
@@ -1058,7 +1058,7 @@ export async function GET(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient(); // server-only; anon não tem EXECUTE nas RPCs
   const { data, error } = await supabase.rpc("public_get_availability", {
     p_salon: parsed.data.salonId,
     p_service: parsed.data.service_id,
@@ -1094,7 +1094,7 @@ git commit -m "feat(booking): rota GET disponibilidade"
 ```ts
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import { normalizePhone, isValidMobile } from "@/features/booking/lib/phone";
@@ -1129,7 +1129,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient(); // server-only; anon não tem EXECUTE nas RPCs
   const { data, error } = await supabase.rpc("public_create_booking", {
     p_salon: body.salonId,
     p_name: body.customer.name,
@@ -1297,13 +1297,13 @@ export function StepBar({ current, total }: { current: number; total: number }) 
 
 ```tsx
 import { notFound } from "next/navigation";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { PublicSalonResponse } from "@/features/booking/types";
 import { BookingWizard } from "./booking-wizard";
 
 export default async function Page({ params }: { params: Promise<{ salonId: string }> }) {
   const { salonId } = await params;
-  const supabase = await createServerClient();
+  const supabase = createServiceRoleClient(); // server-only; anon não tem EXECUTE nas RPCs
   const { data } = await supabase.rpc("public_get_salon", { p_salon: salonId });
   if (!data) notFound();
   return <BookingWizard salonId={salonId} initialData={data as PublicSalonResponse} />;

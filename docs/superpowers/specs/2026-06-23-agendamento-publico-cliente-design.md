@@ -58,14 +58,17 @@ Página pública, sem auth, fora do app autenticado.
 - Rota: `app/agendar/[salonId]/page.tsx` (server component valida o salão via RPC
   e faz SSR dos dados iniciais) + `booking-wizard.tsx` (client component com o
   estado dos 5 passos).
-- **Modelo de segurança C:** todo acesso a dados público passa por **funções
-  Postgres `security definer`** (`public_*`). O role `anon` recebe **apenas
-  `EXECUTE`** nessas funções e tem o acesso direto às tabelas **revogado**. A
-  superfície de ataque vira exatamente as 4 assinaturas de função; o banco é a
-  fronteira de segurança, não o código TS.
-- As rotas Next.js em `app/api/public/*` são um **proxy fino**: validam input
-  (zod), aplicam rate-limit e Turnstile, e então chamam a RPC. Não montam SQL
-  nem tocam tabelas diretamente.
+- **Modelo de segurança C (ajustado):** todo acesso a dados público passa por
+  **funções Postgres `security definer`** (`public_*`), que encapsulam whitelist
+  de colunas e escopo por `salon_id`. O role `anon` tem o acesso direto às
+  tabelas **revogado** e **NÃO** recebe `EXECUTE` nas funções — caso recebesse,
+  o anon poderia chamá-las direto via PostgREST (`/rest/v1/rpc/*`) com a chave
+  pública, furando o gate (Turnstile + rate-limit). `EXECUTE` é concedido apenas
+  ao `service_role`.
+- As rotas Next.js em `app/api/public/*` são o **único gate**: validam input
+  (zod), aplicam rate-limit e Turnstile, e então chamam a RPC via
+  `createServiceRoleClient` (chave server-only). Não montam SQL nem tocam
+  tabelas diretamente. A lógica/whitelist fica nas RPCs testadas.
 - Feature nova `features/booking/`, isolada de `features/appointments` (staff).
 
 Tokens do design system (já batem com `lumy-tokens.css` do mockup): Plum

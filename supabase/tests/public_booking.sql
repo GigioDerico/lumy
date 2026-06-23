@@ -45,11 +45,12 @@ select throws_ok(
   $$ select public_create_booking('00000000-0000-0000-0000-000000000001','Cliente Novo','11999990000',9001,7001,'2099-07-01 10:00:00-03') $$,
   '23P01', null, 'conflito levanta exclusion_violation');
 
--- ── Task 6: grants anon ──
+-- ── Task 6: grants (anon sem acesso; service_role executa) ──
 select ok(
   not has_table_privilege('anon','public.customers','SELECT')
-  and has_function_privilege('anon','public.public_get_salon(uuid)','EXECUTE'),
-  'anon: sem SELECT direto, com EXECUTE nas funções');
+  and not has_function_privilege('anon','public.public_get_salon(uuid)','EXECUTE')
+  and has_function_privilege('service_role','public.public_create_booking(uuid,text,text,bigint,bigint,timestamptz)','EXECUTE'),
+  'anon sem acesso direto nem EXECUTE; service_role executa as funções');
 
 select * from finish();
 rollback;
