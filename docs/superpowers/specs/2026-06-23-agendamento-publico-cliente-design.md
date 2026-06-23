@@ -228,3 +228,17 @@ grid adaptativo. Aplicar `lumy-design-system/project/RESPONSIVIDADE.md`.
 - Notificação ao salão (Peça B).
 - Confirmação staff + botão WhatsApp→cliente (Peça C).
 - Slug amigável de salão (futuro; hoje UUID no path).
+
+## Follow-ups conhecidos (pós code review, adiados)
+
+- **Horário comercial fixo (09:00–18:00 BRT, 7 dias incl. fins de semana):** ignora
+  jornada por salão/profissional e dias fechados. Aceito na Peça A.
+- **Edge de timezone na UI:** `next7Days()` deriva data em UTC enquanto os labels de
+  horário usam TZ do browser; pode divergir perto da meia-noite/fora do BRT.
+- **Turnstile sem reset on expiry:** token expira (~5 min) e só aparece como erro
+  genérico no envio; falta `expired-callback`.
+- **"Sem preferência":** a UI resolve o profissional livre no momento do clique no
+  horário e mostra o nome na revisão (comportamento aceito; o caminho `-1` da RPC
+  continua como fallback/uso por API).
+- **rate-limit in-memory:** por instância (serverless); trocar por Upstash/Vercel KV
+  em produção. Turnstile é a defesa primária no POST.
