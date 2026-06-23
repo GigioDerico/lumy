@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import type { PublicProfessional, PublicSlot } from "@/features/booking/types";
 import { usePublicAvailability } from "@/features/booking/hooks/use-public-availability";
-import type { BookingState } from "@/app/agendar/[salonId]/booking-wizard";
+import type { BookingState } from "@/features/booking/types";
 
 function next7Days(): { iso: string; name: string; num: number }[] {
   const names = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];

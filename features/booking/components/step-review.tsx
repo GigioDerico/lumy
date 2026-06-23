@@ -1,6 +1,6 @@
 "use client";
 import type { PublicSalonResponse } from "@/features/booking/types";
-import type { BookingState } from "@/app/agendar/[salonId]/booking-wizard";
+import type { BookingState } from "@/features/booking/types";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (

@@ -48,3 +48,14 @@ export interface CreateBookingResponse {
 }
 
 export const NO_PREFERENCE = -1;
+
+// Estado do wizard de agendamento (compartilhado entre os passos).
+export interface BookingState {
+  phone: string;
+  customerName: string;
+  customerFound: boolean;
+  serviceId: number | null;
+  employeeId: number | null; // null => sem preferência
+  date: string | null;
+  startTime: string | null;
+}

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { maskPhone, isValidMobile } from "@/features/booking/lib/phone";
 import { useCustomerLookup } from "@/features/booking/hooks/use-customer-lookup";
-import type { BookingState } from "@/app/agendar/[salonId]/booking-wizard";
+import type { BookingState } from "@/features/booking/types";
 
 export function StepCustomer({
   salonId,

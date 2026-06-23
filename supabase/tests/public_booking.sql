@@ -8,7 +8,7 @@ select plan(16);
 -- ── Fixtures ──
 insert into public.salons (id, name, status) values
   ('00000000-0000-0000-0000-000000000001', 'Salão Teste', 'active'),
-  ('00000000-0000-0000-0000-000000000002', 'Salão Inativo', 'inactive');
+  ('00000000-0000-0000-0000-000000000002', 'Salão Pendente', 'pending');
 insert into public.services (salon_id, name, duration_minutes, price, active, public_id, category_id) values
   ('00000000-0000-0000-0000-000000000001', 'Corte', 30, 40, true, 9001, null),
   ('00000000-0000-0000-0000-000000000001', 'Serviço Off', 30, 40, false, 9002, null);
@@ -24,7 +24,7 @@ select is(public._normalize_phone('+55 11 98765-4321'), '5511987654321', 'manté
 -- ── Task 2: public_get_salon ──
 select is((public_get_salon('00000000-0000-0000-0000-000000000001') -> 'salon' ->> 'name'), 'Salão Teste', 'nome do salão ativo');
 select is(jsonb_array_length(public_get_salon('00000000-0000-0000-0000-000000000001') -> 'services'), 1, 'só serviços ativos');
-select ok(public_get_salon('00000000-0000-0000-0000-000000000002') is null, 'salão inativo => null');
+select ok(public_get_salon('00000000-0000-0000-0000-000000000002') is null, 'salão não-ativo (pending) => null');
 
 -- ── Task 3: public_lookup_customer ──
 select is((public_lookup_customer('00000000-0000-0000-0000-000000000001', '(11) 98765-4321') ->> 'found'), 'true', 'acha com máscara');

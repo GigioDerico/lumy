@@ -7,7 +7,7 @@ import { normalizePhone, isValidMobile } from "@/features/booking/lib/phone";
 
 const BodySchema = z.object({
   salonId: z.string().uuid(),
-  customer: z.object({ name: z.string().min(1), phone: z.string() }),
+  customer: z.object({ name: z.string().trim().min(1).max(120), phone: z.string() }),
   service_id: z.number().int().min(1),
   employee_id: z.number().int().nullable(),
   start_time: z.string().datetime({ offset: true }),

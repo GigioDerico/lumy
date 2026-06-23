@@ -10,17 +10,7 @@ import { useCreatePublicBooking } from "@/features/booking/hooks/use-create-publ
 import { TurnstileWidget } from "@/features/booking/components/turnstile-widget";
 import { StepSuccess } from "@/features/booking/components/step-success";
 import { toast } from "sonner";
-import type { CreateBookingResponse } from "@/features/booking/types";
-
-export interface BookingState {
-  phone: string;
-  customerName: string;
-  customerFound: boolean;
-  serviceId: number | null;
-  employeeId: number | null; // null => sem preferência
-  date: string | null;
-  startTime: string | null;
-}
+import type { BookingState, CreateBookingResponse } from "@/features/booking/types";
 
 const TOTAL_STEPS = 5;
 
