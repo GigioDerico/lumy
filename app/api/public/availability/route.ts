@@ -29,12 +29,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
   const supabase = createServiceRoleClient();
-  const { data, error } = await supabase.rpc("public_get_availability", {
+  const { data, error } = await supabase.rpc("public_get_day_schedule", {
     p_salon: parsed.data.salonId,
     p_service: parsed.data.service_id,
     p_employee: parsed.data.employee_id,
     p_date: parsed.data.date,
   });
   if (error) return NextResponse.json({ error: "internal_error" }, { status: 500 });
-  return NextResponse.json({ date: parsed.data.date, slots: data ?? [] });
+  return NextResponse.json({ date: parsed.data.date, ...(data ?? { service_minutes: 0, step_minutes: 30, rows: [] }) });
 }

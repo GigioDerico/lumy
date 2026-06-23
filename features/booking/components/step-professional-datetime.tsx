@@ -1,8 +1,7 @@
 "use client";
 import { useMemo } from "react";
-import type { PublicProfessional, PublicSlot } from "@/features/booking/types";
+import type { PublicProfessional, BookingState } from "@/features/booking/types";
 import { usePublicAvailability } from "@/features/booking/hooks/use-public-availability";
-import type { BookingState } from "@/features/booking/types";
 
 function next7Days(): { iso: string; name: string; num: number }[] {
   const names = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -11,6 +10,10 @@ function next7Days(): { iso: string; name: string; num: number }[] {
     d.setDate(d.getDate() + i);
     return { iso: d.toISOString().slice(0, 10), name: names[d.getDay()], num: d.getDate() };
   });
+}
+
+function fmtTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
 export function StepProfessionalDatetime({
@@ -29,24 +32,23 @@ export function StepProfessionalDatetime({
   onNext: () => void;
 }) {
   const days = useMemo(() => next7Days(), []);
-  const { data: slots = [], isFetching } = usePublicAvailability({
+  const { data, isFetching } = usePublicAvailability({
     salonId,
     serviceId: state.serviceId,
     employeeId: state.employeeId,
     date: state.date,
   });
 
-  // dedupe por horário (modo sem preferência)
-  const uniqueSlots = useMemo(() => {
-    const map = new Map<string, PublicSlot>();
-    for (const s of slots) {
-      const key = new Date(s.start_time).toISOString();
-      if (!map.has(key)) map.set(key, s);
-    }
-    return Array.from(map.values()).sort((a, b) => a.start_time.localeCompare(b.start_time));
-  }, [slots]);
+  const rows = data?.rows ?? [];
+  const serviceMin = data?.service_minutes ?? 0;
+  const hasFree = rows.some((r) => r.status === "free");
 
   const proSelected = (id: number | null) => state.employeeId === id;
+
+  function selectedEndLabel(startIso: string): string {
+    const end = new Date(new Date(startIso).getTime() + serviceMin * 60_000);
+    return end.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -96,27 +98,55 @@ export function StepProfessionalDatetime({
 
       <div>
         <div className="text-[13px] font-semibold mb-2.5">Horário</div>
-        {isFetching && <p className="text-xs text-[#667085]">Carregando horários...</p>}
-        {!isFetching && state.date && uniqueSlots.length === 0 && (
-          <p className="text-xs text-[#667085]">Sem horários para este dia.</p>
+        {!state.date && <p className="text-xs text-[#667085]">Escolha uma data acima.</p>}
+        {state.date && isFetching && <p className="text-xs text-[#667085]">Carregando horários...</p>}
+        {state.date && !isFetching && !hasFree && (
+          <p className="text-xs text-[#667085]">Sem horários disponíveis neste dia.</p>
         )}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-2">
-          {uniqueSlots.map((s) => {
-            const sel = state.startTime === s.start_time;
-            const label = new Date(s.start_time).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-            return (
-              <button
-                key={s.start_time}
-                onClick={() => patch({ startTime: s.start_time, employeeId: state.employeeId ?? s.employee_public_id })}
-                className={`min-h-[44px] rounded-[10px] border-[1.5px] text-[13px] font-medium ${
-                  sel ? "bg-[#6F2D5C] text-white border-[#6F2D5C]" : "bg-white border-[#E7E1DC]"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+
+        {state.date && !isFetching && hasFree && (
+          <div className="rounded-2xl border border-[#E7E1DC] bg-white overflow-hidden">
+            {rows.map((row) => {
+              const selected = state.startTime === row.start_time;
+              const time = fmtTime(row.start_time);
+
+              if (row.status === "free") {
+                return (
+                  <div key={row.start_time} className="flex items-stretch border-b border-[#EFEAE4] last:border-0">
+                    <div className="w-16 shrink-0 px-3 py-3 text-[12px] font-medium text-[#667085] tabular-nums">{time}</div>
+                    <button
+                      onClick={() =>
+                        patch({ startTime: row.start_time, employeeId: state.employeeId ?? row.employee_public_id ?? null })
+                      }
+                      className={`flex-1 m-1.5 rounded-lg px-3 py-2 text-left text-[13px] min-h-[44px] transition ${
+                        selected ? "bg-[#6F2D5C] text-white font-semibold" : "bg-[#F7EFF3] text-[#6F2D5C] active:bg-[#efe2ea]"
+                      }`}
+                    >
+                      {selected ? (
+                        <span className="flex flex-col">
+                          <span>Selecionado {time}</span>
+                          <span className="text-[11px] opacity-80">término ~{selectedEndLabel(row.start_time)} ({serviceMin}min)</span>
+                        </span>
+                      ) : (
+                        "Disponível"
+                      )}
+                    </button>
+                  </div>
+                );
+              }
+
+              // busy / unavailable (só aparecem quando um profissional específico é escolhido)
+              return (
+                <div key={row.start_time} className="flex items-stretch border-b border-[#EFEAE4] last:border-0">
+                  <div className="w-16 shrink-0 px-3 py-3 text-[12px] font-medium text-[#667085] tabular-nums">{time}</div>
+                  <div className="flex-1 m-1.5 rounded-lg bg-[#EFEAE4] px-3 py-2 text-[12px] text-[#98908a] flex items-center min-h-[44px]">
+                    {row.status === "busy" ? "Ocupado" : "Indisponível"}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="flex gap-2.5 mt-2">

@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import type { PublicSlot } from "../types";
+import type { DaySchedule } from "../types";
 
 export function usePublicAvailability(args: {
   salonId: string;
@@ -21,7 +21,7 @@ export function usePublicAvailability(args: {
       });
       const res = await fetch(`/api/public/availability?${params}`);
       if (!res.ok) throw new Error("availability_error");
-      return (await res.json()).slots as PublicSlot[];
+      return (await res.json()) as DaySchedule & { date: string };
     },
   });
 }

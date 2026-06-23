@@ -31,6 +31,20 @@ export interface PublicSlot {
   employee_public_id: number;
 }
 
+export type ScheduleRowStatus = "free" | "busy" | "unavailable";
+
+export interface ScheduleRow {
+  start_time: string;
+  status: ScheduleRowStatus;
+  employee_public_id?: number; // presente quando status = "free"
+}
+
+export interface DaySchedule {
+  service_minutes: number;
+  step_minutes: number;
+  rows: ScheduleRow[];
+}
+
 export interface CreateBookingPayload {
   salonId: string;
   customer: { name: string; phone: string };
