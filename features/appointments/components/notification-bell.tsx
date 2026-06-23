@@ -7,11 +7,15 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { createBrowserClient } from "@/lib/supabase/browser";
+import { useSalon } from "@/components/shared/salon-context";
 import { usePendingRequests, PENDING_REQUESTS_KEY } from "../hooks/use-pending-requests";
+import { useConfirmAppointment } from "../hooks/use-confirm-appointment";
+import { useCancelAppointment } from "../hooks/use-cancel-appointment";
+import { buildBookingWhatsappUrl } from "../lib/whatsapp";
+import type { AppointmentListItem } from "../types";
 
 function formatWhen(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString("pt-BR", {
+  return new Date(iso).toLocaleString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -21,9 +25,13 @@ function formatWhen(iso: string): string {
 
 export function NotificationBell({ salonId }: { salonId: string }) {
   const [open, setOpen] = useState(false);
+  const [confirmed, setConfirmed] = useState<AppointmentListItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
+  const { salonName } = useSalon();
   const { data } = usePendingRequests(true);
+  const confirmAppointment = useConfirmAppointment();
+  const cancelAppointment = useCancelAppointment();
 
   const count = data?.total ?? 0;
   const items = data?.appointments ?? [];
@@ -66,6 +74,19 @@ export function NotificationBell({ salonId }: { salonId: string }) {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, [open]);
 
+  function whatsappUrl(item: AppointmentListItem): string {
+    return buildBookingWhatsappUrl({
+      customerName: item.customer.name,
+      customerPhone: item.customer.phone ?? "",
+      salonName,
+      serviceName: item.service.name,
+      professionalName: item.employee.name,
+      startTime: item.start_time,
+      endTime: item.end_time,
+      price: item.service.price,
+    });
+  }
+
   return (
     <div ref={containerRef} className="relative">
       <button
@@ -91,23 +112,72 @@ export function NotificationBell({ salonId }: { salonId: string }) {
             </p>
           </div>
 
-          {items.length > 0 ? (
-            <ul className="max-h-80 overflow-y-auto">
-              {items.map((a) => (
-                <li key={a.id} className="border-b border-border last:border-0 px-4 py-3">
+          <div className="max-h-96 overflow-y-auto">
+            {confirmed.map((a) => (
+              <div key={`c-${a.id}`} className="border-b border-border bg-green-50/60 px-4 py-3">
+                <p className="text-sm font-medium text-foreground">{a.customer.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {a.service.name} · {a.employee.name} · {formatWhen(a.start_time)}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-green-700">Confirmado ✅</p>
+                {a.customer.phone ? (
+                  <a
+                    href={whatsappUrl(a)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-semibold text-white"
+                  >
+                    Enviar WhatsApp
+                  </a>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">Cliente sem telefone.</p>
+                )}
+              </div>
+            ))}
+
+            {items.length > 0 ? (
+              items.map((a) => (
+                <div key={a.id} className="border-b border-border last:border-0 px-4 py-3">
                   <p className="text-sm font-medium text-foreground">{a.customer.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {a.service.name} · {a.employee.name}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{formatWhen(a.start_time)}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="px-4 py-6 text-center text-xs text-muted-foreground">
-              Sem solicitações no momento.
-            </div>
-          )}
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={confirmAppointment.isPending}
+                      onClick={() =>
+                        confirmAppointment.mutate(a.public_id, {
+                          onSuccess: () => setConfirmed((prev) => [a, ...prev]),
+                          onError: () => toast.error("Não foi possível confirmar."),
+                        })
+                      }
+                      className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                    >
+                      Confirmar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cancelAppointment.isPending}
+                      onClick={() =>
+                        cancelAppointment.mutate(a.public_id, {
+                          onError: () => toast.error("Não foi possível recusar."),
+                        })
+                      }
+                      className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground disabled:opacity-50"
+                    >
+                      Recusar
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : confirmed.length === 0 ? (
+              <div className="px-4 py-6 text-center text-xs text-muted-foreground">
+                Sem solicitações no momento.
+              </div>
+            ) : null}
+          </div>
 
           <Link
             href="/agenda"

@@ -20,6 +20,7 @@ export interface AppointmentEmployee {
 
 export interface Appointment {
   id: string;
+  public_id: number;
   status: AppointmentStatus;
   start_time: string; // ISO 8601 UTC
   end_time: string; // ISO 8601 UTC
@@ -45,6 +46,7 @@ export interface AppointmentListEmployee {
 
 export interface AppointmentListItem {
   id: string;
+  public_id: number;
   customer: AppointmentCustomer;
   service: AppointmentService;
   employee: AppointmentListEmployee;

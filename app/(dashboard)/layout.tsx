@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { DashboardShell } from "@/components/lumy/dashboard-shell";
 import { RealtimeSubscriber } from "@/components/shared/realtime-subscriber";
+import { SalonProvider } from "@/components/shared/salon-context";
 import { EnabledModulesProvider } from "@/features/modules/context/enabled-modules-context";
 import { getEnabledModules } from "@/lib/admin/enabled-modules";
 import { getViewerContext } from "@/lib/supabase/get-viewer-context";
@@ -35,17 +36,19 @@ export default async function DashboardLayout({
           ? "Recepção"
           : "Equipe";
 
+  let salonName: string | null = null;
   if (viewer.salonId) {
     const supabase = await createServerClient();
     const { data: salon } = await supabase
       .from("salons")
-      .select("status")
+      .select("status, name")
       .eq("id", viewer.salonId)
-      .maybeSingle<{ status: string }>();
+      .maybeSingle<{ status: string; name: string }>();
 
     if (salon?.status === "pending") {
       redirect("/aguardando-aprovacao");
     }
+    salonName = salon?.name ?? null;
   }
 
   const enabledModules = viewer.salonId
@@ -54,12 +57,12 @@ export default async function DashboardLayout({
 
   return (
     <EnabledModulesProvider value={enabledModules}>
-      <>
+      <SalonProvider value={{ salonId: viewer.salonId, salonName }}>
         {viewer.salonId ? <RealtimeSubscriber salonId={viewer.salonId} /> : null}
         <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={viewer.role} salonId={viewer.salonId}>
           {children}
         </DashboardShell>
-      </>
+      </SalonProvider>
     </EnabledModulesProvider>
   );
 }
