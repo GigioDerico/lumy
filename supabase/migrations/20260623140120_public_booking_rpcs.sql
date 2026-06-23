@@ -70,3 +70,62 @@ as $$
     jsonb_build_object('found', false)
   );
 $$;
+
+-- ── public_get_availability: slots livres (09:00–18:00 BRT, passo 15min) ──
+-- p_employee = -1 agrega todos os profissionais (cada slot indica o profissional livre)
+create or replace function public.public_get_availability(
+  p_salon uuid, p_service bigint, p_employee bigint, p_date date
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_duration int;
+  v_day_start timestamptz := (p_date::text || ' 09:00:00-03')::timestamptz;
+  v_day_end   timestamptz := (p_date::text || ' 18:00:00-03')::timestamptz;
+  v_step interval := interval '15 minutes';
+  v_result jsonb := '[]'::jsonb;
+  emp record;
+  v_cursor timestamptz;
+  v_slot_end timestamptz;
+  v_busy boolean;
+begin
+  select duration_minutes into v_duration
+  from public.services
+  where salon_id = p_salon and public_id = p_service and deleted_at is null and active = true;
+  if v_duration is null then
+    return '[]'::jsonb;
+  end if;
+
+  for emp in
+    select id, public_id from public.employees
+    where salon_id = p_salon and deleted_at is null
+      and (p_employee = -1 or public_id = p_employee)
+    order by public_id
+  loop
+    v_cursor := v_day_start;
+    while v_cursor + (v_duration || ' minutes')::interval <= v_day_end loop
+      v_slot_end := v_cursor + (v_duration || ' minutes')::interval;
+      select exists(
+        select 1 from public.appointments a
+        where a.salon_id = p_salon and a.employee_id = emp.id
+          and a.deleted_at is null and a.status <> 'Cancelado'
+          and a.start_time < v_slot_end and a.end_time > v_cursor
+      ) into v_busy;
+      if not v_busy then
+        v_result := v_result || jsonb_build_object(
+          'start_time', v_cursor,
+          'end_time', v_slot_end,
+          'employee_public_id', emp.public_id
+        );
+      end if;
+      v_cursor := v_cursor + v_step;
+    end loop;
+  end loop;
+
+  return v_result;
+end;
+$$;
