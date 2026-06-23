@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { PublicSalonResponse } from "@/features/booking/types";
 import { StepBar } from "@/features/booking/components/step-bar";
+import { StepCustomer } from "@/features/booking/components/step-customer";
 
 export interface BookingState {
   phone: string;
@@ -46,8 +47,9 @@ export function BookingWizard({
       </header>
       <main className="flex-1 overflow-y-auto px-4 py-5">
         <StepBar current={step} total={TOTAL_STEPS} />
-        {/* Tasks 14–18 inserem os passos aqui, condicionados a `step` */}
-        <div data-testid="wizard-body" />
+        {step === 1 && (
+          <StepCustomer salonId={salonId} state={state} patch={patch} onNext={() => setStep(2)} />
+        )}
       </main>
     </div>
   );
