@@ -22,6 +22,19 @@ para specs próprias:
   `app/api/appointments/[id]/confirm` já existe; falta o botão `wa.me` com
   mensagem pré-preenchida na UI staff).
 
+## Estado atual do banco (apurado)
+
+- RLS **ligado** em todas as tabelas relevantes.
+- `services`, `employees`, `customers`, `appointments` têm **0 policies** → RLS
+  nega tudo para `anon`/`authenticated`. Só `service_role` (bypassa RLS) acessa.
+- Conclusão: o app inteiro hoje roda em `service_role` + filtro manual de
+  `salon_id` no código TS. A única barreira cross-tenant atual é disciplina no
+  código — aceitável para superfície autenticada, **insuficiente para superfície
+  pública**.
+- `salons` tem 2 policies (revisar antes da implementação).
+- `anon` tem grants amplos de DML nessas tabelas (default Supabase), mas RLS sem
+  policy bloqueia. Ainda assim, esses grants serão **apertados** (ver Segurança).
+
 ## Decisões tomadas (brainstorming)
 
 | Tema | Decisão |
@@ -33,35 +46,62 @@ para specs próprias:
 | Passo 1 | Telefone primeiro (máscara WhatsApp BR); lookup por número |
 | Cliente achado | Nome pré-preenchido **editável**; cliente novo digita nome |
 | Renome de cliente existente | POST **não renomeia** cadastro; usa `customer_id` existente |
-| Privacidade | Sem busca/listagem da base de clientes; só match exato por telefone |
+| **Modelo de acesso a dados** | **C — funções RPC `security definer`; anon só executa** |
+| **Bot protection** | **Cloudflare Turnstile, verificado no servidor no POST** |
+| **customer-lookup** | Retorna nome completo; mitigado por rate-limit + Turnstile |
 | Notificação/WhatsApp | Fora da Peça A (Peças B/C) |
 
 ## Arquitetura
 
 Página pública, sem auth, fora do app autenticado.
 
-- Rota: `app/agendar/[salonId]/page.tsx` (server component valida salão e faz SSR
-  dos dados iniciais) + `booking-wizard.tsx` (client component com o estado dos 5
-  passos).
-- API pública nova em `app/api/public/*`, usando `createServiceRoleClient`
-  (bypassa RLS de forma controlada). **Sempre** fixa `salon_id` a partir da URL —
-  nunca confia em id de tenant vindo do body.
+- Rota: `app/agendar/[salonId]/page.tsx` (server component valida o salão via RPC
+  e faz SSR dos dados iniciais) + `booking-wizard.tsx` (client component com o
+  estado dos 5 passos).
+- **Modelo de segurança C:** todo acesso a dados público passa por **funções
+  Postgres `security definer`** (`public_*`). O role `anon` recebe **apenas
+  `EXECUTE`** nessas funções e tem o acesso direto às tabelas **revogado**. A
+  superfície de ataque vira exatamente as 4 assinaturas de função; o banco é a
+  fronteira de segurança, não o código TS.
+- As rotas Next.js em `app/api/public/*` são um **proxy fino**: validam input
+  (zod), aplicam rate-limit e Turnstile, e então chamam a RPC. Não montam SQL
+  nem tocam tabelas diretamente.
 - Feature nova `features/booking/`, isolada de `features/appointments` (staff).
 
 Tokens do design system (já batem com `lumy-tokens.css` do mockup): Plum
 `#6F2D5C`, Rose `#E96A8D`, Cream `#FAF7F5`, fonte Inter.
 
+## Funções RPC (`security definer`)
+
+Todas: owned by `postgres`, `security definer`, `set search_path = public, pg_temp`,
+validam input internamente (defesa em profundidade) e **escopam toda query por
+`p_salon`**. `revoke all on function ... from public; grant execute ... to anon`.
+
+1. **`public_get_salon(p_salon uuid)` → json**
+   `{ salon:{id,name}, services:[...], professionals:[...] }`. Só serviços
+   `active=true` e `deleted_at is null`; campos whitelisted (sem dados internos).
+   Erro/`null` se salão inativo.
+2. **`public_lookup_customer(p_salon uuid, p_phone text)` → json**
+   `{ found, name }`. Match exato por `(salon_id, phone normalizado)`.
+3. **`public_get_availability(p_salon uuid, p_service bigint, p_employee bigint, p_date date)` → json**
+   Slots reais pela duração do serviço. `p_employee = -1` ("sem preferência")
+   agrega slots de todos profissionais, cada slot com o profissional livre.
+4. **`public_create_booking(p_salon uuid, p_name text, p_phone text, p_service bigint, p_employee bigint, p_start timestamptz)` → json**
+   Match/cria customer (sem renomear existente); aloca profissional livre se
+   "sem preferência"; revalida conflito; insere `status='Pendente'`. `raise`
+   mapeado para 409 em conflito.
+
 ## Estrutura de arquivos
 
 ```
 app/agendar/[salonId]/
-  page.tsx                    # server: valida salão, 404 se inativo, SSR inicial
+  page.tsx                    # server: valida salão (RPC), 404 se inativo, SSR
   booking-wizard.tsx          # client: estado dos 5 passos
 app/api/public/
-  salon/[salonId]/route.ts    # GET salão + serviços ativos + profissionais
-  customer-lookup/route.ts    # GET match de cliente por telefone
-  availability/route.ts       # GET slots
-  appointments/route.ts       # POST cria Pendente
+  salon/[salonId]/route.ts    # GET  -> public_get_salon
+  customer-lookup/route.ts    # GET  -> public_lookup_customer (rate-limit)
+  availability/route.ts       # GET  -> public_get_availability
+  appointments/route.ts       # POST -> Turnstile + rate-limit + public_create_booking
 features/booking/
   types.ts
   components/
@@ -71,127 +111,117 @@ features/booking/
     step-professional-datetime.tsx
     step-review.tsx
     step-success.tsx
+    turnstile-widget.tsx
   hooks/
     use-public-salon.ts
     use-customer-lookup.ts
     use-public-availability.ts
     use-create-public-booking.ts
+supabase/migrations/
+  <ts>_public_booking_rpcs.sql   # funções + grants + revokes
 ```
 
 ## Fluxo de dados (5 passos)
 
-1. **page.tsx** busca salão por UUID → 404 / tela "Salão não encontrado" se
-   inexistente ou `status` inativo.
+1. **page.tsx** chama `public_get_salon` → 404 / tela "Salão não encontrado" se
+   inexistente ou inativo.
 2. **Passo 1 — Cliente (telefone primeiro):**
    - Campo único: telefone celular com máscara BR WhatsApp `(11) 9XXXX-XXXX`.
-   - Ao completar número válido → `GET /api/public/customer-lookup`.
+   - Número válido → `GET /api/public/customer-lookup`.
    - **Existe:** pré-preenche o nome (editável); "Próximo" libera.
    - **Não existe:** revela campo nome (obrigatório) para seguir.
-3. **Passo 2 — Serviço:** cards dos serviços `active = true` do salão (nome,
-   preço, `promotional_price` quando houver, duração, descrição, categoria).
-4. **Passo 3 — Profissional + data + hora:** lista de profissionais + opção
-   "Sem preferência". Ao escolher data → `GET /api/public/availability` com a
-   duração do serviço. "Sem preferência" agrega slots de todos os profissionais.
+3. **Passo 2 — Serviço:** cards dos serviços `active=true` (nome, preço,
+   `promotional_price`, duração, descrição, categoria).
+4. **Passo 3 — Profissional + data + hora:** profissionais + "Sem preferência".
+   Ao escolher data → `GET /api/public/availability` com a duração do serviço.
 5. **Passo 4 — Revisão:** cliente, serviço, profissional, data, hora, duração,
    valor.
-6. **Passo 5 — Sucesso:** `POST` cria `Pendente` → "Solicitação enviada ao salão
-   {nome}. Você receberá a confirmação em breve." Sem WhatsApp nesta peça.
+6. **Passo 5 — Sucesso:** resolve Turnstile → `POST` cria `Pendente` →
+   "Solicitação enviada ao salão {nome}. Você receberá a confirmação em breve."
 
-## Contratos de API
+## Contratos das rotas Next.js (proxy fino)
 
-Todas as rotas são públicas (sem auth) e usam `createServiceRoleClient` com
-`salon_id` fixado pela URL.
+Toda rota: valida input com zod, `salon_id` vem **da URL** (UUID), chama a RPC.
 
-### GET `/api/public/salon/[salonId]`
-```
-200 → {
-  salon: { id, name },
-  services: [{ public_id, name, price, promotional_price, duration_minutes, description, category }],
-  professionals: [{ public_id, name, avatar_url }]
-}
-404 → salão inexistente ou status inativo
-```
-Filtra `services.active = true` e `deleted_at is null`; profissionais com
-`deleted_at is null`.
+- **GET `/api/public/salon/[salonId]`** → 200 dados do salão / 404 inativo.
+- **GET `/api/public/customer-lookup?salonId&phone`** → `{found, name?}`.
+  Rate-limit por IP+telefone.
+- **GET `/api/public/availability?salonId&service_id&employee_id&date`** →
+  `{date, slots:[{start_time,end_time,employee_public_id}]}`.
+- **POST `/api/public/appointments`** → body
+  `{salonId, customer:{name,phone}, service_id, employee_id|null, start_time, turnstileToken}`.
+  Verifica Turnstile (siteverify) → rate-limit → `public_create_booking`.
+  200 `{public_id, status:"Pendente", start_time, salon_name}`; 409 conflito.
 
-### GET `/api/public/customer-lookup?salonId&phone`
-```
-200 → { found: boolean, name?: string }
-```
-Match **exato** por `(salon_id, phone normalizado)`. Sem busca parcial.
-Rate-limit agressivo (ver Segurança).
+## Segurança (núcleo do design)
 
-### GET `/api/public/availability?salonId&service_id&employee_id&date`
-```
-200 → { date, slots: [{ start_time, end_time, employee_public_id }] }
-```
-Reaproveita a lógica de slots de `/api/availability`. `employee_id=any` →
-agrega slots de todos os profissionais; cada slot carrega qual profissional fica
-livre naquele horário.
+**Modelo de fronteira (C):**
+- `anon`: `REVOKE ALL` direto em `salons/services/employees/customers/appointments`;
+  `GRANT EXECUTE` somente nas 4 funções `public_*`. Validar que isso não quebra o
+  app atual (essas tabelas já têm RLS 0-policies → anon já não lia nada).
+- Funções `security definer` com `search_path` travado; nunca `select *`; cada
+  query escopada por `p_salon`. PII de funcionário (`phone/email/commission_rate`)
+  e qualquer dado de outros clientes **nunca** retornados.
 
-### POST `/api/public/appointments`
-```
-body → { salonId, customer: { name, phone }, service_id, employee_id | null, start_time }
-200  → { public_id, status: "Pendente", start_time, salon_name }
-409  → conflito (slot tomado entre a leitura e o POST)
-```
-Passos do handler:
-1. Normaliza telefone (só dígitos, formato canônico).
-2. Match `customer` por `(salon_id, phone)`; se não existe, cria. Se existe,
-   **mantém o cadastro** (não renomeia) e usa o `customer_id` existente.
-3. Se `employee_id = null` ("sem preferência"): aloca 1 profissional livre no
-   horário.
-4. Revalida o slot server-side (pode ter sido tomado) → 409 se conflitar.
-5. Cria appointment com `status = "Pendente"`.
+**Validação / escopo:**
+- `salon_id` sempre da URL, validado como UUID; zod em todos os inputs.
+- IDs de serviço/profissional revalidados como pertencentes ao salão dentro da RPC.
 
-## Segurança / anti-spam
+**Anti-abuso:**
+- Cloudflare Turnstile no POST (token verificado server-side via siteverify;
+  segredo em env `TURNSTILE_SECRET_KEY`).
+- Rate-limit por IP+telefone no POST e no customer-lookup (store: Vercel KV /
+  Upstash — confirmar provider na fase de plano).
+- Regras de negócio na criação: sem horário no passado, horizonte máximo
+  (ex.: 60 dias), duração coerente, revalidação de conflito de slot server-side.
 
-- Rate-limit por IP + telefone no `POST` (ex.: 5/hora) e no `customer-lookup`
-  (mitiga enumeração de telefones → vazamento de nomes).
-- Validação de telefone BR (celular com 9º dígito).
-- Service role **sempre** com `salon_id` da URL; nenhum id de tenant aceito do
-  body. Sem listagem da base de clientes em nenhum endpoint.
+**Segredos:**
+- Service role key permanece server-only. Turnstile secret server-only; site key
+  é pública por design.
 
-## Privacidade — risco conhecido
+## Privacidade — risco conhecido (aceito)
 
-`customer-lookup` retorna o nome dado um telefone exato. Permite enumeração
-(chutar números → descobrir nomes). Mitigação: rate-limit + match exato (sem
-parcial). Risco considerado baixo/aceitável para o contexto de salão.
+`customer-lookup` retorna nome completo dado um telefone exato → permite
+enumeração e vazamento de PII. Mitigação adotada: match exato (sem parcial) +
+rate-limit + Turnstile no fluxo. Risco aceito pelo dono do produto em troca da
+melhor UX (pré-preenchimento do nome).
 
 ## Tratamento de erros
 
 - Salão inválido/inativo → tela "Salão não encontrado".
-- Slot tomado (409) → volta ao Passo 3, recarrega slots, toast informando.
+- Slot tomado (409) → volta ao Passo 3, recarrega slots, toast.
 - Telefone inválido → erro inline.
+- Turnstile falho → bloqueia POST com mensagem.
 - Falha de rede → opção de retry.
 
 ## Responsividade (gate obrigatório)
 
 Mockup já é mobile-first (header sticky, bottom sheets, slot-grid responsivo).
 Validar: 320 / 768 / 1024px, touch ≥ 44×44px, sem overflow horizontal, slots em
-grid adaptativo, cards no lugar de tabelas no mobile quando aplicável. Aplicar
-`lumy-design-system/project/RESPONSIVIDADE.md`.
+grid adaptativo. Aplicar `lumy-design-system/project/RESPONSIVIDADE.md`.
 
 ## Testes
 
-**API**
-- salão inexistente / inativo → 404
-- criação cria `Pendente`
-- customer-lookup: achado vs não achado; match exato
-- POST: match cliente existente (sem renome) vs cria novo
-- "sem preferência" aloca profissional livre
-- conflito de slot → 409
-- isolamento cross-tenant (id de outro salão no body é ignorado)
+**Banco / RPC (pgTAP ou SQL de integração)**
+- `public_get_salon`: salão inativo → erro; campos whitelisted; sem dado interno.
+- isolamento cross-tenant: id de serviço/profissional de outro salão é rejeitado.
+- `public_lookup_customer`: achado vs não achado; match exato.
+- `public_create_booking`: cria `Pendente`; match cliente existente (sem renome)
+  vs cria novo; "sem preferência" aloca profissional livre; conflito → erro/409.
+- grants: `anon` não consegue SELECT/INSERT direto nas tabelas; só EXECUTE nas
+  funções.
+
+**API (rotas)**
+- Turnstile inválido → 403; rate-limit → 429; zod inválido → 400.
+- `salonId` de outro tenant no body é ignorado (sempre o da URL).
 
 **UI**
-- navegação entre passos e barra de progresso
-- Passo 1: telefone primeiro, máscara, lookup achado/não achado, nome
-  condicional
-- validações (telefone, nome obrigatório quando novo)
-- fluxo feliz ponta a ponta até tela de sucesso
+- navegação entre passos + barra de progresso.
+- Passo 1: telefone primeiro, máscara, lookup achado/não achado, nome condicional.
+- validações (telefone, nome obrigatório quando novo); fluxo feliz ponta a ponta.
 
 ## Fora de escopo (Peça A)
 
-- Notificação ao salão (Peça B)
-- Confirmação staff + botão WhatsApp→cliente (Peça C)
-- Slug amigável de salão (futuro; hoje UUID no path)
+- Notificação ao salão (Peça B).
+- Confirmação staff + botão WhatsApp→cliente (Peça C).
+- Slug amigável de salão (futuro; hoje UUID no path).
