@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,12 +12,32 @@ import { Label } from "@/components/ui/label";
 import { updateSalon, updateSalonSchema, type UpdateSalonInput } from "@/features/perfil";
 
 type SalaoCardProps = {
+  salonId: string;
   salonName: string;
   salonCreatedAt: string;
 };
 
-export function SalaoCard({ salonName, salonCreatedAt }: SalaoCardProps) {
+export function SalaoCard({ salonId, salonName, salonCreatedAt }: SalaoCardProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [bookingUrl, setBookingUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    // origin só existe no client (não no SSR); derivar via efeito é o padrão correto aqui.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBookingUrl(`${window.location.origin}/agendar/${salonId}`);
+  }, [salonId]);
+
+  async function copyBookingUrl() {
+    try {
+      await navigator.clipboard.writeText(bookingUrl);
+      setCopied(true);
+      toast.success("Link copiado!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Não foi possível copiar. Copie manualmente.");
+    }
+  }
 
   const dataFormatada = new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
@@ -74,6 +95,33 @@ export function SalaoCard({ salonName, salonCreatedAt }: SalaoCardProps) {
           {isLoading ? "Salvando..." : "Salvar"}
         </Button>
       </form>
+
+      <div className="mt-6 border-t border-border pt-5">
+        <Label htmlFor="bookingUrl">Link de agendamento</Label>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Compartilhe com seus clientes para que agendem online.
+        </p>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <Input
+            id="bookingUrl"
+            type="text"
+            readOnly
+            value={bookingUrl}
+            onFocus={(e) => e.currentTarget.select()}
+            className="font-mono text-xs"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={copyBookingUrl}
+            disabled={!bookingUrl}
+            className="min-h-11 shrink-0 gap-2"
+          >
+            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            {copied ? "Copiado" : "Copiar"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

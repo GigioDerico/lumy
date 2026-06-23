@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAppointments } from "../hooks/use-appointments";
 import { useAppointmentsCalendar } from "../hooks/use-appointments-calendar";
+import { usePendingRequests } from "../hooks/use-pending-requests";
 import {
   formatRangeLabel,
   getCalendarRange,
@@ -38,6 +39,7 @@ import type {
   CalendarViewMode,
 } from "../types";
 import { AppointmentDetailsContent } from "./appointment-details-content";
+import { PendingRequestsPanel } from "./pending-requests-panel";
 import { AppointmentsCalendarView } from "./appointments-calendar-view";
 import { NewAppointmentDialog } from "./new-appointment-dialog";
 
@@ -189,6 +191,11 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
   const [focusDate, setFocusDate] = useState(initialDate ?? getTodayDateString());
   const [status, setStatus] = useState<AppointmentStatus | "">("");
 
+  const canSeePending = viewerRole === "admin" || viewerRole === "receptionist";
+  const pendingRequests = usePendingRequests(canSeePending);
+  const pendingCount = pendingRequests.data?.total ?? 0;
+  const [pendingDialogOpen, setPendingDialogOpen] = useState(false);
+
   const [viewMode, setViewMode] = useState<CalendarViewMode>("list");
   const [calendarView, setCalendarView] = useState<CalendarGranularity>("week");
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
@@ -295,6 +302,23 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
+      {canSeePending && pendingCount > 0 && status !== "Pendente" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-amber-200 bg-amber-50 px-4 py-3 md:px-6">
+          <p className="text-sm font-medium text-amber-900">
+            <span className="font-semibold">{pendingCount}</span>{" "}
+            {pendingCount === 1
+              ? "solicitação de agendamento pendente de confirmação"
+              : "solicitações de agendamento pendentes de confirmação"}
+          </p>
+          <button
+            type="button"
+            onClick={() => setPendingDialogOpen(true)}
+            className="inline-flex min-h-9 items-center justify-center rounded-full bg-amber-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-amber-600"
+          >
+            Ver pendentes
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 px-4 py-4 md:px-6 md:py-5">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold">Agendamentos</h2>
@@ -505,6 +529,20 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
           )}
         </>
       )}
+
+      <Dialog open={pendingDialogOpen} onOpenChange={setPendingDialogOpen}>
+        <DialogContent className="max-w-full sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Solicitações a confirmar</DialogTitle>
+            <DialogDescription>
+              Confirme ou recuse as solicitações de agendamento dos clientes.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="-mx-6 max-h-[60vh] overflow-y-auto border-t border-border">
+            <PendingRequestsPanel enabled={pendingDialogOpen} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

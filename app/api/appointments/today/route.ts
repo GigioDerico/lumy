@@ -22,6 +22,7 @@ const ALLOWED_ROLES = ["admin", "professional", "receptionist"] as const;
 
 type RawRow = {
   id: string;
+  public_id: number;
   status: string;
   start_time: string;
   end_time: string;
@@ -109,6 +110,7 @@ export async function GET(request: NextRequest) {
       .select(
         `
         id,
+        public_id,
         status,
         start_time,
         end_time,
@@ -132,6 +134,7 @@ export async function GET(request: NextRequest) {
 
     const appointments: Appointment[] = ((data as unknown as RawRow[]) ?? []).map((row) => ({
       id: row.id,
+      public_id: row.public_id,
       status: row.status as Appointment["status"],
       start_time: row.start_time,
       end_time: row.end_time,

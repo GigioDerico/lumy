@@ -7,13 +7,20 @@ import { useServices } from "@/features/services";
 import { DetailPopupActions } from "@/components/shared/detail-popup-actions";
 import { hasDraftChanges, type DetailPopupMode } from "@/lib/detail-popup-edit-state";
 
+import { toast } from "sonner";
+
+import { useSalon } from "@/components/shared/salon-context";
 import { useUpdateAppointment } from "../hooks/use-update-appointment";
 import { useEmployeeOptions } from "../hooks/use-employee-options";
+import { useConfirmAppointment } from "../hooks/use-confirm-appointment";
+import { useCancelAppointment } from "../hooks/use-cancel-appointment";
+import { buildBookingWhatsappUrl, buildRescheduleWhatsappUrl } from "../lib/whatsapp";
 import type { AppointmentStatus, UpdateAppointmentPayload } from "../types";
 import { CriarComandaButton } from "./criar-comanda-button";
 
 type AppointmentDialogItem = {
   id: string;
+  public_id: number;
   status: AppointmentStatus;
   start_time: string;
   end_time: string;
@@ -26,6 +33,7 @@ type AppointmentDialogItem = {
     id: number;
     name: string;
     duration_minutes: number;
+    price: number;
   };
   employee: {
     id: number;
@@ -136,6 +144,9 @@ export function AppointmentDetailsContent({
   const [draft, setDraft] = useState<AppointmentDraft>(() => getInitialDraft(appointment));
   const [error, setError] = useState<string | null>(null);
   const updateAppointment = useUpdateAppointment(appointment.id);
+  const { salonName } = useSalon();
+  const confirmAppointment = useConfirmAppointment();
+  const cancelAppointment = useCancelAppointment();
 
   const servicesQuery = useServices({ page: 1, limit: 100 });
   const employeesQuery = useEmployeeOptions();
@@ -257,6 +268,70 @@ export function AppointmentDetailsContent({
             <p className="text-xs text-muted-foreground">Observações</p>
             <p className="text-sm">{appointment.notes || "Sem observações."}</p>
           </div>
+
+          {canEdit && appointment.status === "Pendente" && (
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                disabled={confirmAppointment.isPending}
+                onClick={() =>
+                  confirmAppointment.mutate(appointment.public_id, {
+                    onSuccess: () => onSaved(),
+                    onError: () => toast.error("Não foi possível confirmar."),
+                  })
+                }
+                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              >
+                Confirmar solicitação
+              </button>
+              <button
+                type="button"
+                disabled={cancelAppointment.isPending}
+                onClick={() => {
+                  if (appointment.customer.phone) {
+                    window.open(
+                      buildRescheduleWhatsappUrl({
+                        customerName: appointment.customer.name,
+                        customerPhone: appointment.customer.phone,
+                        salonName,
+                        serviceName: appointment.service.name,
+                        startTime: appointment.start_time,
+                      }),
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }
+                  cancelAppointment.mutate(appointment.public_id, {
+                    onSuccess: () => onSaved(),
+                    onError: () => toast.error("Não foi possível recusar."),
+                  });
+                }}
+                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold text-muted-foreground disabled:opacity-50"
+              >
+                Recusar e remarcar
+              </button>
+            </div>
+          )}
+
+          {appointment.status === "Confirmado" && appointment.customer.phone && (
+            <a
+              href={buildBookingWhatsappUrl({
+                customerName: appointment.customer.name,
+                customerPhone: appointment.customer.phone,
+                salonName,
+                serviceName: appointment.service.name,
+                professionalName: appointment.employee.name,
+                startTime: appointment.start_time,
+                endTime: appointment.end_time,
+                price: appointment.service.price,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 text-sm font-semibold text-white"
+            >
+              Enviar confirmação no WhatsApp
+            </a>
+          )}
         </div>
       ) : (
         <div className="space-y-3 rounded-xl border border-border/60 p-4">

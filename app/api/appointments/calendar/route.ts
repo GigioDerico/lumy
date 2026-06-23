@@ -25,6 +25,7 @@ type ProfileRow = { role: string; salon_id: string };
 
 type RawAppointmentRow = {
   id: string;
+  public_id: number;
   status: string;
   start_time: string;
   end_time: string;
@@ -144,7 +145,7 @@ export async function GET(request: NextRequest) {
     let dataQuery = adminClient
       .from("appointments")
       .select(
-        "id, status, start_time, end_time, notes, created_at, customers(id, name, phone), services(public_id, name, duration_minutes, price), employees(public_id, name)"
+        "id, public_id, status, start_time, end_time, notes, created_at, customers(id, name, phone), services(public_id, name, duration_minutes, price), employees(public_id, name)"
       )
       .eq("salon_id", profile.salon_id)
       .is("deleted_at", null)
@@ -161,6 +162,7 @@ export async function GET(request: NextRequest) {
 
     const appointments = ((data ?? []) as unknown as RawAppointmentRow[]).map((row) => ({
       id: row.id,
+      public_id: row.public_id,
       status: row.status as AppointmentStatus,
       start_time: row.start_time,
       end_time: row.end_time,

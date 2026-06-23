@@ -32,7 +32,7 @@ export default async function PerfilRoute() {
     redirect("/login");
   }
 
-  let salon: { name: string; createdAt: string } | null = null;
+  let salon: { id: string; name: string; createdAt: string } | null = null;
 
   let hasPlan = false;
 
@@ -44,7 +44,7 @@ export default async function PerfilRoute() {
       .maybeSingle<{ name: string; created_at: string; plan_id: string | null }>();
 
     if (salonData) {
-      salon = { name: salonData.name, createdAt: salonData.created_at };
+      salon = { id: profile.salon_id, name: salonData.name, createdAt: salonData.created_at };
       hasPlan = salonData.plan_id !== null;
     }
   } else {
@@ -55,7 +55,7 @@ export default async function PerfilRoute() {
       .maybeSingle<{ created_at: string }>();
 
     if (salonData) {
-      salon = { name: "", createdAt: salonData.created_at };
+      salon = { id: profile.salon_id, name: "", createdAt: salonData.created_at };
     }
   }
 

@@ -5,17 +5,15 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowLeftRight,
-  Bell,
   Calendar,
+  CalendarClock,
   ClipboardList,
   CreditCard,
   DatabaseZap,
   DollarSign,
   Grid3X3,
-  List,
   Menu,
   Package,
-  Scissors,
   Search,
   Settings,
   ShoppingBag,
@@ -28,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { NotificationBell } from "@/features/appointments/components/notification-bell";
 import { ModuleGuard } from "@/features/modules/components/module-guard";
 import { LumyLogo } from "@/components/lumy/logo";
 import { cn } from "@/lib/utils";
@@ -37,6 +36,7 @@ type DashboardShellProps = {
   userName: string;
   userRole: string;
   viewerRole?: "admin" | "professional" | "receptionist" | null;
+  salonId?: string | null;
 };
 
 type NavItem = {
@@ -62,6 +62,7 @@ const catalogNavItems: NavItem[] = [
 
 const adminNavItems: NavItem[] = [
   { href: "/usuarios", label: "Usuários", icon: Settings },
+  { href: "/agendamento", label: "Parâmetros de agendamento", icon: CalendarClock },
   { href: "/importar-dados", label: "Importar dados", icon: DatabaseZap, moduleKey: "importacao" },
 ];
 
@@ -80,6 +81,7 @@ export function DashboardShell({
   userName,
   userRole,
   viewerRole,
+  salonId,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -292,12 +294,9 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
-            >
-              <Bell className="size-4" />
-            </button>
+            {salonId && (viewerRole === "admin" || viewerRole === "receptionist") ? (
+              <NotificationBell salonId={salonId} />
+            ) : null}
 
             <div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex">
               <Link
