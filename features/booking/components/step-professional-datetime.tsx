@@ -1,15 +1,22 @@
 "use client";
 import { useMemo } from "react";
-import type { PublicProfessional, BookingState } from "@/features/booking/types";
+import type { PublicProfessional, BookingConfigPublic, BookingState } from "@/features/booking/types";
 import { usePublicAvailability } from "@/features/booking/hooks/use-public-availability";
 
-function next7Days(): { iso: string; name: string; num: number }[] {
+// Dias abertos (por dia da semana) dentro do horizonte; até `max` chips.
+function openDays(openWeekdays: number[], maxAdvanceDays: number, max = 14): { iso: string; name: string; num: number }[] {
   const names = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-  return Array.from({ length: 7 }, (_, i) => {
+  const set = new Set(openWeekdays);
+  const out: { iso: string; name: string; num: number }[] = [];
+  const horizon = Math.min(maxAdvanceDays, 90);
+  for (let i = 0; i <= horizon && out.length < max; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    return { iso: d.toISOString().slice(0, 10), name: names[d.getDay()], num: d.getDate() };
-  });
+    if (set.has(d.getDay())) {
+      out.push({ iso: d.toISOString().slice(0, 10), name: names[d.getDay()], num: d.getDate() });
+    }
+  }
+  return out;
 }
 
 function fmtTime(iso: string): string {
@@ -19,6 +26,7 @@ function fmtTime(iso: string): string {
 export function StepProfessionalDatetime({
   salonId,
   professionals,
+  booking,
   state,
   patch,
   onBack,
@@ -26,12 +34,16 @@ export function StepProfessionalDatetime({
 }: {
   salonId: string;
   professionals: PublicProfessional[];
+  booking: BookingConfigPublic;
   state: BookingState;
   patch: (p: Partial<BookingState>) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
-  const days = useMemo(() => next7Days(), []);
+  const days = useMemo(
+    () => openDays(booking.open_weekdays, booking.max_advance_days),
+    [booking.open_weekdays, booking.max_advance_days]
+  );
   const { data, isFetching } = usePublicAvailability({
     salonId,
     serviceId: state.serviceId,

@@ -88,6 +88,7 @@ export function BookingWizard({
           <StepProfessionalDatetime
             salonId={salonId}
             professionals={initialData.professionals}
+            booking={initialData.booking}
             state={state}
             patch={patch}
             onBack={() => setStep(2)}

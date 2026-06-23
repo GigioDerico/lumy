@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   ArrowLeftRight,
   Calendar,
+  CalendarClock,
   ClipboardList,
   CreditCard,
   DatabaseZap,
@@ -61,6 +62,7 @@ const catalogNavItems: NavItem[] = [
 
 const adminNavItems: NavItem[] = [
   { href: "/usuarios", label: "Usuários", icon: Settings },
+  { href: "/agendamento", label: "Parâmetros de agendamento", icon: CalendarClock },
   { href: "/importar-dados", label: "Importar dados", icon: DatabaseZap, moduleKey: "importacao" },
 ];
 

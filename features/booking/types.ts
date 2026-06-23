@@ -14,10 +14,16 @@ export interface PublicProfessional {
   avatar_url: string | null;
 }
 
+export interface BookingConfigPublic {
+  max_advance_days: number;
+  open_weekdays: number[]; // 0=Dom ... 6=Sáb
+}
+
 export interface PublicSalonResponse {
   salon: { id: string; name: string };
   services: PublicService[];
   professionals: PublicProfessional[];
+  booking: BookingConfigPublic;
 }
 
 export interface CustomerLookupResponse {
