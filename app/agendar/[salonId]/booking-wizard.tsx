@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { PublicSalonResponse } from "@/features/booking/types";
 import { StepBar } from "@/features/booking/components/step-bar";
 import { StepCustomer } from "@/features/booking/components/step-customer";
+import { StepService } from "@/features/booking/components/step-service";
 
 export interface BookingState {
   phone: string;
@@ -49,6 +50,15 @@ export function BookingWizard({
         <StepBar current={step} total={TOTAL_STEPS} />
         {step === 1 && (
           <StepCustomer salonId={salonId} state={state} patch={patch} onNext={() => setStep(2)} />
+        )}
+        {step === 2 && (
+          <StepService
+            services={initialData.services}
+            selected={state.serviceId}
+            onSelect={(id) => patch({ serviceId: id })}
+            onBack={() => setStep(1)}
+            onNext={() => setStep(3)}
+          />
         )}
       </main>
     </div>
