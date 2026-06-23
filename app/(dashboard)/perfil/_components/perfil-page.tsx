@@ -15,6 +15,7 @@ type PerfilPageProps = {
   avatarUrl: string | null;
   role: "admin" | "professional" | "receptionist";
   salon: {
+    id: string;
     name: string;
     createdAt: string;
   } | null;
@@ -57,7 +58,7 @@ export function PerfilPage({ userId, name, email, avatarUrl, role, salon, hasPla
       <SegurancaCard />
 
       {role === "admin" && salon ? (
-        <SalaoCard salonName={salon.name} salonCreatedAt={salon.createdAt} />
+        <SalaoCard salonId={salon.id} salonName={salon.name} salonCreatedAt={salon.createdAt} />
       ) : null}
 
       {role === "admin" && hasPlan && (
