@@ -39,6 +39,7 @@ import type {
   CalendarViewMode,
 } from "../types";
 import { AppointmentDetailsContent } from "./appointment-details-content";
+import { PendingRequestsPanel } from "./pending-requests-panel";
 import { AppointmentsCalendarView } from "./appointments-calendar-view";
 import { NewAppointmentDialog } from "./new-appointment-dialog";
 
@@ -193,6 +194,7 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
   const canSeePending = viewerRole === "admin" || viewerRole === "receptionist";
   const pendingRequests = usePendingRequests(canSeePending);
   const pendingCount = pendingRequests.data?.total ?? 0;
+  const [pendingDialogOpen, setPendingDialogOpen] = useState(false);
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>("list");
   const [calendarView, setCalendarView] = useState<CalendarGranularity>("week");
@@ -310,11 +312,7 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
           </p>
           <button
             type="button"
-            onClick={() => {
-              setStatus("Pendente");
-              setViewMode("list");
-              setPage(1);
-            }}
+            onClick={() => setPendingDialogOpen(true)}
             className="inline-flex min-h-9 items-center justify-center rounded-full bg-amber-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-amber-600"
           >
             Ver pendentes
@@ -531,6 +529,20 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
           )}
         </>
       )}
+
+      <Dialog open={pendingDialogOpen} onOpenChange={setPendingDialogOpen}>
+        <DialogContent className="max-w-full sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Solicitações a confirmar</DialogTitle>
+            <DialogDescription>
+              Confirme ou recuse as solicitações de agendamento dos clientes.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="-mx-6 max-h-[60vh] overflow-y-auto border-t border-border">
+            <PendingRequestsPanel enabled={pendingDialogOpen} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
