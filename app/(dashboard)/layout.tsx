@@ -56,7 +56,7 @@ export default async function DashboardLayout({
     <EnabledModulesProvider value={enabledModules}>
       <>
         {viewer.salonId ? <RealtimeSubscriber salonId={viewer.salonId} /> : null}
-        <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={viewer.role}>
+        <DashboardShell userName={displayName} userRole={roleLabel} viewerRole={viewer.role} salonId={viewer.salonId}>
           {children}
         </DashboardShell>
       </>
