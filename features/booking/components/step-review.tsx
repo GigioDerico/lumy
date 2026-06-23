@@ -2,6 +2,15 @@
 import type { PublicSalonResponse } from "@/features/booking/types";
 import type { BookingState } from "@/app/agendar/[salonId]/booking-wizard";
 
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between py-2.5 border-b border-[#EFEAE4] text-sm last:border-0">
+      <span className="text-[#667085]">{label}</span>
+      <span className="font-semibold">{value}</span>
+    </div>
+  );
+}
+
 export function StepReview({
   data,
   state,
@@ -19,13 +28,6 @@ export function StepReview({
   const pro = data.professionals.find((p) => p.public_id === state.employeeId);
   const price = service ? (service.promotional_price ?? service.price) : 0;
   const start = state.startTime ? new Date(state.startTime) : null;
-
-  const Row = ({ label, value }: { label: string; value: string }) => (
-    <div className="flex justify-between py-2.5 border-b border-[#EFEAE4] text-sm last:border-0">
-      <span className="text-[#667085]">{label}</span>
-      <span className="font-semibold">{value}</span>
-    </div>
-  );
 
   return (
     <div className="flex flex-col gap-5">

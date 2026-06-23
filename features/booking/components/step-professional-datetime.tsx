@@ -28,7 +28,7 @@ export function StepProfessionalDatetime({
   onBack: () => void;
   onNext: () => void;
 }) {
-  const days = useMemo(next7Days, []);
+  const days = useMemo(() => next7Days(), []);
   const { data: slots = [], isFetching } = usePublicAvailability({
     salonId,
     serviceId: state.serviceId,
