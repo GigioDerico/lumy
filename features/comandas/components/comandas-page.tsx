@@ -44,7 +44,7 @@ export function ComandasPage({
   const { data: weekData } = useComandasBoard(weekPeriod);
 
   const emptyBoard = { abertas: [], emAtendimento: [], fechadas: [] };
-  const emptyKpis = { abertas: 0, emAtendimento: 0, fechadas: 0, faturamento: 0, faturamentoAnterior: 0 };
+  const emptyKpis = { abertas: 0, emAtendimento: 0, fechadas: 0, faturamento: 0, faturamentoTotal: 0, faturamentoAnterior: 0 };
 
   return (
     <div className="space-y-6">

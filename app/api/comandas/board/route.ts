@@ -61,6 +61,7 @@ type RpcResult = {
     emAtendimento: number;
     fechadas: number;
     faturamento: number; // centavos
+    faturamentoTotal: number; // centavos
     faturamentoAnterior: number; // centavos
   };
   board: {
@@ -133,6 +134,7 @@ export async function GET(request: NextRequest) {
         emAtendimento: rpc.kpis.emAtendimento,
         fechadas: rpc.kpis.fechadas,
         faturamento: rpc.kpis.faturamento,
+        faturamentoTotal: rpc.kpis.faturamentoTotal,
         faturamentoAnterior: rpc.kpis.faturamentoAnterior,
       },
       board: {

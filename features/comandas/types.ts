@@ -21,7 +21,8 @@ export interface ComandasKpis {
   abertas: number;
   emAtendimento: number;
   fechadas: number;
-  faturamento: number; // em centavos
+  faturamento: number; // em centavos (apenas comandas finalizadas)
+  faturamentoTotal: number; // em centavos (todas as comandas: abertas + em atendimento + finalizadas)
   faturamentoAnterior: number; // em centavos (período equivalente anterior)
 }
 

@@ -3,12 +3,14 @@
 import { Cake, Mail, Phone } from "lucide-react";
 import { useState } from "react";
 
+import { WhatsappIcon } from "@/components/icons/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import { useDashboardMetricsForPeriod } from "../hooks/use-dashboard-metrics";
 import type { BirthdayPeriod, DashboardBirthday } from "../types";
+import { BirthdayWhatsappDialog } from "./birthday-whatsapp-dialog";
 
 function formatOccurrence(item: DashboardBirthday): string {
   return new Date(`${item.occurrence_date}T12:00:00`).toLocaleDateString("pt-BR", {
@@ -43,6 +45,7 @@ function ContactLine({ item }: { item: DashboardBirthday }) {
 
 export function BirthdaysCard() {
   const [period, setPeriod] = useState<BirthdayPeriod>("week");
+  const [selected, setSelected] = useState<DashboardBirthday | null>(null);
   const { data, isLoading, isError, refetch } = useDashboardMetricsForPeriod(period);
 
   return (
@@ -105,13 +108,35 @@ export function BirthdaysCard() {
                 <p className="truncate text-sm font-semibold">{item.name}</p>
                 <ContactLine item={item} />
               </div>
-              <span className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                {formatOccurrence(item)}
-              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                  {formatOccurrence(item)}
+                </span>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  disabled={!item.phone}
+                  onClick={() => setSelected(item)}
+                  title={item.phone ? "Parabenizar no WhatsApp" : "Sem telefone cadastrado"}
+                  aria-label="Parabenizar no WhatsApp"
+                  className="size-11 rounded-full text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                >
+                  <WhatsappIcon className="size-5" />
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
       )}
+
+      <BirthdayWhatsappDialog
+        birthday={selected}
+        open={selected !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      />
     </article>
   );
 }
