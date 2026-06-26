@@ -28,19 +28,33 @@ export type RawDashboardMetrics = {
 
 const centsToReais = (cents: number) => Math.round(cents) / 100;
 
+// Normaliza a forma de pagamento para a chave canônica usada na UI
+// (ex.: "Cartão" -> "cartao", "PIX" -> "pix", "Dinheiro" -> "dinheiro").
+function normalizePaymentMethod(method: string): string {
+  return method
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 function buildRevenueByMethod(metrics: RawDashboardMetrics): RevenueByPaymentMethod {
-  const revenueByMethod: RevenueByPaymentMethod = {
-    dinheiro: centsToReais(metrics.revenue_by_payment_method_cents?.dinheiro ?? 0),
-    pix: centsToReais(metrics.revenue_by_payment_method_cents?.pix ?? 0),
-    cartao: centsToReais(metrics.revenue_by_payment_method_cents?.cartao ?? 0),
+  const revenueByMethodCents: Record<string, number> = {
+    dinheiro: 0,
+    pix: 0,
+    cartao: 0,
   };
 
   for (const [method, cents] of Object.entries(
     metrics.revenue_by_payment_method_cents ?? {}
   )) {
-    if (!(method in revenueByMethod)) {
-      revenueByMethod[method] = centsToReais(cents);
-    }
+    const key = normalizePaymentMethod(method);
+    revenueByMethodCents[key] = (revenueByMethodCents[key] ?? 0) + (cents ?? 0);
+  }
+
+  const revenueByMethod: RevenueByPaymentMethod = {} as RevenueByPaymentMethod;
+  for (const [key, cents] of Object.entries(revenueByMethodCents)) {
+    revenueByMethod[key] = centsToReais(cents);
   }
 
   return revenueByMethod;
