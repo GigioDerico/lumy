@@ -374,9 +374,12 @@ export function ComandaDetailDialog({
                                           setAddServiceQuery(s.name);
                                           setAddServiceDropdownOpen(false);
                                         }}
-                                        className="w-full px-3 py-2 text-left text-sm hover:bg-muted/60"
+                                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted/60"
                                       >
-                                        {s.name}
+                                        <span>{s.name}</span>
+                                        <span className="shrink-0 text-xs text-muted-foreground">
+                                          {s.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                                        </span>
                                       </button>
                                     </li>
                                   ))}

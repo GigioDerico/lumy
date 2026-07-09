@@ -256,9 +256,12 @@ export function NovaComandaDialog() {
                               setServiceQuery(s.name);
                               setServiceDropdownOpen(false);
                             }}
-                            className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted/60"
+                            className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm hover:bg-muted/60"
                           >
                             <span>{s.name}</span>
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              {s.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                            </span>
                           </button>
                         </li>
                       ))}
