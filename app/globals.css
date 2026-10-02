@@ -12,6 +12,22 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-hover-alt: var(--primary-hover-alt);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-highlight: var(--highlight);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-disabled: var(--surface-disabled);
+  --color-border-soft: var(--border-soft);
+  --color-border-strong: var(--border-strong);
+  --color-decorative: var(--decorative);
+  --color-champagne: var(--champagne);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -29,41 +45,101 @@
   --radius-2xl: 24px;
 }
 
-:root {
-  --lumy-plum-600: #6f2d5c;
-  --lumy-plum-700: #5a234a;
-  --lumy-plum-100: #f7eff3;
-  --lumy-rose: #e96a8d;
+:root,
+[data-visual-theme="salon"] {
+  --lumy-primary: #6f2d5c;
+  --lumy-primary-hover: #5a234a;
+  --lumy-primary-hover-alt: #5a2449;
+  --lumy-primary-pressed: #5e264e;
+  --lumy-highlight: #f7eff3;
+  --lumy-highlight-hover: #efe2ea;
+  --lumy-surface-subtle: #f8f3f6;
+  --lumy-decorative: #e96a8d;
   --lumy-champagne: #d8b26e;
-  --lumy-cream: #faf7f5;
-  --lumy-white: #ffffff;
-  --lumy-ink: #1f2937;
-  --lumy-slate: #667085;
+  --lumy-background: #faf7f5;
+  --lumy-foreground: #1f2937;
+  --lumy-muted-foreground: #667085;
   --lumy-border: #e7e1dc;
   --lumy-border-soft: #efeae4;
+  --lumy-border-strong: #ede5e0;
+  --lumy-secondary: #f3f0ed;
+  --lumy-muted: #f6f2ef;
+}
+
+[data-visual-theme="barbershop"] {
+  --lumy-primary: #155e63;
+  --lumy-primary-hover: #10494d;
+  --lumy-primary-hover-alt: #10494d;
+  --lumy-primary-pressed: #124f53;
+  --lumy-highlight: #eaf4f3;
+  --lumy-highlight-hover: #dbeae8;
+  --lumy-surface-subtle: #f0f6f5;
+  --lumy-decorative: #b38a50;
+  --lumy-champagne: #b38a50;
+  --lumy-background: #f5f7f7;
+  --lumy-foreground: #20272b;
+  --lumy-muted-foreground: #59666b;
+  --lumy-border: #dce4e4;
+  --lumy-border-soft: #e8eded;
+  --lumy-border-strong: #d5dfdf;
+  --lumy-secondary: #edf2f2;
+  --lumy-muted: #eff3f3;
+}
+
+/* Resolve semantic aliases in every scope, including nested previews.
+   Inherited custom properties otherwise keep their ancestor's resolved color. */
+:root,
+[data-visual-theme="salon"],
+[data-visual-theme="barbershop"] {
+  --lumy-white: #ffffff;
   --lumy-success: #16a34a;
   --lumy-warning: #f59e0b;
   --lumy-danger: #dc2626;
   --lumy-info: #3b82f6;
 
-  --background: var(--lumy-cream);
-  --foreground: var(--lumy-ink);
+  /* Existing tokens remain available while components move to semantic names. */
+  --lumy-plum-600: var(--lumy-primary);
+  --lumy-plum-700: var(--lumy-primary-hover);
+  --lumy-plum-100: var(--lumy-highlight);
+  --lumy-rose: var(--lumy-decorative);
+  --lumy-cream: var(--lumy-background);
+  --lumy-ink: var(--lumy-foreground);
+  --lumy-slate: var(--lumy-muted-foreground);
+
+  --background: var(--lumy-background);
+  --foreground: var(--lumy-foreground);
   --card: var(--lumy-white);
-  --card-foreground: var(--lumy-ink);
+  --card-foreground: var(--lumy-foreground);
   --popover: var(--lumy-white);
-  --popover-foreground: var(--lumy-ink);
-  --primary: var(--lumy-plum-600);
+  --popover-foreground: var(--lumy-foreground);
+  --primary: var(--lumy-primary);
   --primary-foreground: var(--lumy-white);
-  --secondary: #f3f0ed;
-  --secondary-foreground: var(--lumy-ink);
-  --muted: #f6f2ef;
-  --muted-foreground: var(--lumy-slate);
-  --accent: var(--lumy-rose);
+  --primary-hover: var(--lumy-primary-hover);
+  --primary-hover-alt: var(--lumy-primary-hover-alt);
+  --primary-pressed: var(--lumy-primary-pressed);
+  --highlight: var(--lumy-highlight);
+  --highlight-hover: var(--lumy-highlight-hover);
+  --surface-subtle: var(--lumy-surface-subtle);
+  --surface-disabled: var(--lumy-border-soft);
+  --secondary: var(--lumy-secondary);
+  --secondary-foreground: var(--lumy-foreground);
+  --muted: var(--lumy-muted);
+  --muted-foreground: var(--lumy-muted-foreground);
+  --accent: var(--lumy-decorative);
   --accent-foreground: var(--lumy-white);
+  --decorative: var(--lumy-decorative);
+  --champagne: var(--lumy-champagne);
   --destructive: var(--lumy-danger);
   --border: var(--lumy-border);
+  --border-soft: var(--lumy-border-soft);
+  --border-strong: var(--lumy-border-strong);
   --input: var(--lumy-border);
-  --ring: var(--lumy-plum-600);
+  --ring: var(--lumy-primary);
+  --chart-1: var(--lumy-primary);
+  --chart-2: var(--lumy-decorative);
+  --chart-3: var(--lumy-champagne);
+  --chart-4: var(--lumy-primary-hover);
+  --chart-5: var(--lumy-muted-foreground);
 }
 
 @layer base {
