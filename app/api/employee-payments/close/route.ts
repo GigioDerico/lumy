@@ -105,7 +105,11 @@ export async function POST(request: NextRequest) {
         console.error("[POST /api/employee-payments/close] Theme lookup error:", themeError.code);
         throw themeError;
       }
-      const visualTheme = resolveVisualTheme(salonIdentity?.visual_theme);
+      if (!salonIdentity) {
+        console.error("[POST /api/employee-payments/close] Theme lookup error: salon_not_found");
+        throw new Error("salon_identity_not_found");
+      }
+      const visualTheme = resolveVisualTheme(salonIdentity.visual_theme);
 
       const { data: detail } = await admin.rpc("get_closure_detail", {
         p_salon_id: profile.salon_id,

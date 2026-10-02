@@ -33,7 +33,7 @@ Reviewed identity-like candidates intentionally excluded pending business meanin
 - Made the shared SVG mark read primary/background CSS variables while retaining its geometry and the wordmark. Changed the shared default-button hover and logout/success states to semantic colors; logout now has a 44px target.
 - Replaced the two Task 5 comanda literals with tokens. The command card's salon surface is represented by a semantic theme token that retains its existing `#FFF7ED` color; the barbershop counterpart is a pale teal.
 - Changed revenue KPI accents from generic violet to primary. Operational statuses, category colors, promotions, errors, and WhatsApp branding remain status/category/service colors.
-- Made receipt PDFs use only the fixed `salon|barbershop` theme catalog. The browser download follows the current document theme; the authenticated close route resolves its salon's stored enum and generates the uploaded PDF with that palette. If theme lookup fails, optional PDF generation is skipped rather than emitting a mismatched salon-branded document. Existing paid/pending status colors are unchanged. No database CSS is consumed.
+- Made receipt PDFs use only the fixed `salon|barbershop` theme catalog. The browser download follows the current document theme; the authenticated close route resolves its salon's stored enum and generates the uploaded PDF with that palette. Database lookup errors and a successful lookup with no salon row both skip optional PDF generation rather than emitting a mismatched salon-branded document; the payment close response remains unchanged. Existing paid/pending status colors are unchanged. No database CSS is consumed.
 - Updated metadata and shared registration/profile/operation copy to include barbershops and use establishment/team language.
 
 ## Verification
@@ -45,3 +45,8 @@ Reviewed identity-like candidates intentionally excluded pending business meanin
 - Final static scan of active app/components/features source found no remaining fixed tenant identity palette in booking or authenticated tenant components. Remaining literals are token/catalog definitions and fallbacks, institutional admin/login screens, the global app icon, or fixed import example data; business status, category, promotion and WhatsApp colors were retained.
 - Responsive static inspection: booking choices and primary actions retain >=44px target heights; logout target is 44px; the reviewed mobile comanda row remains >=44px through vertical padding. Existing responsive layouts/menu behavior were not changed; no new tables or horizontal layout were introduced. The 320/768/1024 browser gate could not be completed because this worktree lacks `NEXT_PUBLIC_SUPABASE_URL`, so middleware prevents the app from rendering. No new tests were added or run.
 - No database mutation, merge, or push was performed.
+
+## Review fix round
+
+- Independent review found that `.maybeSingle()` can return no row without an error; optional chaining would then select the salon default. Added an explicit no-row guard with a safe `salon_not_found` diagnostic and a local exception caught by the existing optional PDF handler. This does not change the completed payment result or API response.
+- TypeScript (`npx tsc --noEmit --incremental false`), focused ESLint for the route, and `git diff --check` passed after this fix.
