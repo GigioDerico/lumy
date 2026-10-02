@@ -128,8 +128,19 @@ Usar fixtures e mocks para falhas do Auth e ações, banco isolado para permiss�
 
 **Files:** verificar todos os arquivos modificados e registrar resultados neste plano.
 
-- [ ] Executar `git diff --check`, `npx tsc --noEmit` e ESLint nos arquivos alterados; corrigir erros introduzidos.
+- [x] Executar `git diff --check`, TypeScript e ESLint nos arquivos alterados; corrigir erros introduzidos.
 - [ ] Validar ambos os temas em navegador a 320, 768 e 1024px: sem overflow; alvos >=44x44; foco visível; menu acessível; tabelas em cards quando aplicável.
 - [ ] Abrir portais e conferir cores efetivas; conferir limpeza ao navegar e isolamento entre empresas.
 - [ ] Depois de concluir a matriz em ambiente isolado, consultar novamente o schema remoto para detectar mudanças concorrentes. Aplicar somente a migração desta feature no Lumy em uma transação, com timeouts de lock/statement e registro único no histórico; não executar todas as migrações pendentes por `db push` sem conferir. Fazer apenas consultas de confirmação em produção: colunas, defaults, grants, histórico e empresas existentes com `salon`.
 - [ ] Publicar código somente após confirmação da migração. Se o código precisar ser revertido, conservar as colunas e RPC novo aditivos para compatibilidade; não remover dados de identidade. Apresentar resultado e limitações materiais. Commit, merge e push da implementação somente quando autorizados; a migração deve preceder a publicação.
+
+#### Resultado de validação (2026-10-02)
+
+- `git diff --check main...HEAD`: passou.
+- `npx tsc --noEmit --incremental false`: passou.
+- ESLint nos TS/TSX modificados: zero erros; um aviso preexistente em `app/mobile/(app)/ganhos/_components/period-filter.tsx` (`searchParams` não utilizado).
+- Revisão estática independente por tarefa e revisão integrada final: ACCEPT, após correções nas proteções do perfil privilegiado, compensação de Auth em respostas RPC ambíguas e recibo sem identidade do salão.
+- Navegador: não validado nos breakpoints 320/768/1024, portais ou menus. A worktree não contém `NEXT_PUBLIC_SUPABASE_URL`; a tentativa de iniciar a página retornou HTTP 500 no middleware antes da renderização da feature. Não contar a página de erro como validação responsiva.
+- Banco isolado: não validado. Docker, Podman e PostgreSQL local não estão disponíveis; não foram adicionados testes automatizados. O SQL recebeu revisão estática, mas não compilação/execução em banco nem matriz de permissões.
+- Consulta remota somente leitura ao projeto Supabase vinculado observou `business_type_column=0`, `visual_theme_column=0` e `migration_record=0` para a versão `20261002201619`. Nenhuma alteração foi feita no banco de produção. Como a validação isolada não foi concluída, essa consulta não autoriza aplicar a migração.
+- Migração e publicação de código permanecem pendentes dos gates de ambiente; merge e push não foram realizados.
