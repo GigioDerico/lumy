@@ -37,6 +37,8 @@ export async function createSalonWithAdmin(
     name: formData.get("name"),
     email: formData.get("email"),
     plan_id: formData.get("plan_id") || null,
+    business_type: formData.get("business_type") ?? undefined,
+    visual_theme: formData.get("visual_theme") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -44,7 +46,7 @@ export async function createSalonWithAdmin(
     return { success: false, error: msg };
   }
 
-  const { admin_name, name, email, plan_id } = parsed.data;
+  const { admin_name, name, email, plan_id, business_type, visual_theme } = parsed.data;
   const tempPassword = generateTempPassword();
   const serviceClient = createServiceRoleClient();
 
@@ -74,26 +76,61 @@ export async function createSalonWithAdmin(
 
   const userId = authData.user.id;
 
-  // 2. Criar salon + profile atomicamente via SECURITY DEFINER RPC (mesmo padrão do register_salon_admin)
-  const { data: rpcData, error: rpcError } = await serviceClient.rpc(
-    "register_salon_admin_by_platform",
-    { p_user_id: userId, p_name: admin_name, p_salon_name: name, p_plan_id: plan_id },
-  );
+  // 2. Criar empresa + profile pela RPC atômica, incluindo tipo e identidade visual.
+  let rpcData: unknown = null;
+  let rpcError: { code?: string; message: string; details?: string | null; hint?: string | null } | null = null;
+  try {
+    const result = await serviceClient.rpc("register_establishment_admin_by_platform", {
+      p_user_id: userId,
+      p_name: admin_name,
+      p_salon_name: name,
+      p_plan_id: plan_id,
+      p_business_type: business_type,
+      p_visual_theme: visual_theme,
+    });
+    rpcData = result.data;
+    rpcError = result.error;
+  } catch (rpcThrown) {
+    console.error("[createSalonWithAdmin] establishment registration RPC threw", {
+      message: rpcThrown instanceof Error ? rpcThrown.message : "Unknown error",
+      userId,
+    });
+    rpcError = { message: rpcThrown instanceof Error ? rpcThrown.message : "Unknown RPC error" };
+  }
 
   if (rpcError || !rpcData) {
-    console.error("[createSalonWithAdmin] register_salon_admin_by_platform error", {
+    console.error("[createSalonWithAdmin] register_establishment_admin_by_platform error", {
       code: rpcError?.code,
       message: rpcError?.message,
       details: rpcError?.details,
       hint: rpcError?.hint,
       rpcData,
     });
+    let rollbackFailed = false;
     try {
-      await serviceClient.auth.admin.deleteUser(userId);
-    } catch (rollbackErr) {
-      console.error("[createSalonWithAdmin] rollback deleteUser falhou", rollbackErr);
+      const { error: rollbackError } = await serviceClient.auth.admin.deleteUser(userId);
+      if (rollbackError) {
+        rollbackFailed = true;
+        console.error("[createSalonWithAdmin] auth user compensation failed", {
+          code: rollbackError.code,
+          message: rollbackError.message,
+          status: rollbackError.status,
+          userId,
+        });
+      }
+    } catch (rollbackError) {
+      rollbackFailed = true;
+      console.error("[createSalonWithAdmin] auth user compensation threw", {
+        message: rollbackError instanceof Error ? rollbackError.message : "Unknown error",
+        userId,
+      });
     }
-    return { success: false, error: "Erro ao criar empresa. Tente novamente." };
+    return {
+      success: false,
+      error: rollbackFailed
+        ? "Falha na limpeza automática. Não tente criar novamente; contate o suporte."
+        : "Não foi possível confirmar a criação. Confira a lista de empresas antes de repetir a operação.",
+    };
   }
 
   const salonId = (rpcData as { salon_id: string }).salon_id;

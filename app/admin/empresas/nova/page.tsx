@@ -5,6 +5,15 @@ import Link from "next/link";
 
 import { createSalonWithAdmin } from "@/features/admin/actions/create-salon";
 import type { CreateSalonState } from "@/features/admin/actions/create-salon";
+import { IdentityFields } from "@/features/establishment-theme/components/identity-fields";
+import {
+  DEFAULT_BUSINESS_TYPE,
+  DEFAULT_VISUAL_THEME,
+  getSuggestedTheme,
+  type BusinessType,
+  type VisualTheme,
+} from "@/features/establishment-theme/theme";
+import { useState } from "react";
 
 const PLANS = [
   { id: "basic",      label: "Básico" },
@@ -13,10 +22,23 @@ const PLANS = [
 ] as const;
 
 export default function NovaEmpresaPage() {
+  const [businessType, setBusinessType] = useState<BusinessType>(DEFAULT_BUSINESS_TYPE);
+  const [visualTheme, setVisualTheme] = useState<VisualTheme>(DEFAULT_VISUAL_THEME);
+  const [themeWasChosen, setThemeWasChosen] = useState(false);
   const [state, action, isPending] = useActionState<CreateSalonState, FormData>(
     createSalonWithAdmin,
     null,
   );
+
+  function handleBusinessTypeChange(type: BusinessType) {
+    setBusinessType(type);
+    if (!themeWasChosen) setVisualTheme(getSuggestedTheme(type));
+  }
+
+  function handleVisualThemeChange(theme: VisualTheme) {
+    setThemeWasChosen(true);
+    setVisualTheme(theme);
+  }
 
   if (state?.success) {
     return (
@@ -28,7 +50,7 @@ export default function NovaEmpresaPage() {
         </div>
         <div className="rounded-lg border border-green-200 bg-green-50 p-6">
           <h2 className="mb-2 text-lg font-semibold text-green-800">
-            Empresa "{state.salonName}" criada!
+            Empresa “{state.salonName}” criada!
           </h2>
           <p className="mb-4 text-sm text-green-700">
             Guarde a senha temporária abaixo. Ela não será exibida novamente.
@@ -67,7 +89,7 @@ export default function NovaEmpresaPage() {
       <form action={action} className="space-y-4">
         <div>
           <label htmlFor="name" className="mb-1 block text-sm font-medium">
-            Nome do salão
+            Nome da empresa
           </label>
           <input
             id="name"
@@ -76,13 +98,13 @@ export default function NovaEmpresaPage() {
             required
             minLength={2}
             className="w-full rounded-md border border-black/20 px-3 py-3 text-sm focus:border-[#6F2D5C] focus:outline-none"
-            placeholder="Ex: Studio Aline"
+            placeholder="Ex: Studio Aline ou Barbearia Central"
           />
         </div>
 
         <div>
           <label htmlFor="admin_name" className="mb-1 block text-sm font-medium">
-            Nome do responsável
+            Nome do administrador
           </label>
           <input
             id="admin_name"
@@ -97,7 +119,7 @@ export default function NovaEmpresaPage() {
 
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium">
-            E-mail do admin
+            E-mail do administrador
           </label>
           <input
             id="email"
@@ -108,6 +130,16 @@ export default function NovaEmpresaPage() {
             placeholder="admin@salao.com"
           />
         </div>
+
+        <input type="hidden" name="business_type" value={businessType} />
+        <input type="hidden" name="visual_theme" value={visualTheme} />
+        <IdentityFields
+          businessType={businessType}
+          visualTheme={visualTheme}
+          onBusinessTypeChange={handleBusinessTypeChange}
+          onVisualThemeChange={handleVisualThemeChange}
+          disabled={isPending}
+        />
 
         <div>
           <label htmlFor="plan_id" className="mb-1 block text-sm font-medium">
