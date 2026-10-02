@@ -18,6 +18,7 @@ type PerfilPageProps = {
     id: string;
     name: string;
     createdAt: string;
+    professionalServicePricesVisible: boolean;
   } | null;
   hasPlan: boolean;
   isPlatformAdmin: boolean;
@@ -58,7 +59,7 @@ export function PerfilPage({ userId, name, email, avatarUrl, role, salon, hasPla
       <SegurancaCard />
 
       {role === "admin" && salon ? (
-        <SalaoCard salonId={salon.id} salonName={salon.name} salonCreatedAt={salon.createdAt} />
+        <SalaoCard salonId={salon.id} salonName={salon.name} salonCreatedAt={salon.createdAt} professionalServicePricesVisible={salon.professionalServicePricesVisible} />
       ) : null}
 
       {role === "admin" && hasPlan && (

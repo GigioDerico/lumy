@@ -32,19 +32,19 @@ export default async function PerfilRoute() {
     redirect("/login");
   }
 
-  let salon: { id: string; name: string; createdAt: string } | null = null;
+  let salon: { id: string; name: string; createdAt: string; professionalServicePricesVisible: boolean } | null = null;
 
   let hasPlan = false;
 
   if (profile.role === "admin") {
     const { data: salonData } = await admin
       .from("salons")
-      .select("name, created_at, plan_id")
+      .select("name, created_at, plan_id, professional_service_prices_visible")
       .eq("id", profile.salon_id)
-      .maybeSingle<{ name: string; created_at: string; plan_id: string | null }>();
+      .maybeSingle<{ name: string; created_at: string; plan_id: string | null; professional_service_prices_visible: boolean }>();
 
     if (salonData) {
-      salon = { id: profile.salon_id, name: salonData.name, createdAt: salonData.created_at };
+      salon = { id: profile.salon_id, name: salonData.name, createdAt: salonData.created_at, professionalServicePricesVisible: salonData.professional_service_prices_visible === true };
       hasPlan = salonData.plan_id !== null;
     }
   } else {
@@ -55,7 +55,7 @@ export default async function PerfilRoute() {
       .maybeSingle<{ created_at: string }>();
 
     if (salonData) {
-      salon = { id: profile.salon_id, name: "", createdAt: salonData.created_at };
+      salon = { id: profile.salon_id, name: "", createdAt: salonData.created_at, professionalServicePricesVisible: false };
     }
   }
 

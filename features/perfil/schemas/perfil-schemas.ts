@@ -6,6 +6,7 @@ export const updateProfileSchema = z.object({
 });
 
 export const updateSalonSchema = z.object({
+  professional_service_prices_visible: z.boolean().optional(),
   name: z.string().min(2, "Mínimo 2 caracteres").max(200, "Máximo 200 caracteres").trim(),
 });
 

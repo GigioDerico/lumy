@@ -2,7 +2,7 @@ export type MobilePeriod = "today" | "week" | "month" | "custom";
 
 export type ServicoRealizado = {
   serviceName: string;
-  price: number;
+  price: number | null;
   commission: number;
   professionalName: string | null;
   clientName: string | null;

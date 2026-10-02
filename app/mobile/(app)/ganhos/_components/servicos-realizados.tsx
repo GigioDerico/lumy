@@ -29,7 +29,7 @@ function formatDate(dateStr: string) {
   });
 }
 
-export function ServicosRealizados({ servicos }: { servicos: ServicoRealizado[] }) {
+export function ServicosRealizados({ servicos, showServicePrices }: { servicos: ServicoRealizado[]; showServicePrices: boolean }) {
   const [expandedDays, setExpandedDays] = useState<Set<string>>(() => {
     const groups = groupByDate(servicos);
     return new Set(groups.slice(0, 2).map(([d]) => d));
@@ -40,7 +40,7 @@ export function ServicosRealizados({ servicos }: { servicos: ServicoRealizado[] 
   }
 
   const groups = groupByDate(servicos);
-  const totalValue = servicos.reduce((sum, s) => sum + s.price, 0);
+  const totalValue = servicos.reduce((sum, s) => sum + (s.price ?? 0), 0);
   const totalCommission = servicos.reduce((sum, s) => sum + s.commission, 0);
 
   function toggleDay(date: string) {
@@ -61,33 +61,36 @@ export function ServicosRealizados({ servicos }: { servicos: ServicoRealizado[] 
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 border-b border-[#E7E1DC] px-4 py-3">
-        <div>
-          <p className="text-xs text-[#667085]">Valor total</p>
-          <p className="mt-0.5 text-sm font-bold text-[#1F2937]">{formatCurrency(totalValue)}</p>
-        </div>
+      <div className={`grid ${showServicePrices ? "grid-cols-2" : "grid-cols-1"} gap-3 border-b border-[#E7E1DC] px-4 py-3`}>
+        {showServicePrices && (
+          <div>
+            <p className="text-xs text-[#667085]">Valor total</p>
+            <p className="mt-0.5 break-words text-sm font-bold text-[#1F2937]">{formatCurrency(totalValue)}</p>
+          </div>
+        )}
         <div>
           <p className="text-xs text-[#667085]">Comissão total</p>
-          <p className="mt-0.5 text-sm font-bold text-[#6F2D5C]">{formatCurrency(totalCommission)}</p>
+          <p className="mt-0.5 break-words text-sm font-bold text-[#6F2D5C]">{formatCurrency(totalCommission)}</p>
         </div>
       </div>
 
       <div className="divide-y divide-[#E7E1DC]">
         {groups.map(([date, items]) => {
           const isExpanded = expandedDays.has(date);
-          const dayTotal = items.reduce((sum, s) => sum + s.price, 0);
+          const dayTotal = items.reduce((sum, s) => sum + (s.price ?? 0), 0);
 
           return (
             <div key={date}>
               <button
                 type="button"
                 onClick={() => toggleDay(date)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left"
+                aria-expanded={isExpanded}
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-left"
               >
                 <div>
                   <p className="text-sm font-medium text-[#1F2937] capitalize">{formatDate(date)}</p>
                   <p className="text-xs text-[#667085]">
-                    {items.length} serviço{items.length !== 1 ? "s" : ""} · {formatCurrency(dayTotal)}
+                    {items.length} serviço{items.length !== 1 ? "s" : ""}{showServicePrices && <> · {formatCurrency(dayTotal)}</>}
                   </p>
                 </div>
                 <svg
@@ -116,8 +119,10 @@ export function ServicosRealizados({ servicos }: { servicos: ServicoRealizado[] 
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-sm font-semibold text-[#1F2937]">{formatCurrency(item.price)}</p>
-                          <p className="text-xs text-[#6F2D5C]">+{formatCurrency(item.commission)}</p>
+                          {showServicePrices && item.price !== null && (
+                            <p className="text-sm font-semibold text-[#1F2937]">{formatCurrency(item.price)}</p>
+                          )}
+                          <p className="text-sm text-[#6F2D5C]">Comissão: {formatCurrency(item.commission)}</p>
                         </div>
                       </div>
                     </div>

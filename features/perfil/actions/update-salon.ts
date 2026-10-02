@@ -16,7 +16,7 @@ export async function updateSalon(input: UpdateSalonInput): Promise<UpdateSalonR
     return { success: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
-  const { name } = parsed.data;
+  const { name, professional_service_prices_visible } = parsed.data;
 
   const supabase = await createServerClient();
   const {
@@ -40,8 +40,15 @@ export async function updateSalon(input: UpdateSalonInput): Promise<UpdateSalonR
 
   const { error } = await admin
     .from("salons")
-    .update({ name })
-    .eq("id", profile.salon_id);
+    .update({
+      name,
+      ...(professional_service_prices_visible !== undefined
+        ? { professional_service_prices_visible }
+        : {}),
+    })
+    .eq("id", profile.salon_id)
+    .select("id")
+    .single();
 
   if (error) {
     console.error("update-salon error", error);
@@ -49,6 +56,7 @@ export async function updateSalon(input: UpdateSalonInput): Promise<UpdateSalonR
   }
 
   revalidatePath("/perfil");
+  revalidatePath("/mobile/ganhos");
 
   return { success: true };
 }

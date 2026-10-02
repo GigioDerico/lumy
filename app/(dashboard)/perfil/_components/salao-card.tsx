@@ -15,9 +15,10 @@ type SalaoCardProps = {
   salonId: string;
   salonName: string;
   salonCreatedAt: string;
+  professionalServicePricesVisible: boolean;
 };
 
-export function SalaoCard({ salonId, salonName, salonCreatedAt }: SalaoCardProps) {
+export function SalaoCard({ salonId, salonName, salonCreatedAt, professionalServicePricesVisible }: SalaoCardProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [bookingUrl, setBookingUrl] = useState("");
   const [copied, setCopied] = useState(false);
@@ -51,7 +52,7 @@ export function SalaoCard({ salonId, salonName, salonCreatedAt }: SalaoCardProps
     formState: { errors },
   } = useForm<UpdateSalonInput>({
     resolver: zodResolver(updateSalonSchema),
-    defaultValues: { name: salonName },
+    defaultValues: { name: salonName, professional_service_prices_visible: professionalServicePricesVisible },
   });
 
   async function onSubmit(data: UpdateSalonInput) {
@@ -88,6 +89,20 @@ export function SalaoCard({ salonId, salonName, salonCreatedAt }: SalaoCardProps
             <p className="text-xs text-destructive">{errors.name.message}</p>
           )}
         </div>
+
+        <fieldset className="min-w-0 space-y-2">
+          <legend className="text-sm font-medium">Valores visíveis para profissionais</legend>
+          <p className="text-sm text-muted-foreground">
+            Escolha o que seus profissionais veem na lista de serviços realizados em Meus Ganhos.
+          </p>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">
+            <input type="checkbox" className="size-5 shrink-0 accent-primary" {...register("professional_service_prices_visible")} />
+            <span>Exibir valor do serviço e comissão</span>
+          </label>
+          <p className="text-sm text-muted-foreground">
+            Desmarque para exibir somente as comissões, sem os preços e totais dos serviços.
+          </p>
+        </fieldset>
 
         <p className="text-xs text-muted-foreground">Cadastrado em {dataFormatada}</p>
 

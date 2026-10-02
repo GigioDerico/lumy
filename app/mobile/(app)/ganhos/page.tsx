@@ -94,6 +94,15 @@ export default async function MobileGanhosPage({
 
   const { from, to } = getMobilePeriodRange(query);
   const admin = createServiceRoleClient();
+  const { data: salonSettings, error: salonSettingsError } = await admin
+    .from("salons")
+    .select("professional_service_prices_visible")
+    .eq("id", auth.session.salonId)
+    .single<{ professional_service_prices_visible: boolean }>();
+
+  // Fail closed: never expose service prices when the preference cannot be read.
+  if (salonSettingsError) console.error("[mobile/ganhos] salon settings", salonSettingsError);
+  const showServicePrices = salonSettings?.professional_service_prices_visible === true;
   const [commissionsResult, forecastResult] = await Promise.all([
     admin
       .from("employee_commissions")
@@ -174,7 +183,7 @@ export default async function MobileGanhosPage({
 
     return {
       serviceName: item?.services?.name ?? "Serviço",
-      price: Number(item?.price ?? 0),
+      price: showServicePrices ? Number(item?.price ?? 0) : null,
       commission: Number(row.amount),
       professionalName: item?.executor?.name ?? null,
       clientName: ticket?.customers?.name ?? null,
@@ -243,7 +252,7 @@ export default async function MobileGanhosPage({
           <GanhosBarChart byDay={summary.byDay} period={query.period} />
         </section>
 
-        <ServicosRealizados servicos={servicosRealizados} />
+        <ServicosRealizados servicos={servicosRealizados} showServicePrices={showServicePrices} />
 
         <GanhosDetail byDay={summary.byDay} />
       </div>
