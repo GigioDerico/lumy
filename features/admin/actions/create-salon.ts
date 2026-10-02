@@ -92,19 +92,16 @@ export async function createSalonWithAdmin(
     rpcError = result.error;
   } catch (rpcThrown) {
     console.error("[createSalonWithAdmin] establishment registration RPC threw", {
-      message: rpcThrown instanceof Error ? rpcThrown.message : "Unknown error",
+      errorType: rpcThrown instanceof Error ? rpcThrown.name : "Unknown error",
       userId,
     });
-    rpcError = { message: rpcThrown instanceof Error ? rpcThrown.message : "Unknown RPC error" };
+    rpcError = { message: "Registration RPC failed" };
   }
 
   if (rpcError || !rpcData) {
     console.error("[createSalonWithAdmin] register_establishment_admin_by_platform error", {
       code: rpcError?.code,
-      message: rpcError?.message,
-      details: rpcError?.details,
-      hint: rpcError?.hint,
-      rpcData,
+      userId,
     });
     let rollbackFailed = false;
     try {
@@ -113,7 +110,6 @@ export async function createSalonWithAdmin(
         rollbackFailed = true;
         console.error("[createSalonWithAdmin] auth user compensation failed", {
           code: rollbackError.code,
-          message: rollbackError.message,
           status: rollbackError.status,
           userId,
         });
@@ -121,7 +117,7 @@ export async function createSalonWithAdmin(
     } catch (rollbackError) {
       rollbackFailed = true;
       console.error("[createSalonWithAdmin] auth user compensation threw", {
-        message: rollbackError instanceof Error ? rollbackError.message : "Unknown error",
+        errorType: rollbackError instanceof Error ? rollbackError.name : "Unknown error",
         userId,
       });
     }
