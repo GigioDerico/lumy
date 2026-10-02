@@ -56,6 +56,8 @@
   --lumy-surface-subtle: #f8f3f6;
   --lumy-decorative: #e96a8d;
   --lumy-champagne: #d8b26e;
+  /* Chart strokes/fills need 3:1 against a white card. */
+  --lumy-chart-3: #98713b;
   --lumy-background: #faf7f5;
   --lumy-foreground: #1f2937;
   --lumy-muted-foreground: #667085;
@@ -76,6 +78,7 @@
   --lumy-surface-subtle: #f0f6f5;
   --lumy-decorative: #b38a50;
   --lumy-champagne: #b38a50;
+  --lumy-chart-3: #b38a50;
   --lumy-background: #f5f7f7;
   --lumy-foreground: #20272b;
   --lumy-muted-foreground: #59666b;
@@ -125,8 +128,8 @@
   --secondary-foreground: var(--lumy-foreground);
   --muted: var(--lumy-muted);
   --muted-foreground: var(--lumy-muted-foreground);
-  --accent: var(--lumy-decorative);
-  --accent-foreground: var(--lumy-white);
+  --accent: var(--lumy-highlight);
+  --accent-foreground: var(--lumy-foreground);
   --decorative: var(--lumy-decorative);
   --champagne: var(--lumy-champagne);
   --destructive: var(--lumy-danger);
@@ -137,7 +140,7 @@
   --ring: var(--lumy-primary);
   --chart-1: var(--lumy-primary);
   --chart-2: var(--lumy-decorative);
-  --chart-3: var(--lumy-champagne);
+  --chart-3: var(--lumy-chart-3);
   --chart-4: var(--lumy-primary-hover);
   --chart-5: var(--lumy-muted-foreground);
 }
