@@ -14,6 +14,8 @@ revoke all on schema lumy_private from public, anon, authenticated;
 
 -- Existing own-profile/admin UPDATE policies allow profile edits. Protect the
 -- privilege flag itself so a caller cannot self-promote and bypass the guard.
+-- Existing platform privileges must not be reassigned to another user or
+-- reactivated by a salon administrator through those same broad policies.
 create or replace function lumy_private.guard_platform_admin_privilege()
 returns trigger
 language plpgsql
@@ -21,10 +23,18 @@ security invoker
 set search_path = ''
 as $$
 begin
-  if new.is_platform_admin is distinct from old.is_platform_admin
-     and auth.role() is distinct from 'service_role' then
-    raise exception 'Only service_role may change platform administrator privileges'
-      using errcode = '42501';
+  if auth.role() is distinct from 'service_role' then
+    if new.is_platform_admin is distinct from old.is_platform_admin
+       or (
+         (old.is_platform_admin or new.is_platform_admin)
+         and (
+           new.user_id is distinct from old.user_id
+           or new.is_active is distinct from old.is_active
+         )
+       ) then
+      raise exception 'Only service_role may change platform administrator privileges, identity or active status'
+        using errcode = '42501';
+    end if;
   end if;
   return new;
 end;
