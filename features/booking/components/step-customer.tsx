@@ -31,8 +31,8 @@ export function StepCustomer({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <div className="text-xl font-bold text-[#1F2937]">Qual é o seu WhatsApp?</div>
-        <div className="text-sm text-[#667085] mt-1">Usamos para confirmar seu agendamento</div>
+        <div className="text-xl font-bold text-foreground">Qual é o seu WhatsApp?</div>
+        <div className="mt-1 text-sm text-muted-foreground">Usamos para confirmar seu agendamento</div>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -43,7 +43,7 @@ export function StepCustomer({
           onChange={(e) => { patch({ phone: e.target.value, customerFound: false }); setChecked(false); }}
           onBlur={handlePhoneBlur}
           placeholder="(11) 99999-9999"
-          className="min-h-[44px] border-[1.5px] border-[#E7E1DC] rounded-xl px-3.5 py-3 text-[15px] outline-none focus:border-[#6F2D5C]"
+          className="min-h-[44px] rounded-xl border-[1.5px] border-border px-3.5 py-3 text-[15px] outline-none focus:border-primary"
         />
       </div>
 
@@ -53,7 +53,7 @@ export function StepCustomer({
           <input
             value={state.customerName}
             onChange={(e) => patch({ customerName: e.target.value })}
-            className="min-h-[44px] border-[1.5px] border-[#E7E1DC] rounded-xl px-3.5 py-3 text-[15px] outline-none focus:border-[#6F2D5C]"
+          className="min-h-[44px] rounded-xl border-[1.5px] border-border px-3.5 py-3 text-[15px] outline-none focus:border-primary"
           />
         </div>
       )}
@@ -66,7 +66,7 @@ export function StepCustomer({
             value={state.customerName}
             onChange={(e) => patch({ customerName: e.target.value })}
             placeholder="Digite seu nome"
-            className="min-h-[44px] border-[1.5px] border-[#E7E1DC] rounded-xl px-3.5 py-3 text-[15px] outline-none focus:border-[#6F2D5C]"
+          className="min-h-[44px] rounded-xl border-[1.5px] border-border px-3.5 py-3 text-[15px] outline-none focus:border-primary"
           />
         </div>
       )}
@@ -74,7 +74,7 @@ export function StepCustomer({
       <button
         disabled={!canProceed}
         onClick={onNext}
-        className="mt-auto min-h-[44px] rounded-full bg-[#6F2D5C] text-white font-semibold py-3 disabled:opacity-40"
+        className="mt-auto min-h-[44px] rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-40"
       >
         Próximo
       </button>

@@ -20,8 +20,8 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Visão geral</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {platformAdmin
-            ? "Acompanhe os principais números de todos os salões."
-            : "Acompanhe os principais números do salão hoje."}
+            ? "Acompanhe os principais números de todos os estabelecimentos."
+            : "Acompanhe os principais números do estabelecimento hoje."}
         </p>
       </header>
 

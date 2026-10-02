@@ -66,7 +66,7 @@ export function StepProfessionalDatetime({
     <div className="flex flex-col gap-5">
       <div>
         <div className="text-xl font-bold">Profissional e horário</div>
-        <div className="text-sm text-[#667085] mt-1">Escolha quem atende e quando</div>
+        <div className="mt-1 text-sm text-muted-foreground">Escolha quem atende e quando</div>
       </div>
 
       <div>
@@ -97,10 +97,10 @@ export function StepProfessionalDatetime({
                 key={d.iso}
                 onClick={() => patch({ date: d.iso, startTime: null })}
                 className={`flex flex-col items-center gap-1 min-w-[52px] p-2 rounded-xl border-[1.5px] ${
-                  sel ? "border-[#6F2D5C] bg-[#6F2D5C] text-white" : "border-[#E7E1DC] bg-white"
+                  sel ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
                 }`}
               >
-                <span className={`text-[10px] uppercase ${sel ? "text-white/70" : "text-[#667085]"}`}>{d.name}</span>
+                <span className={`text-[10px] uppercase ${sel ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{d.name}</span>
                 <span className="text-base font-bold">{d.num}</span>
               </button>
             );
@@ -110,28 +110,28 @@ export function StepProfessionalDatetime({
 
       <div>
         <div className="text-[13px] font-semibold mb-2.5">Horário</div>
-        {!state.date && <p className="text-xs text-[#667085]">Escolha uma data acima.</p>}
-        {state.date && isFetching && <p className="text-xs text-[#667085]">Carregando horários...</p>}
+        {!state.date && <p className="text-xs text-muted-foreground">Escolha uma data acima.</p>}
+        {state.date && isFetching && <p className="text-xs text-muted-foreground">Carregando horários...</p>}
         {state.date && !isFetching && !hasFree && (
-          <p className="text-xs text-[#667085]">Sem horários disponíveis neste dia.</p>
+          <p className="text-xs text-muted-foreground">Sem horários disponíveis neste dia.</p>
         )}
 
         {state.date && !isFetching && hasFree && (
-          <div className="rounded-2xl border border-[#E7E1DC] bg-white overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
             {rows.map((row) => {
               const selected = state.startTime === row.start_time;
               const time = fmtTime(row.start_time);
 
               if (row.status === "free") {
                 return (
-                  <div key={row.start_time} className="flex items-stretch border-b border-[#EFEAE4] last:border-0">
-                    <div className="w-16 shrink-0 px-3 py-3 text-[12px] font-medium text-[#667085] tabular-nums">{time}</div>
+                  <div key={row.start_time} className="flex items-stretch border-b border-border-soft last:border-0">
+                    <div className="w-16 shrink-0 px-3 py-3 text-[12px] font-medium tabular-nums text-muted-foreground">{time}</div>
                     <button
                       onClick={() =>
                         patch({ startTime: row.start_time, employeeId: state.employeeId ?? row.employee_public_id ?? null })
                       }
                       className={`flex-1 m-1.5 rounded-lg px-3 py-2 text-left text-[13px] min-h-[44px] transition ${
-                        selected ? "bg-[#6F2D5C] text-white font-semibold" : "bg-[#F7EFF3] text-[#6F2D5C] active:bg-[#efe2ea]"
+                        selected ? "bg-primary font-semibold text-primary-foreground" : "bg-highlight text-primary active:bg-highlight-hover"
                       }`}
                     >
                       {selected ? (
@@ -149,9 +149,9 @@ export function StepProfessionalDatetime({
 
               // busy / unavailable (só aparecem quando um profissional específico é escolhido)
               return (
-                <div key={row.start_time} className="flex items-stretch border-b border-[#EFEAE4] last:border-0">
-                  <div className="w-16 shrink-0 px-3 py-3 text-[12px] font-medium text-[#667085] tabular-nums">{time}</div>
-                  <div className="flex-1 m-1.5 rounded-lg bg-[#EFEAE4] px-3 py-2 text-[12px] text-[#98908a] flex items-center min-h-[44px]">
+                <div key={row.start_time} className="flex items-stretch border-b border-border-soft last:border-0">
+                  <div className="w-16 shrink-0 px-3 py-3 text-[12px] font-medium tabular-nums text-muted-foreground">{time}</div>
+                  <div className="m-1.5 flex min-h-[44px] flex-1 items-center rounded-lg bg-surface-disabled px-3 py-2 text-[12px] text-muted-foreground">
                     {row.status === "busy" ? "Ocupado" : "Indisponível"}
                   </div>
                 </div>
@@ -162,8 +162,8 @@ export function StepProfessionalDatetime({
       </div>
 
       <div className="flex gap-2.5 mt-2">
-        <button onClick={onBack} className="flex-1 min-h-[44px] rounded-full border-[1.5px] border-[#6F2D5C] text-[#6F2D5C] font-semibold">Voltar</button>
-        <button disabled={!state.startTime} onClick={onNext} className="flex-1 min-h-[44px] rounded-full bg-[#6F2D5C] text-white font-semibold disabled:opacity-40">Próximo</button>
+        <button onClick={onBack} className="min-h-[44px] flex-1 rounded-full border-[1.5px] border-primary font-semibold text-primary">Voltar</button>
+        <button disabled={!state.startTime} onClick={onNext} className="min-h-[44px] flex-1 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-40">Próximo</button>
       </div>
     </div>
   );
@@ -174,15 +174,15 @@ function ProCard({ label, sub, selected, onClick }: { label: string; sub: string
     <button
       onClick={onClick}
       className={`flex items-center gap-3 text-left border-[1.5px] rounded-2xl p-3.5 bg-white ${
-        selected ? "border-[#6F2D5C] bg-[#F7EFF3] shadow-[0_0_0_3px_rgba(111,45,92,0.1)]" : "border-[#E7E1DC]"
+      selected ? "border-primary bg-highlight ring-2 ring-primary/10" : "border-border"
       }`}
     >
-      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#6F2D5C] to-[#E96A8D] text-white flex items-center justify-center font-semibold">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary to-decorative font-semibold text-primary-foreground">
         {label.slice(0, 1)}
       </div>
       <div>
         <div className="text-sm font-semibold">{label}</div>
-        <div className="text-xs text-[#667085]">{sub}</div>
+        <div className="text-xs text-muted-foreground">{sub}</div>
       </div>
     </button>
   );

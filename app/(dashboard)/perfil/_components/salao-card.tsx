@@ -63,7 +63,7 @@ export function SalaoCard({ salonId, salonName, salonCreatedAt, professionalServ
         toast.error(result.error);
         return;
       }
-      toast.success("Dados do salão atualizados!");
+      toast.success("Dados do estabelecimento atualizados!");
     } finally {
       setIsLoading(false);
     }
@@ -72,13 +72,13 @@ export function SalaoCard({ salonId, salonName, salonCreatedAt, professionalServ
   return (
     <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="mb-4">
-        <h2 className="text-base font-semibold text-foreground">Salão</h2>
+        <h2 className="text-base font-semibold text-foreground">Estabelecimento</h2>
         <p className="text-sm text-muted-foreground">Dados do seu estabelecimento</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="salonName">Nome do salão</Label>
+          <Label htmlFor="salonName">Nome do estabelecimento</Label>
           <Input
             id="salonName"
             type="text"

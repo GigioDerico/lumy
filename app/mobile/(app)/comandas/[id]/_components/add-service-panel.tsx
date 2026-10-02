@@ -170,7 +170,7 @@ export function AddServicePanel({
                       e.preventDefault();
                       handleSelect(service);
                     }}
-                    className="flex w-full items-center justify-between px-3 py-3 text-left text-sm text-foreground hover:bg-muted active:bg-[#EDE5E0]"
+                    className="flex w-full items-center justify-between px-3 py-3 text-left text-sm text-foreground hover:bg-muted active:bg-border-strong"
                   >
                     <span>{service.name}</span>
                     <span className="ml-2 shrink-0 text-xs text-muted-foreground">

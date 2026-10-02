@@ -5,6 +5,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 
 import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { ReceiptDocument } from "@/features/employee-payments/components/receipt-document";
+import { resolveVisualTheme } from "@/features/establishment-theme/theme";
 import { buildPayClosureOptions } from "@/features/employee-payments/lib/payment-options";
 
 const CloseSchema = z.object({
@@ -95,6 +96,17 @@ export async function POST(request: NextRequest) {
     const closurePublicId = data.closure_public_id;
 
     try {
+      const { data: salonIdentity, error: themeError } = await admin
+        .from("salons")
+        .select("visual_theme")
+        .eq("id", profile.salon_id)
+        .maybeSingle<{ visual_theme: string | null }>();
+      if (themeError) {
+        console.error("[POST /api/employee-payments/close] Theme lookup error:", themeError.code);
+        throw themeError;
+      }
+      const visualTheme = resolveVisualTheme(salonIdentity?.visual_theme);
+
       const { data: detail } = await admin.rpc("get_closure_detail", {
         p_salon_id: profile.salon_id,
         p_closure_public_id: closurePublicId,
@@ -102,7 +114,7 @@ export async function POST(request: NextRequest) {
 
       if (detail?.status === "ok") {
         // @ts-expect-error @react-pdf/renderer types expect DocumentProps
-        const buffer = await renderToBuffer(React.createElement(ReceiptDocument, { data: detail }));
+        const buffer = await renderToBuffer(React.createElement(ReceiptDocument, { data: detail, visualTheme }));
 
         const path = `clo_${closurePublicId}/comprovante.pdf`;
         const { error: uploadError } = await admin.storage

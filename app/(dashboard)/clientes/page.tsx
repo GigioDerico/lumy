@@ -9,7 +9,7 @@ export default async function ClientesPage() {
       <header>
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Clientes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Gerencie a base de clientes do salão.
+          Gerencie a base de clientes do estabelecimento.
         </p>
       </header>
 

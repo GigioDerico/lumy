@@ -138,7 +138,7 @@ export function ComandasList() {
 
         <ComandaFilterChips activeFilters={activeFilters} onChange={setActiveFilters} />
 
-        <section className="rounded-2xl border border-border bg-gradient-to-br from-white to-[#FFF7ED] p-3 shadow-sm">
+        <section className="rounded-2xl border border-border bg-gradient-to-br from-card to-surface-command p-3 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase text-primary">Fila de comandas</p>

@@ -17,6 +17,7 @@
   --color-primary-pressed: var(--primary-pressed);
   --color-highlight: var(--highlight);
   --color-highlight-hover: var(--highlight-hover);
+  --color-surface-command: var(--surface-command);
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-disabled: var(--surface-disabled);
   --color-border-soft: var(--border-soft);
@@ -35,6 +36,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--lumy-success);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -52,6 +54,7 @@
   --lumy-primary-hover-alt: #5a2449;
   --lumy-primary-pressed: #5e264e;
   --lumy-highlight: #f7eff3;
+  --lumy-surface-command: #fff7ed;
   --lumy-highlight-hover: #efe2ea;
   --lumy-surface-subtle: #f8f3f6;
   --lumy-decorative: #e96a8d;
@@ -74,6 +77,7 @@
   --lumy-primary-hover-alt: #10494d;
   --lumy-primary-pressed: #124f53;
   --lumy-highlight: #eaf4f3;
+  --lumy-surface-command: #f0f6f5;
   --lumy-highlight-hover: #dbeae8;
   --lumy-surface-subtle: #f0f6f5;
   --lumy-decorative: #b38a50;
@@ -121,6 +125,7 @@
   --primary-hover-alt: var(--lumy-primary-hover-alt);
   --primary-pressed: var(--lumy-primary-pressed);
   --highlight: var(--lumy-highlight);
+  --surface-command: var(--lumy-surface-command);
   --highlight-hover: var(--lumy-highlight-hover);
   --surface-subtle: var(--lumy-surface-subtle);
   --surface-disabled: var(--lumy-border-soft);

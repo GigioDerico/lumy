@@ -18,7 +18,7 @@ export function StepService({
     <div className="flex flex-col gap-5">
       <div>
         <div className="text-xl font-bold">Qual serviço deseja?</div>
-        <div className="text-sm text-[#667085] mt-1">Escolha um dos serviços disponíveis</div>
+        <div className="mt-1 text-sm text-muted-foreground">Escolha um dos serviços disponíveis</div>
       </div>
       <div className="flex flex-col gap-2.5">
         {services.map((s) => {
@@ -28,18 +28,18 @@ export function StepService({
             <button
               key={s.public_id}
               onClick={() => onSelect(s.public_id)}
-              className={`text-left border-[1.5px] rounded-2xl p-3.5 bg-white transition ${
-                isSel ? "border-[#6F2D5C] bg-[#F7EFF3] shadow-[0_0_0_3px_rgba(111,45,92,0.1)]" : "border-[#E7E1DC]"
+              className={`rounded-2xl border-[1.5px] bg-card p-3.5 text-left transition ${
+                isSel ? "border-primary bg-highlight ring-2 ring-primary/10" : "border-border"
               }`}
             >
               <div className="flex justify-between gap-2">
                 <span className="text-sm font-semibold">{s.name}</span>
-                <span className="text-sm font-bold text-[#6F2D5C] whitespace-nowrap">
+                <span className="whitespace-nowrap text-sm font-bold text-primary">
                   R$ {price.toFixed(0)}
                 </span>
               </div>
-              {s.description && <p className="text-xs text-[#667085] mt-1.5">{s.description}</p>}
-              <div className="flex gap-3 text-xs text-[#667085] mt-1.5">
+              {s.description && <p className="mt-1.5 text-xs text-muted-foreground">{s.description}</p>}
+              <div className="mt-1.5 flex gap-3 text-xs text-muted-foreground">
                 {s.category && <span>{s.category}</span>}
                 <span>{s.duration_minutes} min</span>
               </div>
@@ -48,10 +48,10 @@ export function StepService({
         })}
       </div>
       <div className="flex gap-2.5 mt-2">
-        <button onClick={onBack} className="flex-1 min-h-[44px] rounded-full border-[1.5px] border-[#6F2D5C] text-[#6F2D5C] font-semibold">
+        <button onClick={onBack} className="min-h-[44px] flex-1 rounded-full border-[1.5px] border-primary font-semibold text-primary">
           Voltar
         </button>
-        <button disabled={!selected} onClick={onNext} className="flex-1 min-h-[44px] rounded-full bg-[#6F2D5C] text-white font-semibold disabled:opacity-40">
+        <button disabled={!selected} onClick={onNext} className="min-h-[44px] flex-1 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-40">
           Próximo
         </button>
       </div>

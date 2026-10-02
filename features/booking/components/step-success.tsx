@@ -10,15 +10,15 @@ export function StepSuccess({ result, onFinish }: { result: CreateBookingRespons
         </svg>
       </div>
       <div className="text-2xl font-bold">Solicitação enviada!</div>
-      <p className="text-sm text-[#667085] leading-relaxed">
-        Sua solicitação foi enviada ao salão <strong>{result.salon_name}</strong>. Você receberá a
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Sua solicitação foi enviada ao estabelecimento <strong>{result.salon_name}</strong>. Você receberá a
         confirmação em breve.
       </p>
-      <div className="w-full bg-[#F7EFF3] border border-[#E7E1DC] rounded-xl p-3.5 mt-2 text-sm">
+      <div className="mt-2 w-full rounded-xl border border-border bg-highlight p-3.5 text-sm">
         <div className="font-semibold">Protocolo</div>
-        <div className="text-[#667085]">AGD-{result.public_id}</div>
+        <div className="text-muted-foreground">AGD-{result.public_id}</div>
       </div>
-      <button onClick={onFinish} className="w-full min-h-[44px] rounded-full bg-[#6F2D5C]/10 text-[#6F2D5C] font-semibold mt-3">
+      <button onClick={onFinish} className="mt-3 min-h-[44px] w-full rounded-full bg-primary/10 font-semibold text-primary">
         Fechar
       </button>
     </div>

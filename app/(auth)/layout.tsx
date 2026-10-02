@@ -14,11 +14,11 @@ export default function AuthLayout({
           <section className="hidden rounded-3xl border border-border/80 bg-card p-10 shadow-sm lg:flex lg:flex-col">
             <div className="mb-8">
               <LumyLogo />
-              <p className="mt-1.5 text-sm text-muted-foreground">Gestão para salões e estúdios</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">Gestão para salões, barbearias e estúdios</p>
             </div>
 
           <h1 className="text-3xl font-semibold leading-tight tracking-tight">
-            Operação do salão com visual premium e rotina simples.
+            Operação do seu estabelecimento com rotina simples.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             Acesse sua conta para acompanhar agenda, comandas e caixa em um só lugar.

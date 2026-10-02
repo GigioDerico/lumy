@@ -36,7 +36,7 @@ export function IdentityFields({
           {BUSINESS_TYPES.map((type) => (
             <label
               key={type}
-              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-[#6F2D5C] ${businessType === type ? "border-[#6F2D5C] bg-[#F7EFF3]" : "border-black/20"}`}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-primary ${businessType === type ? "border-primary bg-highlight" : "border-black/20"}`}
             >
               <input
                 type="radio"
@@ -44,7 +44,7 @@ export function IdentityFields({
                 value={type}
                 checked={businessType === type}
                 onChange={() => onBusinessTypeChange(type)}
-                className="h-4 w-4 accent-[#6F2D5C]"
+                className="h-4 w-4 accent-primary"
               />
               <span>{BUSINESS_TYPE_LABELS[type]}</span>
             </label>
@@ -60,7 +60,7 @@ export function IdentityFields({
             return (
               <label
                 key={theme}
-                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-[#6F2D5C] ${visualTheme === theme ? "border-[#6F2D5C] bg-[#F7EFF3]" : "border-black/20"}`}
+                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-primary ${visualTheme === theme ? "border-primary bg-highlight" : "border-black/20"}`}
               >
                 <input
                   type="radio"
@@ -68,7 +68,7 @@ export function IdentityFields({
                   value={theme}
                   checked={visualTheme === theme}
                   onChange={() => onVisualThemeChange(theme)}
-                  className="h-4 w-4 accent-[#6F2D5C]"
+                  className="h-4 w-4 accent-primary"
                 />
                 <span
                   aria-hidden="true"

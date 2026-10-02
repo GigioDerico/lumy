@@ -80,7 +80,7 @@ export function RequestValeDialog() {
         <DialogHeader>
           <DialogTitle className="text-foreground">Solicitar vale</DialogTitle>
           <DialogDescription>
-            Envie uma solicitação de adiantamento para aprovação do salão.
+            Envie uma solicitação de adiantamento para aprovação do estabelecimento.
           </DialogDescription>
         </DialogHeader>
 
@@ -105,7 +105,7 @@ export function RequestValeDialog() {
               maxLength={500}
               onChange={(event) => setNotes(event.target.value)}
               className="min-h-24 w-full rounded-xl border border-border/80 bg-card px-4 py-3 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground/60 focus-visible:border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/20"
-              placeholder="Motivo ou comentário para o salão"
+              placeholder="Motivo ou comentário para o estabelecimento"
             />
           </label>
 

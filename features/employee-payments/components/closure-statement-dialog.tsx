@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { PDFDownloadLinkProps } from "@react-pdf/renderer";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { ReceiptDocument } from "./receipt-document";
+import { resolveVisualTheme, type VisualTheme } from "@/features/establishment-theme/theme";
 import { useClosureDetail } from "../hooks/use-closure-detail";
 import { formatCurrency } from "../lib/format-currency";
 
@@ -27,8 +29,18 @@ interface ClosureStatementDialogProps {
 }
 
 export function ClosureStatementDialog({ open, onOpenChange, closurePublicId }: ClosureStatementDialogProps) {
+  const [visualTheme, setVisualTheme] = useState<VisualTheme>("salon");
   const detailQuery = useClosureDetail(closurePublicId, open);
   const detail = detailQuery.data;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const updateTheme = () => setVisualTheme(resolveVisualTheme(root.dataset.visualTheme));
+    updateTheme();
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-visual-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -157,7 +169,7 @@ export function ClosureStatementDialog({ open, onOpenChange, closurePublicId }: 
           </Button>
           {detail && (
             <PDFDownloadLink
-              document={<ReceiptDocument data={detail} />}
+              document={<ReceiptDocument data={detail} visualTheme={visualTheme} />}
               fileName={`extrato-pagamento-${detail.closure.public_id}.pdf`}
             >
               {({ loading }) => (

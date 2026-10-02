@@ -82,9 +82,9 @@ export function ComandasToday({ showFinancial = false }: ComandasTodayProps) {
           />
           {showFinancial && (
             <StatusCard
-              label="Receita das Comandas"
-              value={formatCurrency(data.kpis.faturamentoTotal)}
-              colorClass="text-violet-600"
+            label="Receita das Comandas"
+            value={formatCurrency(data.kpis.faturamentoTotal)}
+              colorClass="text-primary"
             />
           )}
           {!showFinancial && (

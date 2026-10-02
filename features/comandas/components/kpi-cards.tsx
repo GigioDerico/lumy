@@ -92,8 +92,8 @@ export function KpiCards({ kpis, faturamentoSemana, isLoading, viewerRole }: Kpi
           <KpiCard
             label="Receita da Semana"
             value={formatCurrency(faturamentoSemana)}
-            iconBg="bg-violet-50"
-            icon={<TrendingUp className="size-4 text-violet-600" />}
+            iconBg="bg-primary/10"
+            icon={<TrendingUp className="size-4 text-primary" />}
           />
           <KpiCard
             label="Receita Total"

@@ -76,13 +76,13 @@ export function RegisterForm() {
 
       <div className="space-y-2.5">
         <label htmlFor="salon_name" className="text-sm font-medium text-foreground">
-          Nome do salão
+          Nome do estabelecimento
         </label>
         <Input
           id="salon_name"
           type="text"
           autoComplete="organization"
-          placeholder="Salão Nova"
+          placeholder="Estabelecimento Nova"
           aria-invalid={Boolean(form.formState.errors.salon_name)}
           {...form.register("salon_name")}
         />

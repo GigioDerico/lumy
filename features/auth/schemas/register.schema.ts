@@ -27,8 +27,8 @@ export const RegisterSchema = z
     salon_name: z
       .string()
       .trim()
-      .min(3, "Nome do salão deve ter ao menos 3 caracteres.")
-      .max(255, "Nome do salão deve ter no máximo 255 caracteres."),
+      .min(3, "Nome do estabelecimento deve ter ao menos 3 caracteres.")
+      .max(255, "Nome do estabelecimento deve ter no máximo 255 caracteres."),
   })
   .refine((data) => data.password === data.confirm_password, {
     message: "As senhas não coincidem.",

@@ -91,7 +91,7 @@ export function ForgotPasswordForm({ initialError }: ForgotPasswordFormProps) {
           {form.formState.errors.root.message}
         </p>
       ) : hasSubmittedSuccessfully ? (
-        <p className="flex items-start gap-2 rounded-2xl border border-[#16A34A]/20 bg-[#F7EFF3] px-4 py-3 text-sm text-[#16A34A]">
+        <p className="flex items-start gap-2 rounded-2xl border border-success/20 bg-highlight px-4 py-3 text-sm text-success">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
           {passwordResetRequestSuccessMessage}
         </p>

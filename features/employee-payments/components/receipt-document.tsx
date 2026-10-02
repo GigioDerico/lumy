@@ -1,6 +1,7 @@
 "use client";
 
 import { Document, Page, Text, View, StyleSheet, Font } from "@react-pdf/renderer";
+import { THEME_CATALOG, type VisualTheme } from "@/features/establishment-theme/theme";
 
 Font.register({
   family: "Inter",
@@ -11,23 +12,25 @@ Font.register({
   ],
 });
 
-const styles = StyleSheet.create({
+function createStyles(visualTheme: VisualTheme) {
+  const colors = THEME_CATALOG[visualTheme].colors;
+  return StyleSheet.create({
   page: {
     padding: 48,
     fontFamily: "Inter",
     fontSize: 10,
-    color: "#1a1a1a",
+    color: colors.foreground,
     lineHeight: 1.5,
   },
   header: {
     marginBottom: 24,
-    borderBottom: "2px solid #6f2d5c",
+    borderBottom: `2px solid ${colors.primary}`,
     paddingBottom: 16,
   },
   title: {
     fontSize: 18,
     fontWeight: 700,
-    color: "#6f2d5c",
+    color: colors.primary,
     marginBottom: 12,
     textTransform: "uppercase",
     letterSpacing: 1,
@@ -39,7 +42,7 @@ const styles = StyleSheet.create({
   },
   headerLabel: {
     fontSize: 9,
-    color: "#667085",
+    color: colors.mutedForeground,
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 2,
@@ -47,7 +50,7 @@ const styles = StyleSheet.create({
   headerValue: {
     fontSize: 11,
     fontWeight: 600,
-    color: "#1a1a1a",
+    color: colors.foreground,
   },
   statusBadge: {
     fontSize: 9,
@@ -63,16 +66,16 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 11,
     fontWeight: 700,
-    color: "#6f2d5c",
+    color: colors.primary,
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 10,
     paddingBottom: 4,
-    borderBottom: "1px solid #e7e1dc",
+    borderBottom: `1px solid ${colors.border}`,
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#f9f6f9",
+    backgroundColor: colors.highlight,
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderRadius: 4,
@@ -82,18 +85,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderBottom: "1px solid #f0ece9",
+    borderBottom: `1px solid ${colors.border}`,
   },
   colService: { flex: 3 },
   colValue: { flex: 2, textAlign: "right" },
   colDate: { flex: 2, textAlign: "right" },
   colReason: { flex: 3 },
   colAmount: { flex: 2, textAlign: "right" },
-  th: { fontSize: 8, fontWeight: 700, color: "#667085", textTransform: "uppercase" },
-  td: { fontSize: 10, color: "#1a1a1a" },
-  tdValue: { fontSize: 10, fontWeight: 600, color: "#1a1a1a" },
+  th: { fontSize: 8, fontWeight: 700, color: colors.mutedForeground, textTransform: "uppercase" },
+  td: { fontSize: 10, color: colors.foreground },
+  tdValue: { fontSize: 10, fontWeight: 600, color: colors.foreground },
   divider: {
-    borderTop: "1px dashed #d4cfcb",
+    borderTop: `1px dashed ${colors.border}`,
     marginVertical: 4,
   },
   totalRow: {
@@ -105,7 +108,7 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontSize: 10,
     fontWeight: 700,
-    color: "#6f2d5c",
+    color: colors.primary,
     width: 120,
     textAlign: "right",
     paddingRight: 16,
@@ -113,14 +116,14 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 10,
     fontWeight: 700,
-    color: "#1a1a1a",
+    color: colors.foreground,
     width: 100,
     textAlign: "right",
   },
   netSection: {
     marginTop: 16,
     padding: 16,
-    backgroundColor: "#f9f6f9",
+    backgroundColor: colors.highlight,
     borderRadius: 8,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -129,22 +132,23 @@ const styles = StyleSheet.create({
   netLabel: {
     fontSize: 12,
     fontWeight: 700,
-    color: "#6f2d5c",
+    color: colors.primary,
   },
   netValue: {
     fontSize: 16,
     fontWeight: 700,
-    color: "#6f2d5c",
+    color: colors.primary,
   },
   footer: {
     marginTop: 32,
     paddingTop: 12,
-    borderTop: "1px solid #e7e1dc",
+    borderTop: `1px solid ${colors.border}`,
     fontSize: 8,
-    color: "#98a2b3",
+    color: colors.mutedForeground,
     textAlign: "center",
   },
-});
+  });
+}
 
 function fmtCurrency(cents: number): string {
   return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -178,8 +182,9 @@ interface ClosureData {
   vales: ValeItem[];
 }
 
-export function ReceiptDocument({ data }: { data: ClosureData }) {
+export function ReceiptDocument({ data, visualTheme = "salon" }: { data: ClosureData; visualTheme?: VisualTheme }) {
   const { closure, commissions, vales } = data;
+  const styles = createStyles(visualTheme);
   const statusLabel = closure.status === "paid" ? "Pago" : "Pendente";
   const statusColor = closure.status === "paid" ? "#0d9488" : "#d97706";
   const statusBg = closure.status === "paid" ? "#d1fae5" : "#fef3c7";

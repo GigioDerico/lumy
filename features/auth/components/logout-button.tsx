@@ -24,7 +24,7 @@ export function LogoutButton({ className }: LogoutButtonProps) {
         });
       }}
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold text-[#667085] transition-colors hover:bg-[#F7EFF3] hover:text-[#6F2D5C] disabled:opacity-60",
+        "inline-flex h-11 items-center gap-2 rounded-full px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-highlight hover:text-primary disabled:opacity-60",
         className
       )}
     >
