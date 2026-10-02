@@ -39,7 +39,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 - Atualização sem uma linha retornada: mostrar falha, nunca anunciar sucesso.
 - Falha na criação: evitar identidade parcialmente salva e preservar rollback do usuário Auth.
 
-### Tarefa 1 — Catálogo, tokens e aplicação do tema
+### Task 1: Catálogo, tokens e aplicação do tema
 
 **Files:** criar `features/establishment-theme/theme.ts`, `features/establishment-theme/components/theme-boundary.tsx`, `features/establishment-theme/components/document-theme-sync.tsx`; alterar `app/globals.css`.
 
@@ -50,7 +50,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 - [ ] Renderizar `data-visual-theme` no contêiner no servidor. A prévia usa somente esse contêiner. O layout da página monta `DocumentThemeSync`, que aplica o tema ao documento para portais e toaster em `useLayoutEffect`. Controlar montagens por identificador de proprietário: um cleanup antigo não pode apagar um tema mais novo, nem restaurar atributo capturado de uma página já desmontada. Sem proprietário ativo, remover o atributo e usar a paleta institucional. Layouts de admin e autenticação declaram explicitamente o tema institucional. Conferir montagem/cleanup duplo em Strict Mode.
 - [ ] Conferir fallback de valores desconhecidos e contraste das combinações em cálculo local; validar que trocar atributo altera apenas cores.
 
-### Tarefa 2 — Persistência e proteção no banco
+### Task 2: Persistência e proteção no banco
 
 **Files:** criar migração via `supabase migration new establishment_themes`; usar como referência `supabase/migrations/20260527220000_register_salon_admin_by_platform_v2.sql` e `supabase/migrations/20260623174413_booking_params.sql`.
 
@@ -62,7 +62,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 - [ ] Estender `public_get_salon(uuid)` com os campos dentro do objeto `salon`, preservando a definição vigente e seus grants, preços, promoções, filtro de empresas e parâmetros de agendamento.
 - [ ] Validar a migração em banco local ou branch de desenvolvimento com fixtures, incluindo transação revertida, defaults e compatibilidade dos RPCs antigos. Simular anon, authenticated comum, admin de salão, admin geral inativo/ativo e service role; manter a RLS existente. Produção fica para a tarefa 7. Caso não haja banco isolado disponível, registrar o bloqueio da validação em vez de testar permissões por mutações nas empresas reais.
 
-### Tarefa 3 — Criação de empresa com prévia
+### Task 3: Criação de empresa com prévia
 
 **Files:** criar `features/establishment-theme/components/identity-fields.tsx`; alterar `features/admin/schemas/create-salon.schema.ts`, `features/admin/actions/create-salon.ts`, `app/admin/empresas/nova/page.tsx`.
 
@@ -74,7 +74,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 - [ ] Ajustar nomenclatura de nome da empresa e e-mail; não exibir detalhes técnicos no formulário.
 - [ ] Validar tipos e formulário renderizado nos três breakpoints; conferir combinações Salão/Barbearia/Ambos e escolha manual.
 
-### Tarefa 4 — Edição da identidade
+### Task 4: Edição da identidade
 
 **Files:** criar `features/admin/schemas/update-salon-identity.schema.ts`, `features/admin/actions/update-salon-identity.ts`, `features/admin/components/salon-identity-form.tsx`; alterar `features/admin/server/get-salon-detail.ts`, `app/admin/empresas/[id]/page.tsx`.
 
@@ -85,7 +85,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 - [ ] Invalidar `/admin/empresas`, `/admin/empresas/${salonId}`, `/(dashboard)` com tipo `layout`, `/mobile/(app)` com tipo `layout`, `/agendar/${salonId}` e `/api/public/salon/${salonId}`. Os layouts compartilhados são invalidados por padrão de rota, pois não contêm ID na URL; a consulta continua isolada por empresa. No formulário, atualizar o estado salvo apenas após sucesso e preservar a seleção em caso de falha.
 - [ ] Conferir retorno de erro sem linha e tentativa sem autorização; conferir que a prévia não muda a paleta do painel geral.
 
-### Tarefa 5 — Resolução nas três superfícies
+### Task 5: Resolução nas três superfícies
 
 **Files:** criar `features/establishment-theme/server/get-establishment-theme.ts` e `features/establishment-theme/components/theme-refresh.tsx`; alterar `app/(dashboard)/layout.tsx`, `app/mobile/(app)/layout.tsx`, `app/agendar/[salonId]/page.tsx`, `features/booking/types.ts`, `app/mobile/layout.tsx`, `app/admin/layout.tsx`, `app/(auth)/layout.tsx` e `app/mobile/(auth)/layout.tsx`; revisar `app/api/public/salon/[salonId]/route.ts` e `features/booking/hooks/use-public-salon.ts`.
 
@@ -96,7 +96,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 - [ ] Mover o fundo da região móvel autenticada para dentro do escopo renderizado no servidor, evitando faixa creme do layout pai em uma barbearia. Conferir cabeçalho, barra inferior, modais, notificações e cor da barra do navegador; manifesto/ícones de instalação continuam institucionais. Corrigir a configuração móvel de viewport para permitir zoom acessível.
 - [ ] Implementar `ThemeRefresh` dentro dos layouts autenticados: observar mudança de pathname e retorno de aba oculta para visível, chamar `router.refresh()` com deduplicação, sem recarregar a página nem perder formulários. Não disparar refresh em loop na montagem/re-render. Assim, navegação ou recarga obtém o tema novo sem exigir login. Agendamento público verifica o tema no novo carregamento; não prometer atualização instantânea de outra aba imóvel. Validar empresa → admin geral → outra empresa, inclusive navegação rápida.
 
-### Tarefa 6 — Cores dos componentes e linguagem
+### Task 6: Cores dos componentes e linguagem
 
 **Files:** alterar `components/lumy/logo.tsx`, `components/lumy/dashboard-shell.tsx`, `components/mobile/`, `app/(dashboard)/`, `app/mobile/(app)/`, `app/agendar/[salonId]/booking-wizard.tsx`, `features/booking/components/` e os componentes em `features/*/components/` encontrados no inventário, incluindo gráficos. Registrar a lista exata de arquivos antes das substituições; os 42 arquivos identificados são um ponto de partida, não uma lista exaustiva.
 
@@ -124,7 +124,7 @@ Plano revisado contra os layouts, RPCs, formulário, portais Radix, toaster glob
 
 Usar fixtures e mocks para falhas do Auth e ações, banco isolado para permissões e navegador para comportamento visual. TypeScript/lint não substituem essas verificações. Registrar resultado real de cada caso; não marcar testes de autenticação como aprovados usando apenas uma prévia estática.
 
-### Tarefa 7 — Validação integrada e entrega
+### Task 7: Validação integrada e entrega
 
 **Files:** verificar todos os arquivos modificados e registrar resultados neste plano.
 
