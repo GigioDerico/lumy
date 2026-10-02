@@ -24,6 +24,21 @@ const isEmailAlreadyExistsError = (error: AuthError) =>
   error.message.toLowerCase().includes("already registered") ||
   error.message.toLowerCase().includes("already exists");
 
+const hasValidRegistrationResult = (value: unknown): value is { salon_id: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  "salon_id" in value &&
+  typeof value.salon_id === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.salon_id);
+
+// PostgREST reports fetch/network failures with status 0; they do not prove
+// that PostgreSQL rolled back. SQLSTATE means PostgreSQL rejected the call;
+// PGRST202 means the RPC was not found and therefore was not executed.
+const isDefinitiveRpcError = (code: string | undefined, status: number | null) =>
+  status !== null &&
+  status > 0 &&
+  (Boolean(code && code !== "00000" && /^[0-9A-Z]{5}$/.test(code)) || code === "PGRST202");
+
 export async function createSalonWithAdmin(
   _prev: CreateSalonState,
   formData: FormData,
@@ -60,7 +75,6 @@ export async function createSalonWithAdmin(
   if (authError) {
     console.error("[createSalonWithAdmin] auth.admin.createUser error", {
       code: authError.code,
-      message: authError.message,
       status: authError.status,
     });
     if (isEmailAlreadyExistsError(authError)) {
@@ -78,7 +92,9 @@ export async function createSalonWithAdmin(
 
   // 2. Criar empresa + profile pela RPC atômica, incluindo tipo e identidade visual.
   let rpcData: unknown = null;
-  let rpcError: { code?: string; message: string; details?: string | null; hint?: string | null } | null = null;
+  let rpcError: { code?: string } | null = null;
+  let rpcStatus: number | null = null;
+  let rpcThrew = false;
   try {
     const result = await serviceClient.rpc("register_establishment_admin_by_platform", {
       p_user_id: userId,
@@ -90,17 +106,44 @@ export async function createSalonWithAdmin(
     });
     rpcData = result.data;
     rpcError = result.error;
+    rpcStatus = result.status;
   } catch (rpcThrown) {
+    rpcThrew = true;
     console.error("[createSalonWithAdmin] establishment registration RPC threw", {
       errorType: rpcThrown instanceof Error ? rpcThrown.name : "Unknown error",
       userId,
     });
-    rpcError = { message: "Registration RPC failed" };
   }
 
-  if (rpcError || !rpcData) {
+  const ambiguousOutcome = () => {
     console.error("[createSalonWithAdmin] register_establishment_admin_by_platform error", {
       code: rpcError?.code,
+      status: rpcStatus,
+      outcome: rpcThrew
+        ? "request-threw"
+        : rpcError
+          ? "response-not-definitive"
+          : "invalid-success-payload",
+      userId,
+    });
+    return {
+      success: false,
+      error: "Não foi possível confirmar o resultado da criação. Confira a lista de empresas e contate o suporte antes de repetir; o usuário de acesso pode já existir.",
+    } as const;
+  };
+
+  if (rpcThrew) {
+    return ambiguousOutcome();
+  }
+
+  if (rpcError && !isDefinitiveRpcError(rpcError.code, rpcStatus)) {
+    return ambiguousOutcome();
+  }
+
+  if (rpcError) {
+    console.error("[createSalonWithAdmin] register_establishment_admin_by_platform returned a definitive error", {
+      code: rpcError?.code,
+      status: rpcStatus,
       userId,
     });
     let rollbackFailed = false;
@@ -125,11 +168,17 @@ export async function createSalonWithAdmin(
       success: false,
       error: rollbackFailed
         ? "Falha na limpeza automática. Não tente criar novamente; contate o suporte."
-        : "Não foi possível confirmar a criação. Confira a lista de empresas antes de repetir a operação.",
+        : "A empresa não foi criada. Você pode conferir a lista de empresas antes de tentar novamente.",
     };
   }
 
-  const salonId = (rpcData as { salon_id: string }).salon_id;
+  if (!hasValidRegistrationResult(rpcData)) {
+    // A successful HTTP status with no usable salon_id does not prove that
+    // the RPC failed; leave Auth intact so a committed salon is not orphaned.
+    return ambiguousOutcome();
+  }
+
+  const salonId = rpcData.salon_id;
 
   // 3. Seed salon_modules: desabilitar módulos fora do plano
   if (plan_id) {
