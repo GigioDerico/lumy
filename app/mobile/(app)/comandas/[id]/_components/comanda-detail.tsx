@@ -73,7 +73,7 @@ export function ComandaDetail() {
       <div>
         <MobileHeader title="Carregando..." backHref="/mobile/comandas" />
         <div className="flex items-center justify-center py-20">
-          <p className="text-sm text-[#667085]">Carregando comanda...</p>
+          <p className="text-sm text-muted-foreground">Carregando comanda...</p>
         </div>
       </div>
     );
@@ -84,8 +84,8 @@ export function ComandaDetail() {
       <div>
         <MobileHeader title="Erro" backHref="/mobile/comandas" />
         <div className="flex flex-col items-center gap-2 py-20 text-center">
-          <p className="text-sm font-medium text-[#1F2937]">Comanda não encontrada</p>
-          <p className="text-xs text-[#667085]">A comanda pode ter sido cancelada ou removida.</p>
+          <p className="text-sm font-medium text-foreground">Comanda não encontrada</p>
+          <p className="text-xs text-muted-foreground">A comanda pode ter sido cancelada ou removida.</p>
         </div>
       </div>
     );
@@ -96,39 +96,39 @@ export function ComandaDetail() {
       <MobileHeader title={`CMD-${String(data.publicId).padStart(4, "0")}`} backHref="/mobile/comandas" />
 
       <div className="space-y-4 px-4 pb-4">
-        <section className="rounded-2xl border border-[#E7E1DC] bg-white p-4">
+        <section className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-[#1F2937]">
+              <p className="truncate text-base font-semibold text-foreground">
                 {data.customerName}
               </p>
-              <p className="text-xs text-[#667085]">{data.customerPhone ?? "Sem telefone"}</p>
+              <p className="text-xs text-muted-foreground">{data.customerPhone ?? "Sem telefone"}</p>
             </div>
-            <span className="rounded-full bg-[#6F2D5C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#6F2D5C]">
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
               {getStatusLabel(data.status)}
             </span>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E7E1DC] bg-white">
-          <div className="border-b border-[#E7E1DC] px-4 py-3">
-            <p className="text-sm font-semibold text-[#1F2937]">Serviços</p>
+        <section className="rounded-2xl border border-border bg-card">
+          <div className="border-b border-border px-4 py-3">
+            <p className="text-sm font-semibold text-foreground">Serviços</p>
           </div>
-          <div className="divide-y divide-[#E7E1DC]">
+          <div className="divide-y divide-border">
             {data.items.length === 0 ? (
-              <p className="px-4 py-4 text-sm text-[#667085]">Nenhum serviço na comanda.</p>
+              <p className="px-4 py-4 text-sm text-muted-foreground">Nenhum serviço na comanda.</p>
             ) : (
               data.items.map((item) => (
                 <div key={item.id} className="flex items-start justify-between gap-2 px-4 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#1F2937]">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {item.serviceName}
                     </p>
-                    <p className="truncate text-xs text-[#667085]">
+                    <p className="truncate text-xs text-muted-foreground">
                       {item.executorName}
                     </p>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold text-[#1F2937]">
+                  <span className="shrink-0 text-sm font-semibold text-foreground">
                     {formatCurrency(item.price)}
                   </span>
                 </div>
@@ -137,10 +137,10 @@ export function ComandaDetail() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E7E1DC] bg-white p-4">
+        <section className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[#667085]">Total</span>
-            <span className="text-lg font-bold text-[#1F2937]">{formatCurrency(data.totalAmount)}</span>
+            <span className="text-sm text-muted-foreground">Total</span>
+            <span className="text-lg font-bold text-foreground">{formatCurrency(data.totalAmount)}</span>
           </div>
         </section>
 

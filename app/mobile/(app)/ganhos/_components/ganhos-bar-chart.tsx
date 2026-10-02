@@ -21,7 +21,7 @@ export function GanhosBarChart({
   if (byDay.length === 0) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <p className="text-sm text-[#667085]">Sem dados no período</p>
+        <p className="text-sm text-muted-foreground">Sem dados no período</p>
       </div>
     );
   }
@@ -39,11 +39,11 @@ export function GanhosBarChart({
           return (
             <div key={item.date} className="flex min-w-0 flex-1 flex-col items-center gap-1">
               <div
-                className="w-full rounded-t-md bg-[#6F2D5C]/80"
+                className="w-full rounded-t-md bg-primary/80"
                 style={{ height: `${ratio}%` }}
                 title={formatCurrency(item.total)}
               />
-              <span className="text-[9px] text-[#667085]">{label}</span>
+              <span className="text-[9px] text-muted-foreground">{label}</span>
             </div>
           );
         })}

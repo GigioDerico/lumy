@@ -14,27 +14,27 @@ export function GanhosDetail({ byDay }: { byDay: ByDay[] }) {
   }
 
   return (
-    <section className="rounded-2xl border border-[#E7E1DC] bg-white">
-      <p className="border-b border-[#E7E1DC] px-4 py-3 text-sm font-semibold text-[#1F2937]">
+    <section className="rounded-2xl border border-border bg-card">
+      <p className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
         Detalhamento por dia
       </p>
 
-      <div className="divide-y divide-[#E7E1DC]">
+      <div className="divide-y divide-border">
         {byDay.map((item) => (
           <div key={item.date} className="flex items-center justify-between px-4 py-3">
             <div>
-              <p className="text-sm font-medium text-[#1F2937]">
+              <p className="text-sm font-medium text-foreground">
                 {new Date(`${item.date}T12:00:00`).toLocaleDateString("pt-BR", {
                   weekday: "long",
                   day: "2-digit",
                   month: "2-digit",
                 })}
               </p>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-muted-foreground">
                 {item.attendances} atendimento{item.attendances !== 1 ? "s" : ""}
               </p>
             </div>
-            <span className="text-sm font-semibold text-[#6F2D5C]">
+            <span className="text-sm font-semibold text-primary">
               {formatCurrency(item.total)}
             </span>
           </div>

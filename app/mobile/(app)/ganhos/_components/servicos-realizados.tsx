@@ -53,28 +53,28 @@ export function ServicosRealizados({ servicos, showServicePrices }: { servicos: 
   }
 
   return (
-    <section className="rounded-2xl border border-[#E7E1DC] bg-white">
-      <div className="flex items-center justify-between border-b border-[#E7E1DC] px-4 py-3">
-        <p className="text-sm font-semibold text-[#1F2937]">Serviços realizados</p>
-        <span className="text-xs text-[#667085]">
+    <section className="rounded-2xl border border-border bg-card">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <p className="text-sm font-semibold text-foreground">Serviços realizados</p>
+        <span className="text-xs text-muted-foreground">
           {servicos.length} serviço{servicos.length !== 1 ? "s" : ""}
         </span>
       </div>
 
-      <div className={`grid ${showServicePrices ? "grid-cols-2" : "grid-cols-1"} gap-3 border-b border-[#E7E1DC] px-4 py-3`}>
+      <div className={`grid ${showServicePrices ? "grid-cols-2" : "grid-cols-1"} gap-3 border-b border-border px-4 py-3`}>
         {showServicePrices && (
           <div>
-            <p className="text-xs text-[#667085]">Valor total</p>
-            <p className="mt-0.5 break-words text-sm font-bold text-[#1F2937]">{formatCurrency(totalValue)}</p>
+            <p className="text-xs text-muted-foreground">Valor total</p>
+            <p className="mt-0.5 break-words text-sm font-bold text-foreground">{formatCurrency(totalValue)}</p>
           </div>
         )}
         <div>
-          <p className="text-xs text-[#667085]">Comissão total</p>
-          <p className="mt-0.5 break-words text-sm font-bold text-[#6F2D5C]">{formatCurrency(totalCommission)}</p>
+          <p className="text-xs text-muted-foreground">Comissão total</p>
+          <p className="mt-0.5 break-words text-sm font-bold text-primary">{formatCurrency(totalCommission)}</p>
         </div>
       </div>
 
-      <div className="divide-y divide-[#E7E1DC]">
+      <div className="divide-y divide-border">
         {groups.map(([date, items]) => {
           const isExpanded = expandedDays.has(date);
           const dayTotal = items.reduce((sum, s) => sum + (s.price ?? 0), 0);
@@ -88,8 +88,8 @@ export function ServicosRealizados({ servicos, showServicePrices }: { servicos: 
                 className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-left"
               >
                 <div>
-                  <p className="text-sm font-medium text-[#1F2937] capitalize">{formatDate(date)}</p>
-                  <p className="text-xs text-[#667085]">
+                  <p className="text-sm font-medium text-foreground capitalize">{formatDate(date)}</p>
+                  <p className="text-xs text-muted-foreground">
                     {items.length} serviço{items.length !== 1 ? "s" : ""}{showServicePrices && <> · {formatCurrency(dayTotal)}</>}
                   </p>
                 </div>
@@ -98,20 +98,20 @@ export function ServicosRealizados({ servicos, showServicePrices }: { servicos: 
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}
-                  className={`size-4 text-[#667085] transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                  className={`size-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`}
                 >
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
 
               {isExpanded && (
-                <div className="divide-y divide-[#E7E1DC] border-t border-[#E7E1DC]">
+                <div className="divide-y divide-border border-t border-border">
                   {items.map((item, i) => (
                     <div key={i} className="px-4 py-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-[#1F2937] truncate">{item.serviceName}</p>
-                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#667085]">
+                          <p className="text-sm font-medium text-foreground truncate">{item.serviceName}</p>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                             <span>{item.time}</span>
                             <span>{item.cmdNumber}</span>
                             {item.clientName && <span className="truncate">{item.clientName}</span>}
@@ -120,9 +120,9 @@ export function ServicosRealizados({ servicos, showServicePrices }: { servicos: 
                         </div>
                         <div className="shrink-0 text-right">
                           {showServicePrices && item.price !== null && (
-                            <p className="text-sm font-semibold text-[#1F2937]">{formatCurrency(item.price)}</p>
+                            <p className="text-sm font-semibold text-foreground">{formatCurrency(item.price)}</p>
                           )}
-                          <p className="text-sm text-[#6F2D5C]">Comissão: {formatCurrency(item.commission)}</p>
+                          <p className="text-sm text-primary">Comissão: {formatCurrency(item.commission)}</p>
                         </div>
                       </div>
                     </div>

@@ -26,32 +26,32 @@ export default async function MobilePerfilPage() {
       <MobileHeader title="Perfil" />
 
       <div className="space-y-4 px-4 pb-4">
-        <section className="flex flex-col items-center gap-3 rounded-2xl border border-[#E7E1DC] bg-white py-6">
-          <span className="flex size-16 items-center justify-center rounded-full bg-[#6F2D5C]/10 text-xl font-bold text-[#6F2D5C]">
+        <section className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card py-6">
+          <span className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-xl font-bold text-primary">
             {getInitials(employee?.name)}
           </span>
           <div className="text-center">
-            <p className="font-semibold text-[#1F2937]">{employee?.name ?? "Colaboradora"}</p>
-            <p className="text-sm text-[#667085]">{session.email}</p>
+            <p className="font-semibold text-foreground">{employee?.name ?? "Colaboradora"}</p>
+            <p className="text-sm text-muted-foreground">{session.email}</p>
           </div>
         </section>
 
-        <section className="divide-y divide-[#E7E1DC] rounded-2xl border border-[#E7E1DC] bg-white">
+        <section className="divide-y divide-border rounded-2xl border border-border bg-card">
           <div className="flex min-h-11 items-center justify-between gap-2 px-4 py-3">
-            <span className="text-sm text-[#667085]">E-mail</span>
-            <span className="max-w-[65%] truncate text-sm font-medium text-[#1F2937]">
+            <span className="text-sm text-muted-foreground">E-mail</span>
+            <span className="max-w-[65%] truncate text-sm font-medium text-foreground">
               {session.email}
             </span>
           </div>
           <div className="flex min-h-11 items-center justify-between gap-2 px-4 py-3">
-            <span className="text-sm text-[#667085]">Telefone</span>
-            <span className="max-w-[65%] truncate text-sm font-medium text-[#1F2937]">
+            <span className="text-sm text-muted-foreground">Telefone</span>
+            <span className="max-w-[65%] truncate text-sm font-medium text-foreground">
               {employee?.phone ?? "—"}
             </span>
           </div>
           <div className="flex min-h-11 items-center justify-between gap-2 px-4 py-3">
-            <span className="text-sm text-[#667085]">Perfil</span>
-            <span className="text-sm font-medium text-[#1F2937]">
+            <span className="text-sm text-muted-foreground">Perfil</span>
+            <span className="text-sm font-medium text-foreground">
               {session.role === "professional" ? "Profissional" : session.role}
             </span>
           </div>

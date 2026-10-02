@@ -130,9 +130,9 @@ export function AddServicePanel({
 
   if (locked) {
     return (
-      <section className="rounded-2xl border border-[#E7E1DC] bg-white p-4">
-        <p className="text-sm font-semibold text-[#1F2937]">Adicionar serviço</p>
-        <p className="mt-1 text-sm text-[#667085]">
+      <section className="rounded-2xl border border-border bg-card p-4">
+        <p className="text-sm font-semibold text-foreground">Adicionar serviço</p>
+        <p className="mt-1 text-sm text-muted-foreground">
           Esta comanda está {status === "finalizada" ? "finalizada" : "cancelada"} e não aceita novos serviços.
         </p>
       </section>
@@ -140,14 +140,14 @@ export function AddServicePanel({
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-[#E7E1DC] bg-white p-4">
+    <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <div>
-        <p className="text-sm font-semibold text-[#1F2937]">Adicionar serviço</p>
-        <p className="mt-1 text-xs text-[#667085]">Inclua um serviço executado nesta comanda.</p>
+        <p className="text-sm font-semibold text-foreground">Adicionar serviço</p>
+        <p className="mt-1 text-xs text-muted-foreground">Inclua um serviço executado nesta comanda.</p>
       </div>
 
       <div className="space-y-1">
-        <span className="text-xs font-medium text-[#667085]">Serviço</span>
+        <span className="text-xs font-medium text-muted-foreground">Serviço</span>
         <div ref={containerRef} className="relative">
           <input
             type="text"
@@ -157,11 +157,11 @@ export function AddServicePanel({
             placeholder={isLoading ? "Carregando serviços..." : "Digite o nome do serviço"}
             disabled={isLoading || isPending}
             autoComplete="off"
-            className="min-h-11 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 text-sm text-[#1F2937] outline-none placeholder:text-[#98A2B3] focus:border-[#6F2D5C] focus:ring-2 focus:ring-[#6F2D5C]/15 disabled:bg-[#F6F2EF] disabled:text-[#98A2B3]"
+            className="min-h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:bg-muted disabled:text-muted-foreground"
           />
 
           {open && !isLoading && filtered.length > 0 && (
-            <ul className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-[#E7E1DC] bg-white shadow-lg">
+            <ul className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
               {filtered.map((service) => (
                 <li key={service.publicId}>
                   <button
@@ -170,10 +170,10 @@ export function AddServicePanel({
                       e.preventDefault();
                       handleSelect(service);
                     }}
-                    className="flex w-full items-center justify-between px-3 py-3 text-left text-sm text-[#1F2937] hover:bg-[#F6F2EF] active:bg-[#EDE5E0]"
+                    className="flex w-full items-center justify-between px-3 py-3 text-left text-sm text-foreground hover:bg-muted active:bg-[#EDE5E0]"
                   >
                     <span>{service.name}</span>
-                    <span className="ml-2 shrink-0 text-xs text-[#667085]">
+                    <span className="ml-2 shrink-0 text-xs text-muted-foreground">
                       {formatCurrency(service.price)}
                     </span>
                   </button>
@@ -183,7 +183,7 @@ export function AddServicePanel({
           )}
 
           {open && !isLoading && query.trim() !== "" && filtered.length === 0 && (
-            <div className="absolute z-10 mt-1 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 py-3 text-sm text-[#667085] shadow-lg">
+            <div className="absolute z-10 mt-1 w-full rounded-xl border border-border bg-card px-3 py-3 text-sm text-muted-foreground shadow-lg">
               Nenhum serviço encontrado.
             </div>
           )}
@@ -196,7 +196,7 @@ export function AddServicePanel({
         type="button"
         onClick={handleAddService}
         disabled={!selectedService || isPending}
-        className="flex h-12 w-full items-center justify-center rounded-xl bg-[#6F2D5C] px-4 text-sm font-semibold text-white disabled:bg-[#C9BBC4]"
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white disabled:bg-border"
       >
         {isPending ? "Adicionando..." : "Adicionar serviço"}
       </button>

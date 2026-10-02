@@ -143,12 +143,12 @@ export function NovaComandaForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <section className="space-y-2 rounded-2xl border border-[#E7E1DC] bg-white p-4">
-        <label htmlFor="customer-search" className="text-sm font-medium text-[#1F2937]">
+      <section className="space-y-2 rounded-2xl border border-border bg-card p-4">
+        <label htmlFor="customer-search" className="text-sm font-medium text-foreground">
           Cliente
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#667085]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             id="customer-search"
             type="search"
@@ -161,13 +161,13 @@ export function NovaComandaForm({
             onFocus={() => setIsCustomerOpen(true)}
             placeholder="Buscar cliente"
             autoComplete="off"
-            className="h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-9 text-sm text-[#1F2937] placeholder:text-[#667085] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+            className="h-12 w-full rounded-xl border border-border bg-card px-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
           />
 
           {isCustomerOpen ? (
-            <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[#E7E1DC] bg-white shadow-lg">
+            <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
               {filteredCustomers.length === 0 ? (
-                <p className="px-3 py-3 text-sm text-[#667085]">Nenhum cliente encontrado.</p>
+                <p className="px-3 py-3 text-sm text-muted-foreground">Nenhum cliente encontrado.</p>
               ) : (
                 filteredCustomers.map((customer) => (
                   <button
@@ -177,11 +177,11 @@ export function NovaComandaForm({
                       event.preventDefault();
                       selectCustomer(customer);
                     }}
-                    className="flex min-h-12 w-full flex-col items-start justify-center px-3 py-2 text-left active:bg-[#FAF7F5]"
+                    className="flex min-h-12 w-full flex-col items-start justify-center px-3 py-2 text-left active:bg-background"
                   >
-                    <span className="text-sm font-medium text-[#1F2937]">{customer.name}</span>
+                    <span className="text-sm font-medium text-foreground">{customer.name}</span>
                     {customer.phone ? (
-                      <span className="text-xs text-[#667085]">{customer.phone}</span>
+                      <span className="text-xs text-muted-foreground">{customer.phone}</span>
                     ) : null}
                   </button>
                 ))
@@ -191,8 +191,8 @@ export function NovaComandaForm({
         </div>
       </section>
 
-      <section className="space-y-2 rounded-2xl border border-[#E7E1DC] bg-white p-4">
-        <label htmlFor="scheduled-time" className="text-sm font-medium text-[#1F2937]">
+      <section className="space-y-2 rounded-2xl border border-border bg-card p-4">
+        <label htmlFor="scheduled-time" className="text-sm font-medium text-foreground">
           Horário (opcional)
         </label>
         <input
@@ -200,14 +200,14 @@ export function NovaComandaForm({
           type="datetime-local"
           value={scheduledTime}
           onChange={(event) => setScheduledTime(event.target.value)}
-          className="h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-3 text-sm text-[#1F2937] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+          className="h-12 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
         />
       </section>
 
-      <section className="rounded-2xl border border-[#E7E1DC] bg-white">
-        <div className="border-b border-[#E7E1DC] px-4 py-3">
-          <p className="text-sm font-semibold text-[#1F2937]">Serviços</p>
-          <p className="mt-0.5 text-xs text-[#667085]">
+      <section className="rounded-2xl border border-border bg-card">
+        <div className="border-b border-border px-4 py-3">
+          <p className="text-sm font-semibold text-foreground">Serviços</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Digite o nome do serviço, selecione e adicione.
           </p>
         </div>
@@ -216,7 +216,7 @@ export function NovaComandaForm({
             Buscar serviço
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#667085]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               id="service-search"
               type="search"
@@ -228,13 +228,13 @@ export function NovaComandaForm({
               onFocus={() => setIsServiceOpen(true)}
               placeholder="Buscar serviço"
               autoComplete="off"
-              className="h-12 w-full rounded-xl border border-[#E7E1DC] bg-white px-9 text-sm text-[#1F2937] placeholder:text-[#667085] focus:border-[#6F2D5C] focus:outline-none focus:ring-2 focus:ring-[#6F2D5C]/25"
+              className="h-12 w-full rounded-xl border border-border bg-card px-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             />
 
             {isServiceOpen ? (
-              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[#E7E1DC] bg-white shadow-lg">
+              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
                 {filteredServices.length === 0 ? (
-                  <p className="px-3 py-3 text-sm text-[#667085]">Nenhum serviço encontrado.</p>
+                  <p className="px-3 py-3 text-sm text-muted-foreground">Nenhum serviço encontrado.</p>
                 ) : (
                   filteredServices.map((service) => (
                     <button
@@ -244,12 +244,12 @@ export function NovaComandaForm({
                         event.preventDefault();
                         addService(service);
                       }}
-                      className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left active:bg-[#FAF7F5]"
+                      className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left active:bg-background"
                     >
-                      <span className="min-w-0 text-sm font-medium text-[#1F2937]">
+                      <span className="min-w-0 text-sm font-medium text-foreground">
                         {service.name}
                       </span>
-                      <span className="shrink-0 text-xs text-[#667085]">
+                      <span className="shrink-0 text-xs text-muted-foreground">
                         {formatCurrency(service.priceCents)}
                       </span>
                     </button>
@@ -260,26 +260,26 @@ export function NovaComandaForm({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#667085]">Serviços selecionados</p>
+            <p className="text-xs font-medium text-muted-foreground">Serviços selecionados</p>
             {selectedServiceItems.length === 0 ? (
-              <p className="rounded-xl bg-[#FAF7F5] px-3 py-3 text-sm text-[#667085]">
+              <p className="rounded-xl bg-background px-3 py-3 text-sm text-muted-foreground">
                 Nenhum serviço adicionado.
               </p>
             ) : (
               selectedServiceItems.map((service) => (
                 <div
                   key={service.id}
-                  className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#E7E1DC] px-3 py-2"
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#1F2937]">{service.name}</p>
-                    <p className="text-xs text-[#667085]">{formatCurrency(service.priceCents)}</p>
+                    <p className="truncate text-sm font-medium text-foreground">{service.name}</p>
+                    <p className="text-xs text-muted-foreground">{formatCurrency(service.priceCents)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeService(service.id)}
                     aria-label={`Remover ${service.name}`}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-[#667085] active:bg-[#FAF7F5]"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground active:bg-background"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
@@ -296,10 +296,10 @@ export function NovaComandaForm({
         </p>
       )}
 
-      <section className="rounded-2xl border border-[#E7E1DC] bg-white p-4">
+      <section className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-[#667085]">Total inicial</span>
-          <span className="text-lg font-bold text-[#1F2937]">{formatCurrency(total)}</span>
+          <span className="text-sm text-muted-foreground">Total inicial</span>
+          <span className="text-lg font-bold text-foreground">{formatCurrency(total)}</span>
         </div>
       </section>
 
@@ -308,7 +308,7 @@ export function NovaComandaForm({
       <button
         type="submit"
         disabled={isPending}
-        className="flex h-12 w-full items-center justify-center rounded-xl bg-[#6F2D5C] text-sm font-semibold text-white disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-white disabled:opacity-60"
       >
         {isPending ? "Criando..." : "Criar comanda"}
       </button>

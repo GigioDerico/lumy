@@ -76,16 +76,16 @@ export function RequestValeDialog() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="bottom-0 left-3 right-3 top-auto w-auto max-w-none translate-x-0 translate-y-0 rounded-b-none bg-white p-4 sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6">
+      <DialogContent className="bottom-0 left-3 right-3 top-auto w-auto max-w-none translate-x-0 translate-y-0 rounded-b-none bg-card p-4 sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-[#1F2937]">Solicitar vale</DialogTitle>
+          <DialogTitle className="text-foreground">Solicitar vale</DialogTitle>
           <DialogDescription>
             Envie uma solicitação de adiantamento para aprovação do salão.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block space-y-1 text-sm font-medium text-[#1F2937]">
+          <label className="block space-y-1 text-sm font-medium text-foreground">
             <span>Valor em reais</span>
             <Input
               inputMode="decimal"
@@ -98,7 +98,7 @@ export function RequestValeDialog() {
             />
           </label>
 
-          <label className="block space-y-1 text-sm font-medium text-[#1F2937]">
+          <label className="block space-y-1 text-sm font-medium text-foreground">
             <span>Observação opcional</span>
             <textarea
               value={notes}

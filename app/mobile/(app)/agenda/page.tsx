@@ -130,11 +130,11 @@ export default async function MobileAgendaPage({
       <div className="space-y-4 px-4 pb-4">
         <AgendaNav date={date} />
 
-        <p className="text-xs text-[#667085]">{items.length} atendimento(s)</p>
+        <p className="text-xs text-muted-foreground">{items.length} atendimento(s)</p>
 
         {items.length === 0 ? (
-          <div className="rounded-2xl border border-[#E7E1DC] bg-white p-6 text-center">
-            <p className="text-sm font-medium text-[#1F2937]">Sem atendimentos no dia.</p>
+          <div className="rounded-2xl border border-border bg-card p-6 text-center">
+            <p className="text-sm font-medium text-foreground">Sem atendimentos no dia.</p>
           </div>
         ) : (
           <div className="space-y-3">

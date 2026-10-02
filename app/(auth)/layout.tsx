@@ -1,5 +1,6 @@
 import { Calendar, Receipt, Scissors } from "lucide-react";
 import { LumyLogo } from "@/components/lumy/logo";
+import { ThemeBoundary } from "@/features/establishment-theme/components/theme-boundary";
 
 export default function AuthLayout({
   children,
@@ -7,13 +8,14 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="grid w-full max-w-5xl gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <section className="hidden rounded-3xl border border-border/80 bg-card p-10 shadow-sm lg:flex lg:flex-col">
-          <div className="mb-8">
-            <LumyLogo />
-            <p className="mt-1.5 text-sm text-muted-foreground">Gestão para salões e estúdios</p>
-          </div>
+    <ThemeBoundary theme="salon">
+      <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+        <div className="grid w-full max-w-5xl gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <section className="hidden rounded-3xl border border-border/80 bg-card p-10 shadow-sm lg:flex lg:flex-col">
+            <div className="mb-8">
+              <LumyLogo />
+              <p className="mt-1.5 text-sm text-muted-foreground">Gestão para salões e estúdios</p>
+            </div>
 
           <h1 className="text-3xl font-semibold leading-tight tracking-tight">
             Operação do salão com visual premium e rotina simples.
@@ -38,10 +40,11 @@ export default function AuthLayout({
           </div>
         </section>
 
-        <section className="rounded-3xl border border-border/80 bg-card p-8 shadow-sm sm:p-10">
-          {children}
-        </section>
-      </div>
-    </main>
+          <section className="rounded-3xl border border-border/80 bg-card p-8 shadow-sm sm:p-10">
+            {children}
+          </section>
+        </div>
+      </main>
+    </ThemeBoundary>
   );
 }

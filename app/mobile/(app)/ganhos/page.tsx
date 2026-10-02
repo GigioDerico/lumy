@@ -76,8 +76,8 @@ export default async function MobileGanhosPage({
       <div>
         <MobileHeader title="Meus Ganhos" />
         <div className="px-4 pb-4">
-          <div className="rounded-2xl border border-[#E7E1DC] bg-white p-6 text-center">
-            <p className="text-sm text-[#1F2937]">Colaboradora não vinculada ao usuário.</p>
+          <div className="rounded-2xl border border-border bg-card p-6 text-center">
+            <p className="text-sm text-foreground">Colaboradora não vinculada ao usuário.</p>
           </div>
         </div>
       </div>
@@ -202,24 +202,24 @@ export default async function MobileGanhosPage({
           <PeriodFilter period={query.period} start={query.start} end={query.end} />
         </Suspense>
 
-        <section className="space-y-4 rounded-2xl border border-[#E7E1DC] bg-white p-5">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
           <div className="text-center">
-            <p className="text-xs text-[#667085]">Ganhos realizados</p>
-            <p className="mt-1 break-words text-3xl font-bold text-[#6F2D5C]">
+            <p className="text-xs text-muted-foreground">Ganhos realizados</p>
+            <p className="mt-1 break-words text-3xl font-bold text-primary">
               {formatCurrency(summary.realizedTotal)}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-[#F8F3F6] p-4">
-              <p className="text-xs font-medium text-[#667085]">Previsão no período</p>
-              <p className="mt-1 break-words text-xl font-bold text-[#1F2937]">
+            <div className="rounded-2xl bg-highlight p-4">
+              <p className="text-xs font-medium text-muted-foreground">Previsão no período</p>
+              <p className="mt-1 break-words text-xl font-bold text-foreground">
                 {formatCurrency(summary.forecastTotal)}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F8F3F6] p-4">
-              <p className="text-xs font-medium text-[#667085]">Agenda futura</p>
-              <p className="mt-1 break-words text-xl font-bold text-[#1F2937]">
+            <div className="rounded-2xl bg-highlight p-4">
+              <p className="text-xs font-medium text-muted-foreground">Agenda futura</p>
+              <p className="mt-1 break-words text-xl font-bold text-foreground">
                 {formatCurrency(summary.estimatedFutureTotal)}
               </p>
             </div>
@@ -229,26 +229,26 @@ export default async function MobileGanhosPage({
         <RequestValeDialog />
 
         <section className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
-            <span className="text-sm font-bold text-[#1F2937]">{summary.attendances}</span>
-            <span className="text-xs text-[#667085]">Atendimentos</span>
+          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-border bg-card px-4 py-3">
+            <span className="text-sm font-bold text-foreground">{summary.attendances}</span>
+            <span className="text-xs text-muted-foreground">Atendimentos</span>
           </div>
-          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
-            <span className="break-words text-sm font-bold text-[#1F2937]">
+          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-border bg-card px-4 py-3">
+            <span className="break-words text-sm font-bold text-foreground">
               {formatCurrency(summary.ticketMedio)}
             </span>
-            <span className="text-xs text-[#667085]">Ticket médio</span>
+            <span className="text-xs text-muted-foreground">Ticket médio</span>
           </div>
-          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-[#E7E1DC] bg-white px-4 py-3">
-            <span className="truncate text-sm font-bold text-[#1F2937]">
+          <div className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-border bg-card px-4 py-3">
+            <span className="truncate text-sm font-bold text-foreground">
               {summary.topServico?.name ?? "—"}
             </span>
-            <span className="text-xs text-[#667085]">Mais frequente</span>
+            <span className="text-xs text-muted-foreground">Mais frequente</span>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E7E1DC] bg-white p-4">
-          <p className="mb-3 text-sm font-semibold text-[#1F2937]">Evolução</p>
+        <section className="rounded-2xl border border-border bg-card p-4">
+          <p className="mb-3 text-sm font-semibold text-foreground">Evolução</p>
           <GanhosBarChart byDay={summary.byDay} period={query.period} />
         </section>
 

@@ -89,7 +89,7 @@ export function ComandasList() {
           <Link
             href="/mobile/comandas/nova"
             aria-label="Nova comanda"
-            className="flex h-11 min-w-11 items-center justify-center rounded-2xl bg-[#6F2D5C] px-3 text-sm font-semibold text-white shadow-sm active:bg-[#5E264E]"
+            className="flex h-11 min-w-11 items-center justify-center rounded-2xl bg-primary px-3 text-sm font-semibold text-white shadow-sm active:bg-primary-hover"
           >
             <Plus className="size-5" aria-hidden="true" />
             <span className="ml-1.5 hidden min-[360px]:inline">Nova comanda</span>
@@ -102,7 +102,7 @@ export function ComandasList() {
           <button
             type="button"
             onClick={() => goDay(-1)}
-            className="flex size-11 items-center justify-center rounded-full border border-[#E7E1DC] bg-white text-[#667085] active:bg-[#FAF7F5]"
+            className="flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground active:bg-background"
             aria-label="Dia anterior"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4">
@@ -110,14 +110,14 @@ export function ComandasList() {
             </svg>
           </button>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-[#1F2937]">
+            <span className="text-sm font-semibold text-foreground">
               {isToday ? "Hoje" : getBrDateStr(selectedDate).split("-").reverse().join("/")}
             </span>
             {!isToday && (
               <button
                 type="button"
                 onClick={() => setSelectedDate(today)}
-                className="min-h-11 rounded-full border border-[#6F2D5C] px-3 text-[11px] font-medium text-[#6F2D5C]"
+                className="min-h-11 rounded-full border border-primary px-3 text-[11px] font-medium text-primary"
               >
                 Hoje
               </button>
@@ -127,7 +127,7 @@ export function ComandasList() {
             type="button"
             onClick={() => goDay(1)}
             disabled={isToday}
-            className="flex size-11 items-center justify-center rounded-full border border-[#E7E1DC] bg-white text-[#667085] active:bg-[#FAF7F5] disabled:opacity-30"
+            className="flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground active:bg-background disabled:opacity-30"
             aria-label="Próximo dia"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4">
@@ -138,29 +138,29 @@ export function ComandasList() {
 
         <ComandaFilterChips activeFilters={activeFilters} onChange={setActiveFilters} />
 
-        <section className="rounded-2xl border border-[#E7E1DC] bg-gradient-to-br from-white to-[#FFF7ED] p-3 shadow-sm">
+        <section className="rounded-2xl border border-border bg-gradient-to-br from-white to-[#FFF7ED] p-3 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase text-[#6F2D5C]">Fila de comandas</p>
-              <p className="mt-0.5 truncate text-sm text-[#667085]">Operação agora</p>
+              <p className="text-xs font-semibold uppercase text-primary">Fila de comandas</p>
+              <p className="mt-0.5 truncate text-sm text-muted-foreground">Operação agora</p>
             </div>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="min-h-[72px] rounded-2xl border border-[#E7E1DC] bg-white p-3">
-              <p className="text-xl font-bold text-[#1F2937]">{openCount}</p>
-              <p className="text-[11px] text-[#667085]">comandas abertas</p>
+            <div className="min-h-[72px] rounded-2xl border border-border bg-card p-3">
+              <p className="text-xl font-bold text-foreground">{openCount}</p>
+              <p className="text-[11px] text-muted-foreground">comandas abertas</p>
             </div>
-            <div className="min-h-[72px] min-w-0 rounded-2xl border border-[#E7E1DC] bg-white p-3">
-              <p className="truncate text-base font-bold text-[#1F2937]">{formatCurrency(totalOpen)}</p>
-              <p className="text-[11px] text-[#667085]">total aberto</p>
+            <div className="min-h-[72px] min-w-0 rounded-2xl border border-border bg-card p-3">
+              <p className="truncate text-base font-bold text-foreground">{formatCurrency(totalOpen)}</p>
+              <p className="text-[11px] text-muted-foreground">total aberto</p>
             </div>
           </div>
         </section>
 
         {isLoading ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
-            <p className="text-sm text-[#667085]">Carregando comandas...</p>
+            <p className="text-sm text-muted-foreground">Carregando comandas...</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
@@ -168,8 +168,8 @@ export function ComandasList() {
           </div>
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
-            <p className="text-sm font-medium text-[#1F2937]">Nenhuma comanda</p>
-            <p className="text-xs text-[#667085]">Sem comandas disponíveis.</p>
+            <p className="text-sm font-medium text-foreground">Nenhuma comanda</p>
+            <p className="text-xs text-muted-foreground">Sem comandas disponíveis.</p>
           </div>
         ) : (
           <div className="space-y-3">

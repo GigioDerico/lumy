@@ -1,3 +1,5 @@
+import type { BusinessType, VisualTheme } from "@/features/establishment-theme/theme";
+
 export interface PublicService {
   public_id: number;
   name: string;
@@ -20,7 +22,12 @@ export interface BookingConfigPublic {
 }
 
 export interface PublicSalonResponse {
-  salon: { id: string; name: string };
+  salon: {
+    id: string;
+    name: string;
+    business_type: BusinessType;
+    visual_theme: VisualTheme;
+  };
   services: PublicService[];
   professionals: PublicProfessional[];
   booking: BookingConfigPublic;

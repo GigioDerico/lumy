@@ -16,7 +16,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] md:max-w-none border-t border-[#E7E1DC] bg-white pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] md:max-w-none border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="flex items-stretch justify-around">
         {tabs.map(({ href, label, icon: Icon }) => {
@@ -27,7 +27,7 @@ export function BottomNav() {
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-medium transition-colors ${
-                  isActive ? "text-[#6F2D5C]" : "text-[#667085]"
+                  isActive ? "text-primary" : "text-muted-foreground"
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />

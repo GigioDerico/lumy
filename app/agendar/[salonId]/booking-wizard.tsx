@@ -11,6 +11,10 @@ import { TurnstileWidget } from "@/features/booking/components/turnstile-widget"
 import { StepSuccess } from "@/features/booking/components/step-success";
 import { toast } from "sonner";
 import type { BookingState, CreateBookingResponse } from "@/features/booking/types";
+import { usePublicSalon } from "@/features/booking/hooks/use-public-salon";
+import { ThemeBoundary } from "@/features/establishment-theme/components/theme-boundary";
+import { DocumentThemeSync } from "@/features/establishment-theme/components/document-theme-sync";
+import { resolveVisualTheme } from "@/features/establishment-theme/theme";
 
 const TOTAL_STEPS = 5;
 
@@ -37,6 +41,10 @@ export function BookingWizard({
   const [token, setToken] = useState("");
   const [result, setResult] = useState<CreateBookingResponse | null>(null);
   const create = useCreatePublicBooking();
+  const salonQuery = usePublicSalon(salonId, initialData);
+  const visualTheme = resolveVisualTheme(
+    salonQuery.data?.salon.visual_theme ?? initialData.salon.visual_theme,
+  );
 
   async function handleConfirm() {
     if (!token) { toast.error("Confirme que você não é um robô."); return; }
@@ -62,49 +70,52 @@ export function BookingWizard({
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#FAF7F5]">
-      <header className="sticky top-0 z-50 bg-white border-b border-[#E7E1DC] px-5 py-4 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-[#6F2D5C] flex items-center justify-center text-white">✦</div>
-        <div>
-          <h1 className="text-base font-bold text-[#1F2937]">Agendar Serviço</h1>
-          <p className="text-xs text-[#667085]">{initialData.salon.name}</p>
-        </div>
-      </header>
-      <main className="flex-1 overflow-y-auto px-4 py-5">
-        <StepBar current={step} total={TOTAL_STEPS} />
-        {step === 1 && (
-          <StepCustomer salonId={salonId} state={state} patch={patch} onNext={() => setStep(2)} />
-        )}
-        {step === 2 && (
-          <StepService
-            services={initialData.services}
-            selected={state.serviceId}
-            onSelect={(id) => patch({ serviceId: id })}
-            onBack={() => setStep(1)}
-            onNext={() => setStep(3)}
-          />
-        )}
-        {step === 3 && (
-          <StepProfessionalDatetime
-            salonId={salonId}
-            professionals={initialData.professionals}
-            booking={initialData.booking}
-            state={state}
-            patch={patch}
-            onBack={() => setStep(2)}
-            onNext={() => setStep(4)}
-          />
-        )}
-        {step === 4 && (
-          <div className="flex flex-col gap-4">
-            <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} />
-            <TurnstileWidget onToken={setToken} />
+    <ThemeBoundary theme={visualTheme}>
+      <DocumentThemeSync theme={visualTheme} />
+      <div className="flex min-h-dvh flex-col bg-background">
+        <header className="sticky top-0 z-50 flex items-center gap-3 border-b border-border bg-card px-5 py-4">
+          <div className="flex size-11 items-center justify-center rounded-lg bg-primary text-white">✦</div>
+          <div>
+            <h1 className="text-base font-bold text-foreground">Agendar Serviço</h1>
+            <p className="text-xs text-muted-foreground">{initialData.salon.name}</p>
           </div>
-        )}
-        {step === 5 && result && (
-          <StepSuccess result={result} onFinish={() => { window.location.reload(); }} />
-        )}
-      </main>
-    </div>
+        </header>
+        <main className="flex-1 overflow-y-auto px-4 py-5">
+          <StepBar current={step} total={TOTAL_STEPS} />
+          {step === 1 && (
+            <StepCustomer salonId={salonId} state={state} patch={patch} onNext={() => setStep(2)} />
+          )}
+          {step === 2 && (
+            <StepService
+              services={initialData.services}
+              selected={state.serviceId}
+              onSelect={(id) => patch({ serviceId: id })}
+              onBack={() => setStep(1)}
+              onNext={() => setStep(3)}
+            />
+          )}
+          {step === 3 && (
+            <StepProfessionalDatetime
+              salonId={salonId}
+              professionals={initialData.professionals}
+              booking={initialData.booking}
+              state={state}
+              patch={patch}
+              onBack={() => setStep(2)}
+              onNext={() => setStep(4)}
+            />
+          )}
+          {step === 4 && (
+            <div className="flex flex-col gap-4">
+              <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} />
+              <TurnstileWidget onToken={setToken} />
+            </div>
+          )}
+          {step === 5 && result && (
+            <StepSuccess result={result} onFinish={() => { window.location.reload(); }} />
+          )}
+        </main>
+      </div>
+    </ThemeBoundary>
   );
 }

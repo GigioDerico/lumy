@@ -34,8 +34,8 @@ export function ComandaFilterChips({
             onClick={() => toggle(chip.value)}
             className={`min-h-11 flex-none rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
               isActive
-                ? "border-[#6F2D5C] bg-[#6F2D5C] text-white"
-                : "border-[#E7E1DC] bg-white text-[#667085]"
+                ? "border-primary bg-primary text-white"
+                : "border-border bg-card text-muted-foreground"
             }`}
           >
             {chip.label}
