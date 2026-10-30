@@ -7,7 +7,6 @@ import { StepService } from "@/features/booking/components/step-service";
 import { StepProfessionalDatetime } from "@/features/booking/components/step-professional-datetime";
 import { StepReview } from "@/features/booking/components/step-review";
 import { useCreatePublicBooking } from "@/features/booking/hooks/use-create-public-booking";
-import { TurnstileWidget } from "@/features/booking/components/turnstile-widget";
 import { StepSuccess } from "@/features/booking/components/step-success";
 import { toast } from "sonner";
 import type { BookingState, CreateBookingResponse } from "@/features/booking/types";
@@ -38,7 +37,6 @@ export function BookingWizard({
 
   const patch = (p: Partial<BookingState>) => setState((s) => ({ ...s, ...p }));
 
-  const [token, setToken] = useState("");
   const [result, setResult] = useState<CreateBookingResponse | null>(null);
   const create = useCreatePublicBooking();
   const salonQuery = usePublicSalon(salonId, initialData);
@@ -47,7 +45,6 @@ export function BookingWizard({
   );
 
   async function handleConfirm() {
-    if (!token) { toast.error("Confirme que você não é um robô."); return; }
     try {
       const r = await create.mutateAsync({
         salonId,
@@ -55,7 +52,6 @@ export function BookingWizard({
         service_id: state.serviceId!,
         employee_id: state.employeeId, // null => sem preferência
         start_time: state.startTime!,
-        turnstileToken: token,
       });
       setResult(r);
       setStep(5);
@@ -107,8 +103,7 @@ export function BookingWizard({
           )}
           {step === 4 && (
             <div className="flex flex-col gap-4">
-              <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} verified={Boolean(token)} />
-              <TurnstileWidget onToken={setToken} />
+              <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} />
             </div>
           )}
           {step === 5 && result && (

@@ -68,29 +68,29 @@ function ListRow({
       className="cursor-pointer border-b border-border hover:bg-muted/40 transition-colors"
       onClick={onClick}
     >
-      <td className="py-3 pl-4 pr-2 font-mono text-xs text-muted-foreground whitespace-nowrap">
+      <td className="py-1.5 pl-4 pr-2 font-mono text-xs text-muted-foreground whitespace-nowrap">
         {comanda.cmdNumber}
       </td>
-      <td className="px-2 py-3 text-sm font-medium text-foreground truncate max-w-[160px]">
+      <td className="px-2 py-1.5 text-sm font-medium text-foreground truncate max-w-[160px]">
         {comanda.customerName ?? "—"}
       </td>
-      <td className="hidden px-2 py-3 text-sm text-muted-foreground sm:table-cell truncate max-w-[180px]">
+      <td className="hidden px-2 py-1.5 text-sm text-muted-foreground sm:table-cell truncate max-w-[180px]">
         {comanda.services.length > 0 ? comanda.services.join(", ") : "—"}
       </td>
-      <td className="hidden px-2 py-3 text-sm text-muted-foreground md:table-cell whitespace-nowrap">
+      <td className="hidden px-2 py-1.5 text-sm text-muted-foreground md:table-cell whitespace-nowrap">
         {format(parseISO(displayTime), "dd/MM HH:mm", { locale: ptBR })}
       </td>
-      <td className="px-2 py-3 text-right text-sm font-semibold text-primary whitespace-nowrap">
+      <td className="px-2 py-1.5 text-right text-sm font-semibold text-primary whitespace-nowrap">
         {formatCurrency(comanda.totalAmount)}
       </td>
-      <td className="px-2 py-3">
+      <td className="px-2 py-1.5">
         <span
           className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_COLOR[comanda.status]}`}
         >
           {STATUS_LABEL[comanda.status]}
         </span>
       </td>
-      <td className="py-3 pl-2 pr-4">
+      <td className="py-1.5 pl-2 pr-4">
         {nextStatus && (
           <button
             type="button"
@@ -104,6 +104,70 @@ function ListRow({
         )}
       </td>
     </tr>
+  );
+}
+
+function MobileListCard({
+  comanda,
+  onClick,
+  onRequestPayment,
+}: {
+  comanda: ComandaCardType;
+  onClick: () => void;
+  onRequestPayment: (id: string, total: number) => void;
+}) {
+  const updateStatus = useUpdateComandaStatus();
+  const nextStatus = NEXT_STATUS[comanda.status];
+  const displayTime = comanda.scheduledTime ?? comanda.openTime;
+
+  function handleAdvance() {
+    if (!nextStatus) return;
+    if (nextStatus === "finalizada") {
+      onRequestPayment(comanda.id, comanda.totalAmount);
+      return;
+    }
+    updateStatus.mutate({ comandaId: comanda.id, status: nextStatus });
+  }
+
+  return (
+    <article className="rounded-xl border border-border bg-card p-3 shadow-sm">
+      <button type="button" onClick={onClick} className="min-h-11 w-full text-left">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-foreground">
+              {comanda.customerName ?? "Cliente não informado"}
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+              {comanda.cmdNumber} · {format(parseISO(displayTime), "dd/MM HH:mm", { locale: ptBR })}
+            </p>
+          </div>
+          <p className="shrink-0 text-sm font-semibold text-primary">
+            {formatCurrency(comanda.totalAmount)}
+          </p>
+        </div>
+        {comanda.services.length > 0 && (
+          <p className="mt-1 truncate text-xs text-muted-foreground">
+            {comanda.services.join(", ")}
+          </p>
+        )}
+      </button>
+      <div className="mt-1 flex min-h-11 items-center justify-between gap-2">
+        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLOR[comanda.status]}`}>
+          {STATUS_LABEL[comanda.status]}
+        </span>
+        {nextStatus && (
+          <button
+            type="button"
+            onClick={handleAdvance}
+            disabled={updateStatus.isPending}
+            className="flex min-h-11 items-center gap-1 rounded-lg bg-primary/10 px-3 text-xs font-medium text-primary disabled:opacity-50"
+          >
+            {updateStatus.isPending ? "..." : NEXT_LABEL[comanda.status]}
+            <ChevronRight className="size-3.5" />
+          </button>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -148,7 +212,18 @@ export function ComandaListView({ board, isLoading, viewerRole, viewerEmployeeId
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div className="grid gap-2 md:hidden">
+        {allComandas.map((comanda) => (
+          <MobileListCard
+            key={comanda.id}
+            comanda={comanda}
+            onClick={() => setSelectedComandaId(comanda.id)}
+            onRequestPayment={(id, total) => setPaymentTarget({ id, total })}
+          />
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
         <table className="w-full min-w-[520px] text-left">
           <thead>
             <tr className="border-b border-border bg-muted/40">

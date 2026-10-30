@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { verifyTurnstile } from "@/lib/security/turnstile";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import { normalizePhone, isValidMobile } from "@/features/booking/lib/phone";
 
@@ -11,7 +10,6 @@ const BodySchema = z.object({
   service_id: z.number().int().min(1),
   employee_id: z.number().int().nullable(),
   start_time: z.string().datetime({ offset: true }),
-  turnstileToken: z.string().min(1),
 });
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 60 * 60_000 });
@@ -28,9 +26,6 @@ export async function POST(req: NextRequest) {
   }
 
   const ip = req.headers.get("x-forwarded-for") ?? "unknown";
-  if (!(await verifyTurnstile(body.turnstileToken, ip))) {
-    return NextResponse.json({ error: "bot_check_failed" }, { status: 403 });
-  }
   if (!limiter.check(`${ip}:${normalizePhone(body.customer.phone)}`)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }

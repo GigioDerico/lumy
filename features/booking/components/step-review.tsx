@@ -17,14 +17,12 @@ export function StepReview({
   onBack,
   onConfirm,
   submitting,
-  verified,
 }: {
   data: PublicSalonResponse;
   state: BookingState;
   onBack: () => void;
   onConfirm: () => void;
   submitting: boolean;
-  verified: boolean;
 }) {
   const service = data.services.find((s) => s.public_id === state.serviceId);
   const pro = data.professionals.find((p) => p.public_id === state.employeeId);
@@ -51,7 +49,7 @@ export function StepReview({
       </div>
       <div className="flex gap-2.5">
         <button onClick={onBack} className="min-h-[44px] flex-1 rounded-full border-[1.5px] border-primary font-semibold text-primary">Voltar</button>
-        <button disabled={submitting || !verified} onClick={onConfirm} className="min-h-[44px] flex-1 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-40">
+        <button disabled={submitting} onClick={onConfirm} className="min-h-[44px] flex-1 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-40">
           {submitting ? "Enviando..." : "Confirmar"}
         </button>
       </div>

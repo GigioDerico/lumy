@@ -64,7 +64,6 @@ export interface CreateBookingPayload {
   service_id: number;
   employee_id: number | null; // null => sem preferência
   start_time: string;
-  turnstileToken: string;
 }
 
 export interface CreateBookingResponse {
