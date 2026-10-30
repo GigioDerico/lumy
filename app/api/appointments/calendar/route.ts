@@ -18,7 +18,16 @@ const QuerySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, "range_end deve estar no formato YYYY-MM-DD"),
   employee_id: z.string().uuid("employee_id inválido").optional(),
   customer_id: z.string().uuid("customer_id inválido").optional(),
-  status: z.enum(["Confirmado", "Pendente", "Finalizado", "Cancelado"]).optional(),
+  status: z
+    .string()
+    .refine((value) =>
+      value
+        .split(",")
+        .every((item) =>
+          ["Confirmado", "Pendente", "Finalizado", "Cancelado"].includes(item)
+        )
+    )
+    .optional(),
 });
 
 type ProfileRow = { role: string; salon_id: string };
@@ -74,6 +83,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { range_start, range_end, employee_id, customer_id, status } = parsed.data;
+  const statuses = status ? status.split(",") : [];
 
   if (range_end < range_start) {
     return NextResponse.json(
@@ -137,7 +147,8 @@ export async function GET(request: NextRequest) {
 
     if (effectiveEmployeeId) countQuery = countQuery.eq("employee_id", effectiveEmployeeId);
     if (customer_id) countQuery = countQuery.eq("customer_id", customer_id);
-    if (status) countQuery = countQuery.eq("status", status);
+    if (statuses.length === 1) countQuery = countQuery.eq("status", statuses[0]);
+    if (statuses.length > 1) countQuery = countQuery.in("status", statuses);
 
     const { count: total, error: countError } = await countQuery;
     if (countError) throw countError;
@@ -155,7 +166,8 @@ export async function GET(request: NextRequest) {
 
     if (effectiveEmployeeId) dataQuery = dataQuery.eq("employee_id", effectiveEmployeeId);
     if (customer_id) dataQuery = dataQuery.eq("customer_id", customer_id);
-    if (status) dataQuery = dataQuery.eq("status", status);
+    if (statuses.length === 1) dataQuery = dataQuery.eq("status", statuses[0]);
+    if (statuses.length > 1) dataQuery = dataQuery.in("status", statuses);
 
     const { data, error: dataError } = await dataQuery;
     if (dataError) throw dataError;

@@ -13,9 +13,22 @@ const QuerySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "date deve estar no formato YYYY-MM-DD")
     .optional(),
+  range_start: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "range_start deve estar no formato YYYY-MM-DD")
+    .optional(),
+  range_end: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "range_end deve estar no formato YYYY-MM-DD")
+    .optional(),
   employee_id: z.string().uuid("employee_id inválido").optional(),
   customer_id: z.string().uuid("customer_id inválido").optional(),
-  status: z.enum(["Confirmado", "Pendente", "Finalizado", "Cancelado"]).optional(),
+  status: z
+    .string()
+    .refine((value) => value.split(",").every((item) =>
+      ["Confirmado", "Pendente", "Finalizado", "Cancelado"].includes(item)
+    ))
+    .optional(),
 });
 
 const CreateAppointmentSchema = z.object({
@@ -31,6 +44,16 @@ function getDateBoundsUTC(date: string): { gte: string; lt: string } {
   const dayStart = new Date(`${date}T00:00:00-03:00`);
   const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
   return { gte: dayStart.toISOString(), lt: dayEnd.toISOString() };
+}
+
+function getDateRangeBoundsUTC(
+  rangeStart: string,
+  rangeEnd: string
+): { gte: string; lt: string } {
+  const start = new Date(`${rangeStart}T00:00:00-03:00`);
+  const endExclusive = new Date(`${rangeEnd}T00:00:00-03:00`);
+  endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+  return { gte: start.toISOString(), lt: endExclusive.toISOString() };
 }
 
 type ProfileRow = { role: string; salon_id: string };
@@ -243,6 +266,8 @@ export async function GET(request: NextRequest) {
   const parsed = QuerySchema.safeParse({
     page: sp.get("page") ?? undefined,
     date: sp.get("date") ?? undefined,
+    range_start: sp.get("range_start") ?? undefined,
+    range_end: sp.get("range_end") ?? undefined,
     employee_id: sp.get("employee_id") ?? undefined,
     customer_id: sp.get("customer_id") ?? undefined,
     status: sp.get("status") ?? undefined,
@@ -253,7 +278,22 @@ export async function GET(request: NextRequest) {
       { status: 400 }
     );
   }
-  const { page, date, employee_id, customer_id, status } = parsed.data;
+  const { page, date, range_start, range_end, employee_id, customer_id, status } =
+    parsed.data;
+  const statuses = status ? status.split(",") : [];
+
+  if ((range_start && !range_end) || (!range_start && range_end)) {
+    return NextResponse.json(
+      { error: "validation_error", details: "range_start e range_end são obrigatórios juntos" },
+      { status: 400 }
+    );
+  }
+  if (range_start && range_end && range_end < range_start) {
+    return NextResponse.json(
+      { error: "validation_error", details: "range_end não pode ser anterior a range_start" },
+      { status: 400 }
+    );
+  }
 
   // 3. Profile
   const adminClient = createServiceRoleClient();
@@ -296,9 +336,14 @@ export async function GET(request: NextRequest) {
         const { gte, lt } = getDateBoundsUTC(date);
         query = query.gte("start_time", gte).lt("start_time", lt);
       }
+      if (range_start && range_end) {
+        const { gte, lt } = getDateRangeBoundsUTC(range_start, range_end);
+        query = query.gte("start_time", gte).lt("start_time", lt);
+      }
       if (effectiveEmployeeId) query = query.eq("employee_id", effectiveEmployeeId);
       if (customer_id) query = query.eq("customer_id", customer_id);
-      if (status) query = query.eq("status", status);
+      if (statuses.length === 1) query = query.eq("status", statuses[0]);
+      if (statuses.length > 1) query = query.in("status", statuses);
       return query;
     };
 

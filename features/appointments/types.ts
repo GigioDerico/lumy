@@ -67,9 +67,12 @@ export interface AppointmentsListResponse {
 export interface AppointmentsListFilters {
   page?: number;
   date?: string;
+  range_start?: string;
+  range_end?: string;
   employee_id?: string;
   customer_id?: string;
   status?: AppointmentStatus;
+  statuses?: AppointmentStatus[];
 }
 
 export type CalendarViewMode = "list" | "calendar";
@@ -90,6 +93,7 @@ export interface CalendarAppointmentsResponse extends CalendarRange {
 
 export interface CalendarAppointmentsFilters extends CalendarRange {
   status?: AppointmentStatus;
+  statuses?: AppointmentStatus[];
   employee_id?: string;
   customer_id?: string;
 }

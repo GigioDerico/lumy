@@ -46,6 +46,12 @@ import { NewAppointmentDialog } from "./new-appointment-dialog";
 const LIMIT = 20;
 const VIEW_MODE_STORAGE_KEY = "appointments:view-mode";
 const CALENDAR_VIEW_STORAGE_KEY = "appointments:calendar-view";
+const STATUS_OPTIONS: AppointmentStatus[] = [
+  "Confirmado",
+  "Pendente",
+  "Finalizado",
+  "Cancelado",
+];
 
 type DashboardRole = "admin" | "professional" | "receptionist" | null;
 
@@ -196,7 +202,7 @@ type AppointmentsFullListProps = {
 export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFullListProps) {
   const [page, setPage] = useState(1);
   const [focusDate, setFocusDate] = useState(initialDate ?? getTodayDateString());
-  const [status, setStatus] = useState<AppointmentStatus | "">("");
+  const [statuses, setStatuses] = useState<AppointmentStatus[]>([]);
 
   const canSeePending = viewerRole === "admin" || viewerRole === "receptionist";
   const pendingRequests = usePendingRequests(canSeePending);
@@ -239,8 +245,9 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
   const appointmentsQuery = useAppointments(
     {
       page,
-      date: focusDate || undefined,
-      status: status || undefined,
+      range_start: calendarRange.range_start,
+      range_end: calendarRange.range_end,
+      statuses: statuses.length ? statuses : undefined,
     },
     {
       enabled: viewMode === "list",
@@ -251,7 +258,7 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
     {
       range_start: calendarRange.range_start,
       range_end: calendarRange.range_end,
-      status: status || undefined,
+      statuses: statuses.length ? statuses : undefined,
     },
     {
       enabled: viewMode === "calendar",
@@ -272,11 +279,16 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
 
   function handleDateChange(value: string) {
     setFocusDate(value);
+    setCalendarView("day");
     setPage(1);
   }
 
-  function handleStatusChange(value: string) {
-    setStatus(value as AppointmentStatus | "");
+  function toggleStatus(value: AppointmentStatus) {
+    setStatuses((current) =>
+      current.includes(value)
+        ? current.filter((status) => status !== value)
+        : [...current, value]
+    );
     setPage(1);
   }
 
@@ -309,7 +321,7 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm">
-      {canSeePending && pendingCount > 0 && status !== "Pendente" && (
+      {canSeePending && pendingCount > 0 && !statuses.includes("Pendente") && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-amber-200 bg-amber-50 px-4 py-3 md:px-6">
           <p className="text-sm font-medium text-amber-900">
             <span className="font-semibold">{pendingCount}</span>{" "}
@@ -441,17 +453,36 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
             />
           )}
 
-          <select
-            value={status}
-            onChange={(event) => handleStatusChange(event.target.value)}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-          >
-            <option value="">Todos os status</option>
-            <option value="Confirmado">Confirmado</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Finalizado">Finalizado</option>
-            <option value="Cancelado">Recusado</option>
-          </select>
+          <details className="relative">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium">
+              {statuses.length === 0
+                ? "Todos os status"
+                : `${statuses.length} status selecionado${statuses.length > 1 ? "s" : ""}`}
+            </summary>
+            <div className="absolute right-0 z-20 mt-1 w-[240px] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card p-2 shadow-lg">
+              <button
+                type="button"
+                onClick={() => setStatuses([])}
+                className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-semibold hover:bg-muted"
+              >
+                Todos os status
+              </button>
+              {STATUS_OPTIONS.map((option) => (
+                <label
+                  key={option}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm hover:bg-muted"
+                >
+                  <input
+                    type="checkbox"
+                    checked={statuses.includes(option)}
+                    onChange={() => toggleStatus(option)}
+                    className="size-4 accent-primary"
+                  />
+                  {option === "Cancelado" ? "Recusado" : option}
+                </label>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
 

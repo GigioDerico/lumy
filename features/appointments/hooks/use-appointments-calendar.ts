@@ -25,6 +25,7 @@ export function useAppointmentsCalendar(
       params.set("range_start", filters.range_start);
       params.set("range_end", filters.range_end);
       if (filters.status) params.set("status", filters.status);
+      if (filters.statuses?.length) params.set("status", filters.statuses.join(","));
       if (filters.employee_id) params.set("employee_id", filters.employee_id);
       if (filters.customer_id) params.set("customer_id", filters.customer_id);
 

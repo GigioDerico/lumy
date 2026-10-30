@@ -270,7 +270,7 @@ export function AppointmentDetailsContent({
           </div>
 
           {canEdit && appointment.status === "Pendente" && (
-            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+            <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2 lg:grid-cols-3">
               <button
                 type="button"
                 disabled={confirmAppointment.isPending}
@@ -296,7 +296,7 @@ export function AppointmentDetailsContent({
                     onError: () => toast.error("Não foi possível confirmar."),
                   });
                 }}
-                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-[#25D366] px-3 text-sm font-semibold text-white disabled:opacity-50"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#25D366] px-3 text-center text-sm font-semibold text-white disabled:opacity-50"
               >
                 Confirmar e enviar WhatsApp
               </button>
@@ -309,7 +309,7 @@ export function AppointmentDetailsContent({
                     onError: () => toast.error("Não foi possível confirmar."),
                   })
                 }
-                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-3 text-center text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 Confirmar solicitação
               </button>
@@ -335,7 +335,7 @@ export function AppointmentDetailsContent({
                     onError: () => toast.error("Não foi possível recusar."),
                   });
                 }}
-                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold text-muted-foreground disabled:opacity-50"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-3 text-center text-sm font-semibold text-muted-foreground disabled:opacity-50 sm:col-span-2 lg:col-span-1"
               >
                 Recusar e remarcar
               </button>
