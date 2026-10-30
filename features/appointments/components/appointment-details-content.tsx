@@ -270,7 +270,36 @@ export function AppointmentDetailsContent({
           </div>
 
           {canEdit && appointment.status === "Pendente" && (
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+              <button
+                type="button"
+                disabled={confirmAppointment.isPending}
+                onClick={() => {
+                  if (appointment.customer.phone) {
+                    window.open(
+                      buildBookingWhatsappUrl({
+                        customerName: appointment.customer.name,
+                        customerPhone: appointment.customer.phone,
+                        salonName,
+                        serviceName: appointment.service.name,
+                        professionalName: appointment.employee.name,
+                        startTime: appointment.start_time,
+                        endTime: appointment.end_time,
+                        price: appointment.service.price,
+                      }),
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }
+                  confirmAppointment.mutate(appointment.public_id, {
+                    onSuccess: () => onSaved(),
+                    onError: () => toast.error("Não foi possível confirmar."),
+                  });
+                }}
+                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-[#25D366] px-3 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                Confirmar e enviar WhatsApp
+              </button>
               <button
                 type="button"
                 disabled={confirmAppointment.isPending}

@@ -50,10 +50,17 @@ const CALENDAR_VIEW_STORAGE_KEY = "appointments:calendar-view";
 type DashboardRole = "admin" | "professional" | "receptionist" | null;
 
 const statusBadgeClass: Record<AppointmentStatus, string> = {
-  Confirmado: "bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-semibold",
+  Confirmado: "bg-emerald-100 text-emerald-700 rounded-full px-2 py-0.5 text-xs font-semibold",
   Pendente: "bg-amber-500/10 text-amber-600 rounded-full px-2 py-0.5 text-xs font-semibold",
   Finalizado: "bg-emerald-500/10 text-emerald-700 rounded-full px-2 py-0.5 text-xs font-semibold",
-  Cancelado: "bg-destructive/10 text-destructive rounded-full px-2 py-0.5 text-xs font-semibold",
+  Cancelado: "bg-red-100 text-red-700 rounded-full px-2 py-0.5 text-xs font-semibold",
+};
+
+const STATUS_LABELS: Record<AppointmentStatus, string> = {
+  Confirmado: "Confirmado",
+  Pendente: "Pendente",
+  Finalizado: "Finalizado",
+  Cancelado: "Recusado",
 };
 
 function formatTime(isoString: string): string {
@@ -145,7 +152,7 @@ function AppointmentRow({
             </p>
 
             <span className={`ml-auto shrink-0 ${statusBadgeClass[appointment.status]}`}>
-              {appointment.status}
+             {STATUS_LABELS[appointment.status]}
             </span>
           </button>
         </DialogTrigger>
@@ -443,7 +450,7 @@ export function AppointmentsFullList({ initialDate, viewerRole }: AppointmentsFu
             <option value="Confirmado">Confirmado</option>
             <option value="Pendente">Pendente</option>
             <option value="Finalizado">Finalizado</option>
-            <option value="Cancelado">Cancelado</option>
+            <option value="Cancelado">Recusado</option>
           </select>
         </div>
       </div>

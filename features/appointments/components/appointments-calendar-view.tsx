@@ -38,7 +38,7 @@ import { AppointmentDetailsContent } from "./appointment-details-content";
 
 const statusItemClass: Record<AppointmentStatus, string> = {
   Confirmado:
-    "border-primary/35 bg-primary/10 text-primary",
+    "border-emerald-300 bg-emerald-100 text-emerald-800",
   Pendente:
     "border-amber-300 bg-amber-100/70 text-amber-700",
   Finalizado:
