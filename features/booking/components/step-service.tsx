@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { LayoutGrid, List, Search } from "lucide-react";
 import type { PublicService } from "@/features/booking/types";
 
 export function StepService({
@@ -16,6 +17,8 @@ export function StepService({
   onNext: () => void;
 }) {
   const [category, setCategory] = useState("");
+  const [search, setSearch] = useState("");
+  const [view, setView] = useState<"list" | "grid">("list");
   const categories = useMemo(
     () =>
       Array.from(
@@ -28,13 +31,19 @@ export function StepService({
     [services],
   );
   const visibleServices = useMemo(
-    () =>
-      category
+    () => {
+      const categoryServices = category
         ? category === "__uncategorized__"
           ? services.filter((service) => !service.category?.trim())
           : services.filter((service) => service.category?.trim() === category)
-        : services,
-    [category, services],
+        : services;
+      const query = search.trim().toLocaleLowerCase("pt-BR");
+      if (!query) return categoryServices;
+      return categoryServices.filter((service) =>
+        service.name.toLocaleLowerCase("pt-BR").includes(query),
+      );
+    },
+    [category, search, services],
   );
   const hasUncategorizedServices = services.some((service) => !service.category?.trim());
 
@@ -67,7 +76,52 @@ export function StepService({
           </select>
         </label>
       )}
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
+        <label className="relative block">
+          <span className="sr-only">Buscar serviço pelo nome</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              onSelect(null);
+            }}
+            placeholder="Buscar serviço pelo nome"
+            className="min-h-[44px] w-full rounded-xl border border-border bg-card pl-10 pr-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/20"
+          />
+        </label>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs text-muted-foreground">
+            {visibleServices.length} serviço{visibleServices.length === 1 ? "" : "s"}
+          </span>
+          <div className="flex overflow-hidden rounded-lg border border-border" aria-label="Visualização dos serviços">
+            <button
+              type="button"
+              onClick={() => setView("list")}
+              className={`flex min-h-[44px] min-w-[44px] items-center justify-center px-3 ${
+                view === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
+              }`}
+              aria-label="Visualização em lista"
+              aria-pressed={view === "list"}
+            >
+              <List className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("grid")}
+              className={`flex min-h-[44px] min-w-[44px] items-center justify-center px-3 ${
+                view === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
+              }`}
+              aria-label="Visualização em cards"
+              aria-pressed={view === "grid"}
+            >
+              <LayoutGrid className="size-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className={view === "grid" ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2" : "flex flex-col gap-2.5"}>
         {visibleServices.map((s) => {
           const price = s.promotional_price ?? s.price;
           const isSel = selected === s.public_id;
@@ -77,7 +131,7 @@ export function StepService({
               onClick={() => onSelect(s.public_id)}
               className={`rounded-2xl border-[1.5px] bg-card p-3.5 text-left transition ${
                 isSel ? "border-primary bg-highlight ring-2 ring-primary/10" : "border-border"
-              }`}
+              } ${view === "grid" ? "h-full" : "w-full"}`}
             >
               <div className="flex justify-between gap-2">
                 <span className="text-sm font-semibold">{s.name}</span>
@@ -95,7 +149,7 @@ export function StepService({
         })}
         {visibleServices.length === 0 && (
           <div className="rounded-2xl border border-border bg-card p-5 text-center text-sm text-muted-foreground">
-            Nenhum serviço nesta categoria.
+            Nenhum serviço encontrado com esses filtros.
           </div>
         )}
       </div>
