@@ -107,7 +107,7 @@ export function BookingWizard({
           )}
           {step === 4 && (
             <div className="flex flex-col gap-4">
-              <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} />
+              <StepReview data={initialData} state={state} onBack={() => setStep(3)} onConfirm={handleConfirm} submitting={create.isPending} verified={Boolean(token)} />
               <TurnstileWidget onToken={setToken} />
             </div>
           )}
