@@ -14,12 +14,26 @@ export async function getPublicSalon(salonId: string): Promise<PublicSalonRespon
     .is("deleted_at", null)
     .order("name");
 
-  const { data: professionals, error: professionalsError } = await supabase
+  const { data: professionalProfiles, error: professionalProfilesError } = await supabase
+    .from("profiles")
+    .select("user_id")
+    .eq("salon_id", salonId)
+    .eq("role", "professional")
+    .eq("is_active", true)
+    .is("deleted_at", null);
+
+  if (professionalProfilesError) return null;
+
+  const professionalUserIds = (professionalProfiles ?? []).map((profile) => profile.user_id);
+  const { data: professionals, error: professionalsError } = professionalUserIds.length
+    ? await supabase
     .from("employees")
     .select("public_id, name, avatar_url")
     .eq("salon_id", salonId)
+    .in("user_id", professionalUserIds)
     .is("deleted_at", null)
-    .order("name");
+        .order("name")
+    : { data: [] as Array<{ public_id: number; name: string; avatar_url: string | null }>, error: null };
 
   if (servicesError || professionalsError) return null;
 
