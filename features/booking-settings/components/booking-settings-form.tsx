@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,10 +30,28 @@ function TimeInput({
   );
 }
 
-export function BookingSettingsForm({ initial }: { initial: BookingConfig }) {
+export function BookingSettingsForm({ initial, salonId }: { initial: BookingConfig; salonId: string }) {
   const [days, setDays] = useState<DayConfig[]>(initial.days);
   const [maxAdvance, setMaxAdvance] = useState<number>(initial.max_advance_days);
   const [saving, setSaving] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [bookingUrl, setBookingUrl] = useState("");
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBookingUrl(`${window.location.origin}/agendar/${salonId}`);
+  }, [salonId]);
+
+  async function copyBookingUrl() {
+    try {
+      await navigator.clipboard.writeText(bookingUrl);
+      setCopied(true);
+      toast.success("Link copiado!");
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Não foi possível copiar. Copie manualmente.");
+    }
+  }
 
   function patchDay(weekday: number, patch: Partial<DayConfig>) {
     setDays((prev) => prev.map((d) => (d.weekday === weekday ? { ...d, ...patch } : d)));
@@ -54,6 +73,33 @@ export function BookingSettingsForm({ initial }: { initial: BookingConfig }) {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <Label htmlFor="bookingUrl">Link de agendamento</Label>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Compartilhe com seus clientes para que agendem online.
+        </p>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <Input
+            id="bookingUrl"
+            type="text"
+            readOnly
+            value={bookingUrl}
+            onFocus={(event) => event.currentTarget.select()}
+            className="min-w-0 flex-1 font-mono text-xs"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={copyBookingUrl}
+            disabled={!bookingUrl}
+            className="min-h-11 shrink-0 gap-2"
+          >
+            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            {copied ? "Copiado" : "Copiar"}
+          </Button>
+        </div>
+      </div>
+
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 className="text-base font-semibold text-foreground">Dias e horários</h2>
         <p className="text-sm text-muted-foreground">

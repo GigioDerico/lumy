@@ -9,6 +9,7 @@ export default async function AgendamentoConfigRoute() {
   if (viewer.role !== "admin") redirect("/dashboard");
 
   const config = await getBookingConfig();
+  if (!viewer.salonId) redirect("/dashboard");
 
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4 md:space-y-6">
@@ -19,7 +20,7 @@ export default async function AgendamentoConfigRoute() {
         </p>
       </header>
 
-      <BookingSettingsForm initial={config} />
+      <BookingSettingsForm initial={config} salonId={viewer.salonId} />
     </section>
   );
 }
