@@ -27,12 +27,13 @@ async function fetchComandasBoard(period: ComandasPeriod): Promise<ComandasBoard
   return res.json() as Promise<ComandasBoard>;
 }
 
-export function useComandasBoard(period?: ComandasPeriod) {
+export function useComandasBoard(period?: ComandasPeriod, enabled = true) {
   const activePeriod = period ?? getDefaultPeriod();
 
   return useQuery<ComandasBoard, Error>({
     queryKey: ["comandas", "board", activePeriod.start.toISOString(), activePeriod.end.toISOString()],
     queryFn: () => fetchComandasBoard(activePeriod),
+    enabled,
     staleTime: 30_000,
   });
 }

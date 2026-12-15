@@ -41,7 +41,8 @@ export function ComandasPage({
   }, []);
 
   const { data, isLoading, error } = useComandasBoard(period);
-  const { data: weekData } = useComandasBoard(weekPeriod);
+  const isAdmin = viewerRole === "admin";
+  const { data: weekData } = useComandasBoard(weekPeriod, isAdmin);
 
   const emptyBoard = { abertas: [], emAtendimento: [], fechadas: [] };
   const emptyKpis = { abertas: 0, emAtendimento: 0, fechadas: 0, faturamento: 0, faturamentoTotal: 0, faturamentoAnterior: 0 };
@@ -65,12 +66,13 @@ export function ComandasPage({
         </div>
       )}
 
-      <KpiCards
-        kpis={data?.kpis ?? emptyKpis}
-        faturamentoSemana={weekData?.kpis.faturamento ?? 0}
-        isLoading={isLoading}
-        viewerRole={viewerRole}
-      />
+      {isAdmin && (
+        <KpiCards
+          kpis={data?.kpis ?? emptyKpis}
+          faturamentoSemana={weekData?.kpis.faturamento ?? 0}
+          isLoading={isLoading}
+        />
+      )}
 
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
