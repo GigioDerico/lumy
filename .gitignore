@@ -45,3 +45,6 @@ next-env.d.ts
 
 # brainstorming
 .superpowers/
+
+# dados de importação (contêm dados pessoais)
+docs/import/
